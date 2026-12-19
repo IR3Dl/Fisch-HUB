@@ -221,7 +221,10 @@ function setupCategoryDescriptions(){
     const tag=button.dataset.categoryInfo,wasOpen=button.getAttribute("aria-expanded")==="true";
     grid.querySelectorAll("[data-category-info]").forEach(item=>item.setAttribute("aria-expanded","false"));
     if(wasOpen){panel.classList.add("hidden");panel.textContent="";return;}
-    const label=button.dataset.categoryInfo;
+    const labelNode=button.parentElement.cloneNode(true);
+    labelNode.querySelector("input")?.remove();
+    labelNode.querySelector("button")?.remove();
+    const label=labelNode.textContent.trim()||tag;
     panel.innerHTML="<strong>"+esc(label)+"</strong><p>"+esc(CATEGORY_BEHAVIORS[tag]||"Característica ativa da personagem.")+"</p>";
     panel.classList.remove("hidden");button.setAttribute("aria-expanded","true");
   });
