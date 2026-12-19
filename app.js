@@ -59,6 +59,16 @@ async function autoFillCharacter(name){
   const button=$("confirm-character-name");button.disabled=true;button.textContent="Buscando informações...";
   try{
     const source=await fetchCharacterSource(name);
+    if(!source.image){
+      try{
+        const jr=await fetch("https://api.jikan.moe/v4/characters?q="+encodeURIComponent(name)+"&limit=5");
+        if(jr.ok){
+          const jd=await jr.json(),needle=name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+          const match=(jd.data||[]).find(x=>(x.name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()===needle);
+          if(match){source.image=match.images?.webp?.image_url||match.images?.jpg?.image_url||"";if(match.about)source.extract=(source.extract+"\\nInformações de personagem do catálogo Jikan: "+match.about).trim();}
+        }
+      }catch(e){}
+    }
     const session=await db.auth.getSession(),token=session.data.session?.access_token;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
     const evidence=source.extract?("Fonte pública encontrada: "+source.title+"\nResumo: "+source.extract+"\nPágina: "+source.url):"Não encontrei uma fonte enciclopédica confiável. Use seu conhecimento apenas se tiver certeza e deixe campos incertos genéricos, sem inventar detalhes como fatos.";
