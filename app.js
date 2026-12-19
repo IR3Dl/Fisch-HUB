@@ -383,10 +383,62 @@ async function generateConversationContext(){
     button.disabled=false;button.textContent="Gerar contexto";
   }
 }
-function openContextStep(){if(!$("char-name").value.trim()){toast("Digite o nome da personagem primeiro.");$("char-name").focus();return;}if($("character-details").classList.contains("hidden")){toast("Confirme o nome e preencha os dados da personagem primeiro.");return;}$("character-modal").classList.add("hidden");$("context-step").classList.remove("hidden");$("context-preview").value="";$("context-status").textContent="Preparando o contexto inicial...";$("confirm-context").disabled=true;$("generate-context").textContent="Gerar contexto";generateConversationContext();}
-$("open-context-step").onclick=openContextStep;$("close-context-step").onclick=$("back-context").onclick=()=>{$("context-step").classList.add("hidden");$("character-modal").classList.remove("hidden");};$("generate-context").onclick=generateConversationContext;$("confirm-context").onclick=()=>{const value=$("context-preview").value.trim();if(!value){toast("Gere ou escreva um contexto antes de confirmar.");return;}pendingGeneratedContext=value;$("context-step").classList.add("hidden");$("character-modal").classList.remove("hidden");$("character-form").requestSubmit();};
+let startRoleplayAfterSave=false;
+async function startRoleplay(){
+  if(!active||!user||!activeCharacter)return;
+  const conversationId=active,userId=user.id,character=JSON.parse(JSON.stringify(activeCharacter));
+  const existing=await db.from("messages").select("id,metadata").eq("conversation_id",conversationId).eq("user_id",userId).order("sequence_no",{ascending:true}).limit(30);
+  if(existing.error)throw existing.error;
+  if((existing.data||[]).some(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context"))return;
+  const idea=$("character-opening-idea")?.value.trim()||"";
+  const session=await db.auth.getSession(),token=session.data.session?.access_token;
+  if(!token)throw Error("Sua sessão expirou. Entre novamente.");
+  const characterPrompt="\\n\\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR:\\nNome: "+character.display_name+"\\nAparência: "+(character.appearance?.description||"Não definida")+"\\nPersonalidade: "+(character.personality?.description||"Não definida")+"\\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\\nCategorias e vínculos selecionados:\\n"+buildCategoryInstructions(character)+"\\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\\nPersonagens extras: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\\nSe o elenco múltiplo estiver ativado, interprete também as personagens extras femininas do mesmo universo/canon, com vozes distintas.\\nNunca escreva falas, pensamentos, sentimentos, decisões ou ações pelo usuário.";
+  const systemPrompt="Você conduz um roleplay interativo em português brasileiro. Esta é a PRIMEIRA MENSAGEM REAL da história: comece diretamente com uma cena acontecendo, não com resumo ou explicação. Faça a personagem falar e agir com iniciativa, demonstre personalidade, aparência e comportamento em detalhes concretos. Inclua ambiente, expressões, linguagem corporal, diálogos e personagens secundários quando fizer sentido. Crie um acontecimento ou gancho natural para o usuário responder. Não escreva nem decida absolutamente nada pelo usuário. Separe narração/ações e falas em parágrafos distintos. Use **dois asteriscos** para ações e narração.\\n"+characterPrompt+buildUserRoleplayPrompt(userRoleplayProfile)+"\\n\\nDireção extra opcional para esta abertura (não altera a ficha permanente): "+(idea||"Nenhuma. Crie uma abertura original coerente com os perfis.");
+  const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">A personagem está começando a história...</div>';
+  $("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;
+  try{
+    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:[{role:"user",content:"Comece o roleplay agora. Escreva a primeira mensagem da história e deixe espaço para minha resposta. Não fale nem aja por mim."}],systemPrompt}),signal:AbortSignal.timeout(130000)});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw Error(result.message||result.error||"Erro HTTP "+response.status);
+    const answer=typeof result.content==="string"?result.content.trim():"";
+    if(!answer)throw Error("A IA respondeu sem texto. Tente iniciar novamente.");
+    const saved=await save("assistant",answer,{model:result.model||null},conversationId,userId);
+    const updatedAt=new Date().toISOString();
+    await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversationId).eq("user_id",userId);
+    const chat=chats.find(x=>x.id===conversationId);if(chat)chat.updated_at=updatedAt;
+    if(active===conversationId){typing.remove();addMessage(saved);$("messages").scrollTop=$("messages").scrollHeight;renderChats();}
+    updateConversationMemory(conversationId,userId,token);
+  }catch(error){typing.remove();throw error;}
+}
+function openContextStep(){
+  if(!$("char-name").value.trim()){toast("Digite o nome da personagem primeiro.");$("char-name").focus();return;}
+  if($("character-details").classList.contains("hidden")){toast("Confirme o nome e preencha os dados da personagem primeiro.");return;}
+  startRoleplayAfterSave=true;
+  $("character-form").requestSubmit();
+}
+$("open-context-step").onclick=openContextStep;
+$("close-context-step").onclick=$("back-context").onclick=()=>{$("context-step").classList.add("hidden");$("character-modal").classList.remove("hidden");};
+$("generate-context").onclick=generateConversationContext;
+$("confirm-context").onclick=()=>{const value=$("context-preview").value.trim();if(!value){toast("Gere ou escreva um contexto antes de confirmar.");return;}pendingGeneratedContext=value;$("context-step").classList.add("hidden");$("character-modal").classList.remove("hidden");$("character-form").requestSubmit();};
 
-$("character-form").onsubmit=async e=>{e.preventDefault();if(!active||!user)return;const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};if(!payload.display_name){toast("Dê um nome à personagem.");return}let result;if(activeCharacter&&!selectedExistingAsTemplate){result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single()}else{result=await db.from("character_profiles").insert(payload).select("*").single()}if(result.error){toast("Não consegui salvar: "+result.error.message);return}let link=await db.from("conversations").update({character_profile_id:result.data.id}).eq("id",active).eq("user_id",user.id);if(link.error){toast("Personagem salva, mas não vinculada: "+link.error.message);return}activeCharacter=result.data;selectedExistingAsTemplate=false;if(pendingGeneratedContext){try{const oldContext=await db.from("messages").select("id").eq("conversation_id",active).eq("user_id",user.id).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(oldContext.data?.id){const updatedContext=await db.from("messages").update({content:pendingGeneratedContext,metadata:{kind:"generated_context"}}).eq("id",oldContext.data.id).eq("user_id",user.id);if(updatedContext.error)throw updatedContext.error;}else{await save("user",pendingGeneratedContext,{kind:"generated_context"},active,user.id);}pendingGeneratedContext="";}catch(contextError){toast("Personagem salva, mas o contexto não foi vinculado: "+(contextError.message||"erro"));}}let chat=chats.find(x=>x.id===active);if(chat){chat.character_profile_id=result.data.id;chat.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};renderChats()}$("character-name").textContent=result.data.display_name;setHeaderCharacter(result.data);$("character-modal").classList.add("hidden");toast("Personagem vinculada a esta conversa! ✨")};
+$("character-form").onsubmit=async e=>{
+ e.preventDefault();if(!active||!user)return;
+ const shouldStart=startRoleplayAfterSave;startRoleplayAfterSave=false;
+ const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};
+ if(!payload.display_name){toast("Dê um nome à personagem.");return;}
+ let result;
+ if(activeCharacter&&!selectedExistingAsTemplate)result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single();
+ else result=await db.from("character_profiles").insert(payload).select("*").single();
+ if(result.error){toast("Não consegui salvar: "+result.error.message);return;}
+ const link=await db.from("conversations").update({character_profile_id:result.data.id}).eq("id",active).eq("user_id",user.id);
+ if(link.error){toast("Personagem salva, mas não vinculada: "+link.error.message);return;}
+ activeCharacter=result.data;selectedExistingAsTemplate=false;
+ let chat=chats.find(x=>x.id===active);if(chat){chat.character_profile_id=result.data.id;chat.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};renderChats();}
+ $("character-name").textContent=result.data.display_name;setHeaderCharacter(result.data);$("character-modal").classList.add("hidden");
+ toast("Personagem vinculada a esta conversa! ✨");
+ if(shouldStart){busy=true;$("send").disabled=true;try{await startRoleplay();}catch(error){toast(error.message||"Não consegui iniciar o RP.");}finally{busy=false;$("send").disabled=false;}}
+};
 async function updateConversationMemory(conversationId,userId,token){
   if(memoryJobs.has(conversationId))return;
   memoryJobs.add(conversationId);
