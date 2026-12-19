@@ -52,6 +52,9 @@ async function selectResponseVersion(article,direction){
 async function regenerateResponse(article){
   if(busy)return;const id=article.dataset.messageId;if(!id||!active||!user)return;
   const conversationId=active,userId=user.id;
+  const character=activeCharacter?JSON.parse(JSON.stringify(activeCharacter)):null;
+  const conversationInstructions=[...instructions];
+  const chat=chats.find(c=>c.id===conversationId);
   busy=true;$("send").disabled=true;
   const regen=article.querySelector('[data-response-action="regenerate"]');if(regen){regen.disabled=true;regen.textContent="Gerando...";}
   try{
@@ -62,11 +65,9 @@ async function regenerateResponse(article){
     const messages=(previous.data||[]).reverse().filter(m=>m.metadata?.kind!=="instruction").map(m=>({role:m.role,content:m.content}));
     if(!messages.length)throw Error("Não encontrei a mensagem do usuário que originou esta resposta.");
     const session=await db.auth.getSession(),token=session.data.session?.access_token;if(!token)throw Error("Sessão expirada. Entre novamente.");
-    const character=activeCharacter?JSON.parse(JSON.stringify(activeCharacter)):null;
     const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias selecionadas e seus efeitos na interpretação:\n"+buildCategoryInstructions(character)+"\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\nPersonagens extras informadas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\nSe o elenco múltiplo estiver ativado e não houver nomes extras, escolha outras personagens FEMININAS do mesmo universo/canon da personagem principal. Se houver nomes, interprete somente os nomes que correspondam a personagens femininas; se algum nome informado não for de uma mulher, não o inclua e escolha uma personagem feminina substituta do mesmo universo. Não inclua personagens masculinos no elenco extra. Faça as personalidades coexistirem e interagirem naturalmente, sem fundi-las numa só voz.\nInterprete a personagem principal de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
-    const chat=chats.find(c=>c.id===conversationId);
     const memoryPrompt=chat?.memory_summary?"\n\nMEMÓRIA CONSOLIDADA DESTA CONVERSA (use como contexto factual e continue a história a partir daqui; não contradiga acontecimentos registrados):\n"+chat.memory_summary:"";
-    const systemPrompt="Responda em português brasileiro com personalidade natural, calorosa, espirituosa e útil. Em roleplay, separe rigorosamente cada fala em seu próprio parágrafo e cada ação, gesto, expressão ou narração em outro parágrafo. Escreva ações entre dois asteriscos, por exemplo **Ela sorri e desvia o olhar.**. Nunca misture fala e ação no mesmo parágrafo. Ações entre dois asteriscos aparecem em cinza e itálico. O usuário pode dar instruções entre chaves {assim}; trate o conteúdo como orientação direta e não como fala de personagem."+characterPrompt+memoryPrompt+"\n\nInstruções adicionais desta conversa: "+instructions.join("\n");
+    const systemPrompt="Responda em português brasileiro com personalidade natural, calorosa, espirituosa e útil. Em roleplay, separe rigorosamente cada fala em seu próprio parágrafo e cada ação, gesto, expressão ou narração em outro parágrafo. Escreva ações entre dois asteriscos, por exemplo **Ela sorri e desvia o olhar.**. Nunca misture fala e ação no mesmo parágrafo. Ações entre dois asteriscos aparecem em cinza e itálico. O usuário pode dar instruções entre chaves {assim}; trate o conteúdo como orientação direta e não como fala de personagem."+characterPrompt+memoryPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
     const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages,systemPrompt})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message||"Erro ao regenerar: "+response.status);
     const answer=result.content||"Não recebi resposta.";
