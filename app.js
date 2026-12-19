@@ -57,28 +57,36 @@ async function findCharacterImage(name){
   }catch(e){return ""}
 }
 async function autoFillCharacter(name){
-  const button=$("auto-fill-character");button.disabled=true;button.textContent="Buscando e preenchendo campos...";
+  const button=$("auto-fill-character");
+  if(button.disabled)return;
+  button.disabled=true;
+  button.textContent="Gerando perfil com a IA...";
+  toast("Gerando a ficha da personagem. Isso pode levar alguns segundos…");
   try{
-    const source=await fetchCharacterSource(name);
-    if(!source.image){
-      try{
-        const jr=await fetch("https://api.jikan.moe/v4/characters?q="+encodeURIComponent(name)+"&limit=5");
-        if(jr.ok){
-          const jd=await jr.json(),needle=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-          const match=(jd.data||[]).find(x=>(x.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()===needle);
-          if(match){source.image=match.images?.webp?.image_url||match.images?.jpg?.image_url||"";if(match.about)source.extract=(source.extract+"\\nInformações de personagem do catálogo Jikan: "+match.about).trim();}
-        }
-      }catch(e){}
-    }
-    const session=await db.auth.getSession(),token=session.data.session?.access_token;
+    const sessionResult=await db.auth.getSession();
+    const token=sessionResult.data?.session?.access_token;
+    if(sessionResult.error)throw sessionResult.error;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
-    const evidence=source.extract?("Fonte pública encontrada: "+source.title+"\nResumo: "+source.extract+"\nPágina: "+source.url):"Não encontrei uma fonte enciclopédica confiável. Use seu conhecimento apenas se tiver certeza e deixe campos incertos genéricos, sem inventar detalhes como fatos.";
-    const prompt="Monte um perfil fiel à versão original/canônica da personagem fictícia chamada: "+name+". Responda SOMENTE com JSON válido, sem markdown, usando exatamente as chaves appearance, personality, backstory, speech, behavior, categories. Cada campo deve ser texto, exceto categories que é uma lista curta de tags. A descrição deve ser detalhada e distinguir fatos conhecidos de detalhes não confirmados. Inclua aparência física, roupas marcantes e idade adulta claramente estabelecida; se a idade canônica não for adulta, não invente idade nem sexualize, apenas descreva de forma neutra. Personality deve capturar traços, virtudes, defeitos, motivações, gostos e contradições. Backstory deve resumir a história canônica sem inventar. Speech deve descrever vocabulário, tom e maneirismos. Behavior deve explicar reações e atitudes consistentes. Não transforme a personagem em outra pessoa nem invente sexualidade ou fetiches. Categorias devem descrever somente identidade, aparência, personalidade e dinâmica da personagem, nunca cenários.\n\n"+evidence;
-    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:[{role:"user",content:prompt}],systemPrompt:"Você é um assistente de pesquisa de personagens fictícias. Priorize fidelidade canônica, não invente fatos e devolva apenas JSON válido."})});
+
+    const prompt="Monte um perfil fiel à versão original/canônica da personagem fictícia chamada: "+name+". Responda SOMENTE com JSON válido, sem markdown, usando exatamente as chaves appearance, personality, backstory, speech, behavior, categories. Cada campo deve ser texto, exceto categories que é uma lista curta de tags. A descrição deve ser detalhada e distinguir fatos conhecidos de detalhes não confirmados. Inclua aparência física, roupas marcantes e idade adulta claramente estabelecida; se a idade canônica não for adulta ou for incerta, não invente idade nem sexualize, apenas descreva de forma neutra. Personality deve capturar traços, virtudes, defeitos, motivações, gostos e contradições. Backstory deve resumir a história canônica sem inventar. Speech deve descrever vocabulário, tom e maneirismos. Behavior deve explicar reações e atitudes consistentes. Não transforme a personagem em outra pessoa nem invente sexualidade ou fetiches. Categorias devem descrever somente identidade, aparência, personalidade e dinâmica da personagem, nunca cenários.";
+    const response=await fetch(FUNCTION_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
+      body:JSON.stringify({
+        messages:[{role:"user",content:prompt}],
+        systemPrompt:"Você é um assistente de pesquisa de personagens fictícias. Priorize fidelidade canônica, não invente fatos e devolva apenas JSON válido."
+      }),
+      signal:AbortSignal.timeout(65000)
+    });
     const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw Error(result.message||"Não consegui gerar o perfil automático.");
-    let raw=String(result.content||"").trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
-    const profile=JSON.parse(raw.slice(raw.indexOf("{"),raw.lastIndexOf("}")+1));
+    if(!response.ok)throw Error(result.message||result.error||("Erro HTTP "+response.status+" ao consultar a IA."));
+    if(!result.content)throw Error("A IA respondeu sem conteúdo. Tente novamente.");
+
+    let raw=String(result.content).trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
+    const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
+    if(first<0||last<=first)throw Error("A IA não retornou uma ficha em JSON válido. Tente novamente.");
+    const profile=JSON.parse(raw.slice(first,last+1));
+
     $("char-appearance").value=profile.appearance||"";
     $("char-personality").value=profile.personality||"";
     $("char-backstory").value=profile.backstory||"";
@@ -87,13 +95,30 @@ async function autoFillCharacter(name){
     if(Array.isArray(profile.categories)){
       const known=[...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category);
       document.querySelectorAll("[data-category]").forEach(x=>x.checked=profile.categories.includes(x.dataset.category));
-      $("char-custom-categories").value=profile.categories.filter(x=>!known.includes(x)).join(", ");updateMultipleOptions();
+      $("char-custom-categories").value=profile.categories.filter(x=>!known.includes(x)).join(", ");
+      updateMultipleOptions();
     }
-    let imageUrl=source.image||await findCharacterImage(name);
-    if(imageUrl){$("char-avatar-url").value=imageUrl;updateAvatarPreview();}
-    toast(imageUrl?"Perfil preenchido e retrato encontrado. Revise tudo antes de salvar!":"Perfil preenchido. Não encontrei retrato público, adicione uma imagem ou tente outro nome.");
-  }catch(e){toast("Preenchimento automático: "+(e.message||"falhou")+". Você pode preencher manualmente.");}
-  finally{button.disabled=false;button.textContent="Preencher campos automaticamente";}
+    toast("Ficha preenchida! Procurando uma imagem…");
+
+    // A busca de imagem é opcional e nunca bloqueia a geração do perfil.
+    try{
+      const imageResponse=await fetch("https://api.jikan.moe/v4/characters?q="+encodeURIComponent(name)+"&limit=5",{signal:AbortSignal.timeout(7000)});
+      if(imageResponse.ok){
+        const imageData=await imageResponse.json();
+        const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+        const match=(imageData.data||[]).find(x=>normalize(x.name)===normalize(name));
+        const imageUrl=match?.images?.webp?.image_url||match?.images?.jpg?.image_url||"";
+        if(imageUrl){$("char-avatar-url").value=imageUrl;updateAvatarPreview();}
+      }
+    }catch(imageError){}
+    toast("Perfil preenchido! Revise os campos e salve quando estiver pronto. 💗");
+  }catch(e){
+    const message=e?.name==="TimeoutError"?"A IA demorou mais de 65 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
+    toast("Preenchimento automático: "+message);
+  }finally{
+    button.disabled=false;
+    button.textContent="Preencher campos automaticamente";
+  }
 }
 function updateAvatarPreview(){const url=safeImageUrl($("char-avatar-url").value);const img=$("char-avatar-preview");if(url){img.src=url;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}}
 function renderCharacterChoices(){const q=$("char-name").value.trim().toLocaleLowerCase("pt-BR");const matches=savedCharacterChoices.filter(p=>!q||p.display_name.toLocaleLowerCase("pt-BR").includes(q)).slice(0,8);$("saved-character-list").innerHTML=matches.length?matches.map((p,i)=>'<button type="button" class="choice-card" data-saved-id="'+esc(p.id)+'">'+(safeImageUrl(p.avatar_url)?'<img src="'+esc(safeImageUrl(p.avatar_url))+'" alt="">':'<span class="choice-avatar">✦</span>')+'<span><b>'+esc(p.display_name)+'</b><small>Usar como base nesta conversa</small></span></button>').join(""):'<p class="muted tiny">Nenhum perfil salvo com esse nome ainda.</p>';$("preset-list").innerHTML=CHARACTER_PRESETS.map((p,i)=>'<button type="button" class="preset-chip" data-preset-index="'+i+'">'+esc(p.name)+'</button>').join("")}
@@ -114,11 +139,11 @@ $("confirm-character-name").onclick=()=>{
   $("confirm-character-name").textContent="Personagem confirmada";
   toast("Os campos estão liberados. Você pode preencher automaticamente ou editar tudo manualmente.");
 };
-$("auto-fill-character").onclick=()=>{
+$("auto-fill-character").onclick=async()=>{
   const name=$("char-name").value.trim();
   if(!name){toast("Digite e confirme o nome da personagem primeiro.");return;}
   if($("character-details").classList.contains("hidden")){toast("Confirme o nome da personagem primeiro.");return;}
-  autoFillCharacter(name);
+  try{await autoFillCharacter(name);}catch(e){toast("Não consegui iniciar o preenchimento: "+(e.message||"erro inesperado."));}
 };
 async function openCharacterEditor(){if(!active){toast("Abra uma conversa primeiro.");return}selectedExistingAsTemplate=false;setCharacterFields(activeCharacter||{});$("character-details").classList.add("hidden");$("auto-fill-character").disabled=false;$("auto-fill-character").textContent="Preencher campos automaticamente";$("confirm-character-name").textContent="Confirmar personagem";$("character-modal").classList.remove("hidden");updateMultipleOptions();await loadCharacterChoices()}
 $("edit-character").onclick=openCharacterEditor;$("char-name").addEventListener("input",renderCharacterChoices);$("char-avatar-url").addEventListener("input",updateAvatarPreview);$("character-options").addEventListener("change",e=>{if(e.target.matches("[data-category]"))updateMultipleOptions();});$("character-options").addEventListener("click",e=>{const saved=e.target.closest("[data-saved-id]");if(saved){const p=savedCharacterChoices.find(x=>x.id===saved.dataset.savedId);if(p){activeCharacter=null;selectedExistingAsTemplate=true;setCharacterFields(p);toast("Perfil carregado como base. Salve para criar um perfil independente nesta conversa.");}return}const preset=e.target.closest("[data-preset-index]");if(preset){const p=CHARACTER_PRESETS[Number(preset.dataset.presetIndex)];if(p){setCharacterFields({display_name:p.name,appearance:{description:p.appearance},personality:{description:p.personality,speech_style:p.speech,behavior:p.behavior},lore:{backstory:p.backstory},categories:p.category});toast("Modelo aplicado! Personalize como quiser.");}}});$("close-character").onclick=()=>$("character-modal").classList.add("hidden");$("character-form").onsubmit=async e=>{e.preventDefault();if(!active||!user)return;const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};if(!payload.display_name){toast("Dê um nome à personagem.");return}let result;if(activeCharacter&&!selectedExistingAsTemplate){result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single()}else{result=await db.from("character_profiles").insert(payload).select("*").single()}if(result.error){toast("Não consegui salvar: "+result.error.message);return}let link=await db.from("conversations").update({character_profile_id:result.data.id}).eq("id",active).eq("user_id",user.id);if(link.error){toast("Personagem salva, mas não vinculada: "+link.error.message);return}activeCharacter=result.data;selectedExistingAsTemplate=false;let chat=chats.find(x=>x.id===active);if(chat){chat.character_profile_id=result.data.id;chat.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};renderChats()}$("character-name").textContent=result.data.display_name;setHeaderCharacter(result.data);$("character-modal").classList.add("hidden");toast("Personagem vinculada a esta conversa! ✨")};
