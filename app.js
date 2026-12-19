@@ -70,7 +70,7 @@ async function regenerateResponse(article){
     const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages,systemPrompt})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message||"Erro ao regenerar: "+response.status);
     const answer=result.content||"Não recebi resposta.";
-    const state=responseVersions(target.data);const versions=[...state.versions.slice(0,state.index+1),{content:answer,model:result.model||null}];const index=versions.length-1;
+    const state=responseVersions(target.data);const versions=[...state.versions,{content:answer,model:result.model||null}];const index=versions.length-1;
     const metadata={...state.metadata,model:result.model||null,response_versions:versions,active_response_version:index};
     const update=await db.from("messages").update({content:answer,metadata}).eq("id",id).eq("user_id",userId);if(update.error)throw update.error;
     refreshResponseControls(article,metadata,answer);
