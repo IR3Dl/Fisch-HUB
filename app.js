@@ -61,7 +61,8 @@ async function autoFillCharacter(name){
   if(button.disabled)return;
   button.disabled=true;
   button.textContent="Gerando perfil com a IA...";
-  toast("Gerando a ficha da personagem. Isso pode levar alguns segundos…");\n  if($("auto-fill-status"))$("auto-fill-status").textContent="A IA está escrevendo diretamente nos cinco campos…";
+  toast("Gerando a ficha da personagem. Isso pode levar alguns segundos…");
+  if($("auto-fill-status"))$("auto-fill-status").textContent="A IA está escrevendo diretamente nos cinco campos…";
   try{
     const sessionResult=await db.auth.getSession();
     const token=sessionResult.data?.session?.access_token;
@@ -140,7 +141,8 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
     toast("Perfil preenchido! Revise os campos e salve quando estiver pronto. 💗");
   }catch(e){
     const message=e?.name==="TimeoutError"?"A IA demorou mais de 65 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
-    if($("auto-fill-status"))$("auto-fill-status").textContent="Não foi possível preencher: "+message;\n    toast("Preenchimento automático: "+message);
+    if($("auto-fill-status"))$("auto-fill-status").textContent="Não foi possível preencher: "+message;
+    toast("Preenchimento automático: "+message);
   }finally{
     button.disabled=false;
     button.textContent="Preencher campos automaticamente";
