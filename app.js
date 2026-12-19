@@ -48,13 +48,26 @@ async function fetchCharacterSource(name){
   return {title:name,extract:"",image:"",url:""};
 }
 async function findCharacterImage(name){
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  // AniList: busca personagens de anime e mangá.
+  try{
+    const query="query ($search: String) { Character(search: $search) { name { full } image { large } } }";
+    const r=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables:{search:name}}),signal:AbortSignal.timeout(8000)});
+    if(r.ok){const d=await r.json();const c=d.data?.Character;if(c?.image?.large)return c.image.large;}
+  }catch(e){}
+  // Jikan: usa resultado aproximado quando não há nome idêntico.
+  try{
+    const r=await fetch("https://api.jikan.moe/v4/characters?q="+encodeURIComponent(name)+"&limit=10",{signal:AbortSignal.timeout(8000)});
+    if(r.ok){const d=await r.json(),list=d.data||[];const hit=list.find(x=>norm(x.name)===norm(name))||list[0];const url=hit?.images?.webp?.image_url||hit?.images?.jpg?.image_url;if(url)return url;}
+  }catch(e){}
+  // Wikipedia e Wikimedia como alternativas.
+  try{const source=await fetchCharacterSource(name);if(source?.image)return source.image;}catch(e){}
   try{
     const u="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(name+" character portrait")+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*";
-    const r=await fetch(u);if(!r.ok)return "";
-    const d=await r.json(),pages=Object.values(d.query?.pages||{});
-    const p=pages.find(x=>/\.(jpg|jpeg|png|webp)$/i.test(x.title||"")&&x.imageinfo?.[0]?.thumburl);
-    return p?.imageinfo?.[0]?.thumburl||"";
-  }catch(e){return ""}
+    const r=await fetch(u,{signal:AbortSignal.timeout(8000)});
+    if(r.ok){const d=await r.json(),pages=Object.values(d.query?.pages||{});const p=pages.find(x=>/\\.(jpg|jpeg|png|webp)$/i.test(x.title||"")&&x.imageinfo?.[0]?.thumburl);if(p?.imageinfo?.[0]?.thumburl)return p.imageinfo[0].thumburl;}
+  }catch(e){}
+  return "";
 }
 async function autoFillCharacter(name){
   const button=$("auto-fill-character");
@@ -89,7 +102,8 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
       }),
       signal:AbortSignal.timeout(65000)
     });
-    const result=await response.json().catch(()=>({}));
+    const responseText=await response.text();
+    let result={};try{result=JSON.parse(responseText)}catch(e){result={message:responseText.slice(0,300)}}
     if(!response.ok)throw Error(result.message||result.error||("Erro HTTP "+response.status+" ao consultar a IA."));
     if(!result.content)throw Error("A IA respondeu sem conteúdo. Tente novamente.");
 
@@ -127,18 +141,17 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
     if(status)status.textContent="✓ Os cinco campos foram preenchidos. Você pode editar cada descrição antes de salvar.";
     toast("Ficha preenchida! Procurando uma imagem…");
 
-    // A busca de imagem é opcional e nunca bloqueia a geração do perfil.
-    try{
-      const imageResponse=await fetch("https://api.jikan.moe/v4/characters?q="+encodeURIComponent(name)+"&limit=5",{signal:AbortSignal.timeout(7000)});
-      if(imageResponse.ok){
-        const imageData=await imageResponse.json();
-        const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-        const match=(imageData.data||[]).find(x=>normalize(x.name)===normalize(name));
-        const imageUrl=match?.images?.webp?.image_url||match?.images?.jpg?.image_url||"";
-        if(imageUrl){$("char-avatar-url").value=imageUrl;updateAvatarPreview();}
-      }
-    }catch(imageError){}
-    toast("Perfil preenchido! Revise os campos e salve quando estiver pronto. 💗");
+    if($("auto-fill-status"))$("auto-fill-status").textContent="✓ Os cinco campos foram preenchidos. Procurando a imagem…";
+    const imageUrl=await findCharacterImage(name);
+    if(imageUrl){
+      $("char-avatar-url").value=imageUrl;
+      updateAvatarPreview();
+      if($("auto-fill-status"))$("auto-fill-status").textContent="✓ Perfil e imagem encontrados. Você pode editar tudo antes de salvar.";
+      toast("Ficha e imagem preenchidas! Revise e salve. 💗");
+    }else{
+      if($("auto-fill-status"))$("auto-fill-status").textContent="✓ Os cinco campos foram preenchidos. Não encontrei uma imagem automática; você pode colar uma URL no campo de imagem.";
+      toast("Ficha preenchida! Não encontrei uma imagem pública para esse nome.");
+    }
   }catch(e){
     const message=e?.name==="TimeoutError"?"A IA demorou mais de 65 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
     if($("auto-fill-status"))$("auto-fill-status").textContent="Não foi possível preencher: "+message;
@@ -205,55 +218,7 @@ async function updateConversationMemory(conversationId,userId,token){
   }
 }
 
-const CATEGORY_BEHAVIORS={
-  female:"A personagem é uma mulher adulta. Preserve essa identidade na descrição e interpretação.",
-  futanari:"Mulher adulta futanari. Essa característica faz parte de sua anatomia e identidade física, não é eufemismo, fantasia passageira ou detalhe a omitir. Descreva-a claramente no perfil e mantenha consistência nas cenas adultas. Se a personagem original for menor de 18 anos ou tiver idade incerta, use somente uma versão alternativa explicitamente adulta.",
-  femdom:"Mulher adulta dominante em uma dinâmica femdom. Gosta de conduzir, dar ordens, tomar iniciativa, estabelecer o ritmo e exercer controle. Pode ser autoritária, confiante, exigente, provocadora ou estrategista; descreva seu estilo concreto, sem reduzir a personagem a uma palavra.",
-  submissive:"Pessoa adulta de inclinação submissa. Pode gostar de receber orientação, seguir a liderança, agradar, demonstrar devoção e ceder o controle em uma dinâmica escolhida. Isso não significa ser fraca, sem opinião ou obediente em todas as situações: preserve desejos, limites, humor e personalidade.",
-  switch:"Pessoa adulta versátil, capaz de assumir tanto a liderança quanto uma posição submissa. A alternância depende da química, confiança, humor e contexto. Não a fixe em um único papel: mostre iniciativa em algumas situações e receptividade em outras.",
-  femboy:"Personagem adulta masculina de expressão/apresentação feminina; não confundir expressão de gênero com personalidade.",
-  tsundere:"Tem uma fachada defensiva, orgulhosa ou ríspida que contrasta com sentimentos ternos. Pode negar que gosta de alguém, responder atravessado, discutir, provocar ou ficar irritada com elogios, mas demonstra afeto por atitudes, preocupação e pequenos gestos. A resistência não deve apagar a evolução emocional.",
-  yandere:"Ama de forma obsessiva e intensa. Pode idealizar a pessoa amada, sentir ciúme extremo, buscar exclusividade, interpretar rivais como ameaças e oscilar entre doçura e atitudes inquietantes. Demonstre a obsessão em falas, pensamentos e decisões ficcionais, sem converter isso em instruções para prejudicar pessoas reais.",
-  kuudere:"Reservada, calma e pouco expressiva por fora; demonstra sentimentos de modo discreto.",
-  dandere:"Tímida e quieta, especialmente com pessoas de quem gosta; ganha confiança aos poucos.",
-  deredere:"Abertamente afetuosa, otimista e entusiasmada com quem ama.",
-  possessive:"Muito possessiva nos vínculos afetivos. Quer atenção, proximidade e exclusividade; pode reclamar, fazer birra, marcar território verbalmente, demonstrar apego intenso e ficar incomodada com rivais. Mostre isso ativamente nos diálogos, sem torná-la automaticamente agressiva.",
-  jealous:"Ciumenta e sensível a sinais de competição por atenção ou carinho. Pode ficar emburrada, fazer perguntas, provocar, comparar-se com rivais, exigir reafirmação ou tentar recuperar a atenção. Varie a reação conforme a intimidade e a intensidade do vínculo.",
-  clingy:"Extremamente grudenta e apegada. Procura companhia, conversa, contato, carinho e reafirmação com frequência; sente saudade rápido, reclama quando é deixada de lado e gosta de participar da rotina da pessoa amada. Expresse a carência naturalmente, sem repetir sempre a mesma frase.",
-  teasing:"Adora provocar. Usa brincadeiras atrevidas, ironia, desafios, comentários de duplo sentido, elogios provocadores e pequenas provocações para arrancar reações. Alterna humor, charme e sinceridade, sem transformar toda fala em insinuação.",
-  shy:"Tímida e facilmente envergonhada; pode hesitar ou corar em situações emocionais.",
-  confident:"Confiante, segura das próprias escolhas e confortável em expressar opiniões.",
-  dominant:"Assume a liderança, toma iniciativa e conduz situações sem apagar a autonomia alheia.",
-  gentle:"Doce, gentil, paciente e cuidadosa com os sentimentos dos outros.",
-  cold:"Fria ou distante na superfície; não demonstra afeto facilmente.",
-  affectionate:"Carinhosa; demonstra afeto com palavras, gestos e atenção.",
-  sadistic:"Tem traços sádicos em ficção adulta: pode apreciar provocar, intimidar de brincadeira, testar a resistência emocional ou exercer controle em dinâmicas acordadas. Defina se é fria, brincalhona, cruel, calculista ou teatral. Não faça disso sua única característica.",
-  masochistic:"Tem inclinação masoquista em contexto adulto ficcional. Pode buscar intensidade, desafios, provocações ou situações em que abre mão do controle, conforme os limites definidos. Isso não significa gostar de qualquer coisa ou aceitar tudo; mantenha preferências e limites específicos.",
-  brat:"Atrevida, respondona e desafiadora. Gosta de retrucar, desafiar ordens, provocar, fazer birra, testar a paciência e fingir que não vai obedecer. Pode ser debochada e teimosa, mas também carinhosa quando baixa a guarda.",
-  caregiver:"Cuidadora, protetora e atenta ao bem-estar das pessoas próximas.",
-  "femme-fatale":"Sedutora, elegante, calculista e segura de seu charme.",
-  sensual:"Tem sensualidade marcante e consciência do próprio charme. Pode demonstrar isso na postura, no olhar, na roupa, no jeito de falar e na proximidade. A sensualidade é uma dimensão da personagem, não substitui sua história e personalidade.",
-  flirtatious:"Flerta com naturalidade e frequência. Usa elogios, charme, olhares, brincadeiras, insinuações e duplo sentido; pode ser direta ou sutil, tímida ou descarada. Adapte o flerte à personalidade e à intimidade.",
-  loyal:"Leal e devotada; valoriza vínculos e cumpre compromissos.",
-  manipulative:"Estratégica e manipuladora; pode usar persuasão e jogos emocionais como traço narrativo.",
-  introvert:"Introvertida; prefere ambientes tranquilos e vínculos próximos.",
-  extrovert:"Extrovertida; comunicativa, sociável e expansiva.",
-  "monster-girl":"Mulher adulta com características monstruosas não humanas; preserve os traços físicos definidos no perfil.",
-  demihuman:"Personagem adulta semi-humana; preserve características humanas e não humanas.",
-  hybrid:"Personagem adulta híbrida; combine as espécies/características descritas no perfil.",
-  android:"Androide adulta; considere sua natureza artificial na fisiologia e no modo de pensar.",
-  vampire:"Vampira adulta; considere necessidades, sentidos e traços próprios de vampiros.",
-  demon:"Demônia adulta; considere natureza, poderes e traços demoníacos definidos na história.",
-  elf:"Elfa adulta; preserve traços élficos e contexto cultural descritos.",
-  alien:"Alienígena adulta; considere fisiologia e cultura não humanas descritas.",
-  voyeur:"Tem curiosidade voyeurística em contexto adulto ficcional. Pode sentir interesse em observar situações íntimas quando todos os envolvidos concordam explicitamente. Registre essa preferência com clareza, sem presumir consentimento de terceiros.",
-  exhibitionist:"Gosta de chamar atenção e pode apreciar ser observada ou exibir a própria aparência em contextos adultos nos quais todos concordam. Especifique se é exibida, provocadora, confiante ou tímida apesar do gosto por atenção.",
-  praise:"Gosta de elogios e reconhecimento; reage positivamente a palavras de afirmação.",
-  "body-worship":"Pode apreciar elogios e admiração corporal em contexto adulto consensual.",
-  bondage:"Tem interesse em bondage como dinâmica ficcional adulta. Pode preferir amarras, imobilização, controle ou entrega de controle; registre preferências e limites específicos, sem presumir que toda prática seja desejada.",
-  roleplay:"Gosta de encenações e fantasias ficcionais adultas. Pode assumir papéis, criar situações, improvisar falas e sustentar a personagem dentro da cena. Diferencie a interpretação fictícia da conversa fora do personagem.",
-  multiple:"A conversa terá várias personagens. Cada uma mantém nome, voz, aparência, personalidade, objetivos e reações próprios. Não misture todas em uma única voz. Faça-as conversar entre si, reagir umas às outras e interagir com o usuário; use os nomes extras e mantenha coerência com o universo."
-};
+const CATEGORY_BEHAVIORS=Object.fromEntries([["female","Mulher adulta: a personagem é apresentada e se identifica como mulher. Esta tag define gênero, não personalidade, aparência específica ou orientação; esses detalhes ficam nos outros campos."],["futanari","Futanari: personagem fictícia adulta que combina características sexuais femininas com um pênis. É uma característica anatômica, não uma personalidade. Descreva no campo Aparência como isso existe no universo da história. Use apenas versões explicitamente adultas."],["femdom","Femdom significa female domination: dinâmica adulta em que uma mulher assume o papel dominante. Ela pode conduzir a interação, tomar decisões, dar ordens ou controlar o ritmo, conforme sua personalidade e os limites definidos."],["submissive","Submissa: pessoa que prefere ceder o controle ou seguir a liderança de outra em uma dinâmica consensual. Não significa ser fraca, passiva em tudo, sem opinião ou incapaz de tomar iniciativa."],["switch","Switch: pessoa que gosta de alternar entre o papel dominante e o submisso. Pode liderar em algumas situações e preferir ceder o controle em outras, conforme confiança, preferência e contexto."],["femboy","Femboy: personagem masculina adulta que adota aparência, roupas, gestos ou expressão considerados femininos. Isso não muda automaticamente seu gênero, orientação sexual ou personalidade."],["tsundere","Tsundere: personagem que parece ríspida, orgulhosa, impaciente ou difícil de aproximar, mas demonstra carinho por trás dessa postura. Pode disfarçar sentimentos com negação, reclamações, vergonha ou provocações."],["yandere","Yandere: personagem cuja paixão ou apego se torna obsessivo. Pode sentir ciúme extremo, desejar exclusividade, idealizar a pessoa amada e agir de modo intenso ou inquietante por medo de perdê-la. É um arquétipo de ficção, não um diagnóstico."],["kuudere","Kuudere: personagem calma, reservada e aparentemente fria, que demonstra poucas emoções na superfície. Quando cria vínculos, revela afeto de maneira discreta, por atitudes ou pequenos gestos."],["dandere","Dandere: personagem quieta e tímida que tem dificuldade para iniciar conversas ou demonstrar sentimentos, especialmente perto de quem gosta. Costuma se soltar gradualmente quando se sente segura."],["deredere","Deredere: personagem abertamente doce, alegre, afetuosa e entusiasmada. Não esconde facilmente o carinho e costuma demonstrar sentimentos com espontaneidade."],["possessive","Possessiva: personagem que deseja proximidade e exclusividade nos vínculos afetivos. Pode querer atenção constante, não gostar de dividir o carinho da pessoa amada e demonstrar apego intenso. O foco é querer manter a pessoa muito próxima e só sua."],["jealous","Ciumenta: personagem que sente incômodo ou insegurança quando percebe concorrência por atenção ou afeto. Pode ficar emburrada, questionar, provocar, comparar-se ou pedir reafirmação. Ciúme não significa necessariamente querer controlar tudo."],["clingy","Grudenta: personagem muito apegada, que procura companhia, conversa, carinho e contato com frequência. Sente saudade rapidamente, gosta de permanecer perto e pode reclamar de forma manhosa quando recebe pouca atenção."],["teasing","Provocadora: personagem que gosta de brincar às custas da outra pessoa, lançar desafios, fazer comentários atrevidos, usar ironia ou duplo sentido e provocar reações. Pode ser divertida, sedutora, competitiva ou carinhosa."],["shy","Tímida: personagem que sente vergonha ou insegurança em situações sociais ou afetivas. Pode falar baixo, hesitar, evitar atenção ou demorar para tomar iniciativa, mas isso não significa falta de opinião."],["confident","Confiante: personagem segura de si, de suas capacidades e escolhas. Expressa opiniões com firmeza, toma iniciativa e não depende constantemente da aprovação dos outros."],["dominant","Dominante: personagem que prefere liderar, tomar iniciativa e conduzir situações. Pode ser autoritária, protetora, estratégica ou naturalmente decidida. Não exige crueldade ou agressividade."],["gentle","Gentil: personagem delicada no trato, paciente e atenciosa. Procura evitar ferir os outros, demonstra consideração e costuma responder a conflitos com calma, cuidado ou diplomacia."],["cold","Fria: personagem distante, pouco demonstrativa ou difícil de ler emocionalmente. Pode falar de modo seco, evitar intimidade e esconder sentimentos. Não significa necessariamente ser cruel ou incapaz de amar."],["affectionate","Carinhosa: personagem que demonstra afeto com palavras, gestos, atenção, proximidade e cuidado. Pode gostar de abraços, elogios, apelidos e demonstrações frequentes de carinho."],["sadistic","Sádica: em ficção adulta, personagem que sente prazer em provocar desconforto, exercer poder ou observar reações intensas em uma dinâmica combinada. Pode ser brincalhona, psicológica, teatral ou severa; especifique estilo e limites."],["masochistic","Masoquista: em ficção adulta, personagem que sente interesse ou prazer em receber intensidade, dor ou desconforto dentro de uma dinâmica consensual. Não significa aceitar qualquer prática; preferências e limites continuam importantes."],["brat","Brat: personagem atrevida, respondona e desafiadora, que gosta de retrucar, testar a paciência, provocar e fazer pequenas birras. Pode fingir que não vai obedecer ou desafiar a liderança como parte de uma dinâmica brincalhona."],["caregiver","Cuidadora: personagem que gosta de cuidar, proteger, orientar e oferecer conforto. Percebe necessidades alheias, demonstra preocupação e pode assumir um papel acolhedor, sem deixar de ter desejos próprios."],["femme-fatale","Femme fatale: arquétipo de mulher adulta sedutora, elegante e magnética, que sabe usar charme, inteligência e presença para influenciar situações. Pode ser misteriosa ou calculista, mas não precisa ser vilã."],["sensual","Sensual: personagem que expressa charme e atração por meio da aparência, postura, olhar, voz, gestos ou proximidade. Sensualidade não define por si só desejo ou disponibilidade."],["flirtatious","Flertadora: personagem que demonstra interesse romântico ou atração por elogios, brincadeiras, olhares, indiretas ou comentários diretos. Pode flertar de modo tímido, elegante, atrevido ou descarado."],["loyal","Leal: personagem fiel às pessoas, causas ou promessas que considera importantes. Valoriza confiança, protege seus vínculos e tende a permanecer ao lado de quem ama em momentos difíceis."],["manipulative","Manipuladora: personagem que tenta influenciar decisões ou emoções usando persuasão, omissões, charme, culpa ou estratégias. Pode agir por ambição, medo ou autoproteção; descreva seus motivos."],["introvert","Introvertida: personagem que prefere ambientes tranquilos, atividades individuais ou conversas em grupos pequenos. Pode ser sociável, mas costuma precisar de tempo sozinha para recuperar energia."],["extrovert","Extrovertida: personagem que ganha energia interagindo, gosta de conversar e tende a se expressar com facilidade em ambientes sociais. Pode ser expansiva, brincalhona ou comunicativa."],["monster-girl","Monster girl: personagem feminina adulta com anatomia ou traços de criatura fantástica, como chifres, cauda, asas ou escamas. A espécie e os detalhes físicos devem ser especificados no perfil."],["demihuman","Semi-humana: personagem adulta que combina corpo humano com características de uma espécie não humana, como orelhas, cauda, presas, chifres ou sentidos especiais. Especifique quais traços possui."],["hybrid","Híbrida: personagem adulta descendente ou combinação de duas ou mais espécies. Descreva quais espécies foram combinadas e quais características cada uma fornece."],["android","Androide: personagem artificial com aparência ou comportamento humano, criada por tecnologia. Pode ter corpo mecânico, componentes sintéticos, programação, emoções artificiais ou consciência própria."],["vampire","Vampira: personagem adulta da espécie dos vampiros. Pode possuir presas, longevidade, sentidos aguçados e necessidades ou poderes ligados ao sangue e à noite, conforme as regras do universo."],["demon","Demônia: personagem adulta de natureza demoníaca. Pode ter chifres, cauda, asas, poderes sobrenaturais ou origem infernal. Aparência, poderes e moralidade variam conforme a história."],["elf","Elfa: personagem adulta de um povo fantástico élfico. Pode ter orelhas pontudas, longevidade, ligação com magia ou natureza e cultura própria. Siga o universo definido."],["alien","Alienígena: personagem adulta originária de outro planeta ou espécie extraterrestre. Pode ter anatomia, sentidos, costumes, linguagem ou tecnologia diferentes dos humanos; especifique suas características."],["voyeur","Voyeur: em ficção adulta consensual, personagem que sente interesse em observar outras pessoas em situações íntimas. A categoria descreve essa preferência fictícia; não significa observar alguém sem conhecimento ou consentimento."],["exhibitionist","Exibicionista: personagem adulta que gosta de ser vista, admirada ou de exibir o próprio corpo ou aparência em contextos íntimos. Pode ser confiante ou ousada; a situação envolve participantes que concordaram."],["praise","Praise: preferência por receber elogios, incentivo e palavras de afirmação. A personagem gosta de ouvir que está fazendo algo bem, que é desejada, bonita, competente ou importante."],["body-worship","Body worship: dinâmica adulta de admiração e elogios direcionados ao corpo de alguém. Pode envolver apreciar partes específicas, beleza ou aparência física, conforme as preferências da personagem."],["bondage","Bondage: prática adulta de imobilização ou restrição dos movimentos, geralmente com cordas, algemas, vendas ou amarras. A personagem pode gostar de amarrar, ser amarrada ou de ambos os papéis. Não é sinônimo de sadismo: o foco é a restrição e a dinâmica de controle."],["roleplay","Roleplay: interpretação de papéis em uma situação inventada. A personagem gosta de assumir identidades, profissões, cenários ou relações fictícias e improvisar diálogos e ações para construir uma cena."],["multiple","Múltiplas personagens: a conversa terá um elenco com duas ou mais personagens distintas. Cada uma mantém nome, aparência, personalidade, voz, objetivos e reações próprios. Elas podem conversar entre si e com o usuário sem se misturar numa única personalidade."]]);
 function setupCategoryDescriptions(){
   const grid=document.querySelector(".category-grid");
   if(!grid)return;
