@@ -123,8 +123,9 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
     for(const [id,key] of fields){
       const field=$(id),value=profile[key];
       if(!field)throw Error("Campo da ficha não encontrado: "+id);
-      if(typeof value==="string"&&value.trim()){
-        field.value=value.trim();
+      const textValue=typeof value==="string"?value:(value&&typeof value==="object"?(value.description||value.text||value.content||""):"");
+      if(typeof textValue==="string"&&textValue.trim()){
+        field.value=textValue.trim();
         field.dispatchEvent(new Event("input",{bubbles:true}));
         field.dispatchEvent(new Event("change",{bubbles:true}));
         filled++;
