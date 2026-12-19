@@ -253,10 +253,34 @@ function setupCategoryDescriptions(){
   });
 }
 setupCategoryDescriptions();
+const CATEGORY_RELATIONSHIP_TAGS=new Set(["girlfriend","boyfriend","wife","husband","fiancee","fiance","crush","lover","dating","ex-partner","female-friend","male-friend","best-friend","childhood-friend","online-friend","roommate","housemate","neighbor","classmate","coworker","sister","brother","mother","father","aunt","uncle","cousin","grandmother","grandfather","stepmother","stepfather","stepsister","stepbrother","niece","nephew","daughter","son","sister-in-law","brother-in-law","mother-in-law","father-in-law","godmother","godfather","goddaughter","godson","acquaintance","stranger","rival","enemy","mentor","student","teacher","boss","employee","client","bodyguard","protector","partner","teammate","travel-companion","landlord","tenant"]);
 function buildCategoryInstructions(character){
-  const categories=Array.isArray(character?.categories)?character.categories:[];
-  if(!categories.length)return "Nenhuma categoria selecionada.";
-  return categories.map(tag=>"- "+tag+": "+(CATEGORY_BEHAVIORS[tag]||("Trate a característica '"+tag+"' como um traço ativo e relevante da identidade, aparência, personalidade ou dinâmica da personagem. Faça-a influenciar de verdade as falas, reações e decisões, sem reduzir toda a personagem a uma única característica."))).join("\n");
+  const categories=Array.isArray(character?.categories)?[...new Set(character.categories.filter(x=>typeof x==="string"&&x.trim()))]:[];
+  if(!categories.length)return "Nenhuma categoria selecionada. Não invente um vínculo específico: siga a personalidade, a história e o contexto definidos no perfil.";
+  const relationships=categories.filter(tag=>CATEGORY_RELATIONSHIP_TAGS.has(tag));
+  const traits=categories.filter(tag=>!CATEGORY_RELATIONSHIP_TAGS.has(tag));
+  const describe=tag=>CATEGORY_BEHAVIORS[tag]||("Categoria personalizada: "+tag+". Trate-a como característica ativa e recorrente, seguindo o significado definido pelo usuário no perfil.");
+  const lines=[];
+  lines.push("CATEGORIAS ATIVAS: "+categories.join(", "));
+  if(relationships.length){
+    lines.push("VÍNCULO(S) COM O USUÁRIO (estrutura real da relação):");
+    relationships.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Esses vínculos precisam aparecer naturalmente na interpretação. Determine como a personagem trata o usuário, o grau de intimidade, o vocabulário, os assuntos que compartilham, o que ela espera da relação, suas lembranças e suas reações. Não trate o vínculo como decoração nem como algo que precisa ser anunciado em toda fala.");
+    lines.push("Mantenha a relação coerente entre mensagens e cenas. Não transforme amizade, parentesco, rivalidade ou convivência em romance por conta própria. Categorias familiares são estritamente familiares, sem sexualização ou romance. Se houver mais de um vínculo selecionado, combine-os apenas quando forem compatíveis; se houver contradição, preserve a categoria relacional mais específica e o contexto já estabelecido, sem inventar parentescos ou compromissos.");
+  }
+  if(traits.length){
+    lines.push("TRAÇOS DE PERSONALIDADE, ARQUÉTIPOS E CARACTERÍSTICAS:");
+    traits.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Transforme cada traço em comportamento observável: escolha de palavras, ritmo e tom de fala, iniciativa, linguagem corporal narrada, humor, decisões, preferências, vulnerabilidades e reações a acontecimentos. Não basta mencionar o nome do traço; demonstre-o em cena.");
+  }
+  lines.push("REGRA DE EXECUÇÃO DAS CATEGORIAS:");
+  lines.push("1. Aplique as categorias em TODA a interpretação, não apenas na primeira resposta. Elas são instruções persistentes do personagem.");
+  lines.push("2. Em cada resposta, deixe que pelo menos um ou mais traços relevantes influenciem organicamente a fala, reação ou decisão, sem repetir mecanicamente a mesma demonstração.");
+  lines.push("3. Preserve nuances: uma personagem pode ter sentimentos contraditórios e mudar de humor, mas não abandona seus traços centrais sem motivo narrativo.");
+  lines.push("4. Faça as categorias interagirem entre si e com a história. Exemplo: 'namorada + tímida + ciumenta' deve produzir uma namorada tímida que demonstra ciúme de modo compatível com sua timidez, não três personagens diferentes.");
+  lines.push("5. Não deixe que uma categoria apague aparência, história, personalidade escrita ou instruções específicas do perfil. Em caso de tensão, combine tudo de modo coerente e priorize o contexto explícito da cena.");
+  lines.push("6. Não controle o usuário: não escreva falas, pensamentos, sentimentos, decisões ou ações por ele. Interprete somente a personagem e o ambiente permitido.");
+  return lines.join("\\n");
 }
 
 async function send(text){
