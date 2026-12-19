@@ -1,4 +1,4 @@
-const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY);let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false;
+const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY);let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false,userRoleplayProfile=null;
 const memoryJobs=new Set();
 const $=id=>document.getElementById(id);function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -23,6 +23,11 @@ function addMessage(m){
     const next=document.createElement("button");next.type="button";next.dataset.responseAction="next";next.textContent="›";next.title="Próxima resposta";next.disabled=state.index>=state.versions.length-1;
     const regenerate=document.createElement("button");regenerate.type="button";regenerate.dataset.responseAction="regenerate";regenerate.textContent="↻ Regenerar";regenerate.title="Criar outra resposta";
     tools.append(previous,counter,next,regenerate);content.appendChild(tools);
+  }
+  if(m.id&&m.metadata?.kind!=="instruction"){
+    let tools=content.querySelector(".response-tools");
+    if(!tools){tools=document.createElement("div");tools.className="response-tools";content.appendChild(tools);}
+    const del=document.createElement("button");del.type="button";del.dataset.responseAction="delete";del.textContent="Excluir";del.title="Apagar esta mensagem";tools.appendChild(del);
   }
   e.append(avatar,content);$("messages").appendChild(e);
 }
@@ -67,7 +72,7 @@ async function regenerateResponse(article){
     const session=await db.auth.getSession(),token=session.data.session?.access_token;if(!token)throw Error("Sessão expirada. Entre novamente.");
     const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias selecionadas e seus efeitos na interpretação:\n"+buildCategoryInstructions(character)+"\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\nPersonagens extras informadas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\nSe o elenco múltiplo estiver ativado e não houver nomes extras, escolha outras personagens FEMININAS do mesmo universo/canon da personagem principal. Se houver nomes, interprete somente os nomes que correspondam a personagens femininas; se algum nome informado não for de uma mulher, não o inclua e escolha uma personagem feminina substituta do mesmo universo. Não inclua personagens masculinos no elenco extra. Faça as personalidades coexistirem e interagirem naturalmente, sem fundi-las numa só voz.\nInterprete a personagem principal de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
     const memoryPrompt=chat?.memory_summary?"\n\nMEMÓRIA CONSOLIDADA DESTA CONVERSA (use como contexto factual e continue a história a partir daqui; não contradiga acontecimentos registrados):\n"+chat.memory_summary:"";
-    const systemPrompt="Responda em português brasileiro com personalidade natural, calorosa, espirituosa e útil. Em roleplay, separe rigorosamente cada fala em seu próprio parágrafo e cada ação, gesto, expressão ou narração em outro parágrafo. Escreva ações entre dois asteriscos, por exemplo **Ela sorri e desvia o olhar.**. Nunca misture fala e ação no mesmo parágrafo. Ações entre dois asteriscos aparecem em cinza e itálico. O usuário pode dar instruções entre chaves {assim}; trate o conteúdo como orientação direta e não como fala de personagem."+characterPrompt+memoryPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
+const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);\n    const systemPrompt="Você é uma personagem de roleplay interativo. Responda em português brasileiro e mantenha continuidade rigorosa. Priorize o contexto e as instruções específicas do usuário acima de fórmulas genéricas. Em RP, faça a personagem falar e agir com voz própria, iniciativa e reações coerentes; não responda como assistente explicando a cena. Separe falas e ações em parágrafos distintos. Coloque ações e narração entre **dois asteriscos**. Não misture fala e ação no mesmo parágrafo. Nunca escreva pelo usuário nem decida suas ações, falas, pensamentos ou sentimentos. Se o usuário escrever instruções entre chaves {assim}, trate como orientação fora da cena. Faça a cena avançar com detalhes concretos, sem repetir o que o usuário acabou de dizer e sem respostas vagas ou desconexas."+characterPrompt+userProfilePrompt+memoryPrompt+"\\n\\nInstruções adicionais desta conversa: "+conversationInstructions.join("\\n");
     const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages,systemPrompt})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message||"Erro ao regenerar: "+response.status);
     const answer=result.content||"Não recebi resposta.";
@@ -85,14 +90,70 @@ $("messages").addEventListener("click",event=>{
   const button=event.target.closest("[data-response-action]");if(!button)return;
   const article=button.closest(".message.assistant");if(!article)return;
   const action=button.dataset.responseAction;
-  if(action==="regenerate")regenerateResponse(article);
+  if(action==="delete")deleteMessage(article);
+  else if(action==="regenerate")regenerateResponse(article);
   else selectResponseVersion(article,action==="previous"?-1:1);
 });
+async function deleteMessage(article){
+  if(busy||!user||!active)return;
+  const id=article.dataset.messageId;if(!id)return;
+  if(!window.confirm("Apagar esta mensagem permanentemente?"))return;
+  busy=true;
+  try{
+    const result=await db.from("messages").delete().eq("id",id).eq("conversation_id",active).eq("user_id",user.id);
+    if(result.error)throw result.error;
+    article.remove();
+    await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",active).eq("user_id",user.id);
+    const chat=chats.find(c=>c.id===active);if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;}
+    toast("Mensagem apagada.");
+  }catch(error){toast(error.message||"Não foi possível apagar a mensagem.");}
+  finally{busy=false;}
+}
 function welcome(){$("messages").innerHTML='<div class="welcome"><div class="welcome-logo">✦</div><h2>Por onde começamos?</h2><p>Me conta o que está passando pela sua cabeça.</p></div>'}
 function authView(){$("auth").classList.remove("hidden");$("app").classList.add("hidden")}function appView(){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("user-email").textContent=user.email||""}
 $("auth-form").onsubmit=async e=>{e.preventDefault();let b=$("auth-submit");b.disabled=true;try{let r=signup?await db.auth.signUp({email:$("email").value.trim(),password:$("password").value}):await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(signup&&!r.data.session){$("auth-error").textContent="Conta criada! Confirme pelo e-mail.";return}user=r.data.user;appView();await loadChats()}catch(x){$("auth-error").textContent=x.message}finally{b.disabled=false;b.textContent=signup?"Criar conta":"Entrar"}};
 $("toggle-auth").onclick=()=>{signup=!signup;$("auth-submit").textContent=signup?"Criar conta":"Entrar";$("toggle-auth").textContent=signup?"Já tenho uma conta":"Criar uma conta"};
-async function loadChats(){let r=await db.from("conversations").select("id,title,updated_at,is_archived,character_profile_id,memory_summary,memory_last_sequence,memory_updated_at").eq("user_id",user.id).eq("is_archived",false).order("updated_at",{ascending:false});if(r.error){toast(r.error.message);return}chats=r.data||[];const profileIds=chats.map(c=>c.character_profile_id).filter(Boolean);if(profileIds.length){const profiles=await db.from("character_profiles").select("id,display_name,avatar_url,categories").in("id",profileIds).eq("user_id",user.id);if(!profiles.error){const byId=new Map(profiles.data.map(p=>[p.id,p]));chats=chats.map(c=>({...c,characterProfile:byId.get(c.character_profile_id)||null}))}}renderChats();if(active&&chats.some(c=>c.id===active))await openChat(active);else if(chats.length)await openChat(chats[0].id);else await newChat()}
+async function loadChats(){await loadUserRoleplayProfile();let r=await db.from("conversations").select("id,title,updated_at,is_archived,character_profile_id,memory_summary,memory_last_sequence,memory_updated_at").eq("user_id",user.id).eq("is_archived",false).order("updated_at",{ascending:false});if(r.error){toast(r.error.message);return}chats=r.data||[];const profileIds=chats.map(c=>c.character_profile_id).filter(Boolean);if(profileIds.length){const profiles=await db.from("character_profiles").select("id,display_name,avatar_url,categories").in("id",profileIds).eq("user_id",user.id);if(!profiles.error){const byId=new Map(profiles.data.map(p=>[p.id,p]));chats=chats.map(c=>({...c,characterProfile:byId.get(c.character_profile_id)||null}))}}renderChats();if(active&&chats.some(c=>c.id===active))await openChat(active);else if(chats.length)await openChat(chats[0].id);else await newChat()}
+async function loadUserRoleplayProfile(){
+  if(!user)return;
+  const result=await db.from("user_roleplay_profiles").select("display_name,profile_data").eq("user_id",user.id).maybeSingle();
+  if(result.error){console.warn("Perfil de RP:",result.error.message);userRoleplayProfile=null;return;}
+  userRoleplayProfile=result.data?{display_name:result.data.display_name||"",...(result.data.profile_data||{})}:null;
+  if($("user-profile-name"))setUserProfileFields(userRoleplayProfile||{});
+}
+function setUserProfileFields(profile){
+  $("user-profile-name").value=profile.display_name||"";
+  $("user-profile-appearance").value=profile.appearance||"";
+  $("user-profile-personality").value=profile.personality||"";
+  $("user-profile-backstory").value=profile.backstory||"";
+  $("user-profile-speech").value=profile.speech||"";
+  $("user-profile-behavior").value=profile.behavior||"";
+  $("user-profile-details").value=profile.details||"";
+}
+function buildUserRoleplayPrompt(profile){
+  if(!profile)return "";
+  const fields=[["Nome",profile.display_name],["Aparência",profile.appearance],["Personalidade",profile.personality],["História e passado",profile.backstory],["Jeito de falar",profile.speech],["Comportamento",profile.behavior],["Outros detalhes",profile.details]];
+  const filled=fields.filter(([,v])=>String(v||"").trim());
+  if(!filled.length)return "";
+  return "\n\nPERFIL DO USUÁRIO, QUE DEVE SER USADO PARA REPRESENTÁ-LO NO ROLEPLAY:\n"+filled.map(([k,v])=>k+": "+v.trim()).join("\n")+"\nMantenha esses dados consistentes ao longo da história. Não confunda o perfil do usuário com a personagem da IA. Nunca invente falas, pensamentos, sentimentos, decisões ou ações do usuário; interprete apenas sua personagem e o ambiente, deixando o usuário decidir como agir.";
+}
+async function openUserProfile(){
+  if(!user)return;
+  setUserProfileFields(userRoleplayProfile||{});
+  $("user-profile-modal").classList.remove("hidden");
+  $("sidebar").classList.remove("open");
+}
+$("my-rp-profile").onclick=openUserProfile;
+$("close-user-profile").onclick=()=>$("user-profile-modal").classList.add("hidden");
+$("user-profile-form").onsubmit=async e=>{
+  e.preventDefault();if(!user)return;
+  const profile={display_name:$("user-profile-name").value.trim(),appearance:$("user-profile-appearance").value.trim(),personality:$("user-profile-personality").value.trim(),backstory:$("user-profile-backstory").value.trim(),speech:$("user-profile-speech").value.trim(),behavior:$("user-profile-behavior").value.trim(),details:$("user-profile-details").value.trim()};
+  const result=await db.from("user_roleplay_profiles").upsert({user_id:user.id,display_name:profile.display_name,profile_data:profile,updated_at:new Date().toISOString()},{onConflict:"user_id"}).select("display_name,profile_data").single();
+  if(result.error){toast("Não consegui salvar seu perfil: "+result.error.message);return;}
+  userRoleplayProfile=profile;
+  $("user-profile-modal").classList.add("hidden");
+  toast("Seu perfil de RP foi salvo! Ele será usado nas conversas. ✨");
+};
 function renderChats(){$("chat-list").innerHTML="";chats.forEach(c=>{let b=document.createElement("button");b.className="chat-item"+(c.id===active?" active":"");b.innerHTML=(c.characterProfile?.avatar_url&&safeImageUrl(c.characterProfile.avatar_url)?'<img class="chat-avatar" src="'+esc(safeImageUrl(c.characterProfile.avatar_url))+'" alt="">':'<span class="chat-avatar-fallback">✦</span>')+'<span class="chat-item-copy"><b>'+esc(c.title||"Nova conversa")+'</b><small>'+esc(c.characterProfile?.display_name||"Sem personagem")+'</small></span>';b.onclick=()=>openChat(c.id);$("chat-list").appendChild(b)})}
 async function newChat(){let r=await db.from("conversations").insert({user_id:user.id,title:"Nova conversa"}).select("id,title,updated_at,is_archived,character_profile_id").single();if(r.error){toast(r.error.message);return}chats.unshift(r.data);active=r.data.id;instructions=[];activeCharacter=null;renderChats();$("character-name").textContent="Sem personagem";setHeaderCharacter(null);$("chat-title").textContent=r.data.title;welcome();$("prompt").focus()}
 function setHeaderCharacter(p){const img=$("character-header-avatar");const url=safeImageUrl(p?.avatar_url);if(url){img.src=url;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}}
@@ -405,7 +466,7 @@ const session=await db.auth.getSession(),token=session.data.session?.access_toke
 if(!token)throw Error("Sessão expirada. Entre novamente.");
 const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias selecionadas e seus efeitos na interpretação:\n"+buildCategoryInstructions(character)+"\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\nPersonagens extras informadas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\nSe o elenco múltiplo estiver ativado e não houver nomes extras, escolha outras personagens FEMININAS do mesmo universo/canon da personagem principal. Se houver nomes, interprete somente os nomes que correspondam a personagens femininas; se algum nome informado não for de uma mulher, não o inclua e escolha uma personagem feminina substituta do mesmo universo. Não inclua personagens masculinos no elenco extra. Faça as personalidades coexistirem e interagirem naturalmente, sem fundi-las numa só voz.\nInterprete a personagem principal de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
 const memoryPrompt=chat?.memory_summary?"\n\nMEMÓRIA CONSOLIDADA DESTA CONVERSA (use como contexto factual e continue a história a partir daqui; não contradiga acontecimentos registrados):\n"+chat.memory_summary:"";
-const systemPrompt="Responda em português brasileiro com personalidade natural, calorosa, espirituosa e útil. Em roleplay, separe rigorosamente cada fala em seu próprio parágrafo e cada ação, gesto, expressão ou narração em outro parágrafo. Escreva ações entre dois asteriscos, por exemplo **Ela sorri e desvia o olhar.**. Nunca misture fala e ação no mesmo parágrafo. Ações entre dois asteriscos aparecem em cinza e itálico. O usuário pode dar instruções entre chaves {assim}; trate o conteúdo como orientação direta e não como fala de personagem."+characterPrompt+memoryPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
+const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);\n    const systemPrompt="Você é uma personagem de roleplay interativo. Responda em português brasileiro e mantenha continuidade rigorosa. Priorize o contexto e as instruções específicas do usuário acima de fórmulas genéricas. Em RP, faça a personagem falar e agir com voz própria, iniciativa e reações coerentes; não responda como assistente explicando a cena. Separe falas e ações em parágrafos distintos. Coloque ações e narração entre **dois asteriscos**. Não misture fala e ação no mesmo parágrafo. Nunca escreva pelo usuário nem decida suas ações, falas, pensamentos ou sentimentos. Se o usuário escrever instruções entre chaves {assim}, trate como orientação fora da cena. Faça a cena avançar com detalhes concretos, sem repetir o que o usuário acabou de dizer e sem respostas vagas ou desconexas."+characterPrompt+userProfilePrompt+memoryPrompt+"\\n\\nInstruções adicionais desta conversa: "+conversationInstructions.join("\\n");
 const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:msgs,systemPrompt})});
 const result=await response.json().catch(()=>({}));
 if(!response.ok)throw Error(result.error==="provider_not_configured"?"O serviço de IA ainda não está configurado.":result.message||"Erro no serviço de IA: "+response.status);
@@ -419,7 +480,7 @@ updateConversationMemory(conversationId,userId,token);
 }catch(x){if(active===conversationId)$("typing")?.remove();toast(x.message||"Falha ao enviar");}
 finally{busy=false;$("send").disabled=false;if(active===conversationId)$("prompt").focus();}
 }
-$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
+$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=="send")return;let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const field=e.currentTarget,start=field.selectionStart,end=field.selectionEnd;field.setRangeText("\n",start,end,"end");field.dispatchEvent(new Event("input",{bubbles:true}));}});$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
 $("archive-chat").onclick=async()=>{if(!active)return;let r=await db.from("conversations").update({is_archived:true}).eq("id",active).eq("user_id",user.id);if(r.error){toast(r.error.message);return}chats=chats.filter(c=>c.id!==active);active=null;await loadChats()};
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");$("signout").onclick=async()=>{await db.auth.signOut();user=null;active=null;authView()};
 (async()=>{let r=await db.auth.getSession();if(r.data.session){user=r.data.session.user;appView();await loadChats()}else authView();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;authView()}})})();
