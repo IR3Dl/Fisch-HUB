@@ -48,7 +48,7 @@ async function fetchCharacterSource(name){
   return {title:name,extract:"",image:"",url:""};
 }
 async function findCharacterImage(name){
-  const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   // AniList: busca personagens de anime e mangá.
   try{
     const query="query ($search: String) { Character(search: $search) { name { full } image { large } } }";
@@ -65,7 +65,7 @@ async function findCharacterImage(name){
   try{
     const u="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(name+" character portrait")+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*";
     const r=await fetch(u,{signal:AbortSignal.timeout(8000)});
-    if(r.ok){const d=await r.json(),pages=Object.values(d.query?.pages||{});const p=pages.find(x=>/\\.(jpg|jpeg|png|webp)$/i.test(x.title||"")&&x.imageinfo?.[0]?.thumburl);if(p?.imageinfo?.[0]?.thumburl)return p.imageinfo[0].thumburl;}
+    if(r.ok){const d=await r.json(),pages=Object.values(d.query?.pages||{});const p=pages.find(x=>/\.(jpg|jpeg|png|webp)$/i.test(x.title||"")&&x.imageinfo?.[0]?.thumburl);if(p?.imageinfo?.[0]?.thumburl)return p.imageinfo[0].thumburl;}
   }catch(e){}
   return "";
 }
