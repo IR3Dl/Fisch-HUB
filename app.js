@@ -61,14 +61,24 @@ async function autoFillCharacter(name){
   if(button.disabled)return;
   button.disabled=true;
   button.textContent="Gerando perfil com a IA...";
-  toast("Gerando a ficha da personagem. Isso pode levar alguns segundos…");
+  toast("Gerando a ficha da personagem. Isso pode levar alguns segundos…");\n  if($("auto-fill-status"))$("auto-fill-status").textContent="A IA está escrevendo diretamente nos cinco campos…";
   try{
     const sessionResult=await db.auth.getSession();
     const token=sessionResult.data?.session?.access_token;
     if(sessionResult.error)throw sessionResult.error;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
 
-    const prompt="Monte um perfil fiel à versão original/canônica da personagem fictícia chamada: "+name+". Responda SOMENTE com JSON válido, sem markdown, usando exatamente as chaves appearance, personality, backstory, speech, behavior, categories. Cada campo deve ser texto, exceto categories que é uma lista curta de tags. A descrição deve ser detalhada e distinguir fatos conhecidos de detalhes não confirmados. Inclua aparência física, roupas marcantes e idade adulta claramente estabelecida; se a idade canônica não for adulta ou for incerta, não invente idade nem sexualize, apenas descreva de forma neutra. Personality deve capturar traços, virtudes, defeitos, motivações, gostos e contradições. Backstory deve resumir a história canônica sem inventar. Speech deve descrever vocabulário, tom e maneirismos. Behavior deve explicar reações e atitudes consistentes. Não transforme a personagem em outra pessoa nem invente sexualidade ou fetiches. Categorias devem descrever somente identidade, aparência, personalidade e dinâmica da personagem, nunca cenários.";
+    const prompt=`Crie uma ficha COMPLETA e útil para interpretar ${name} nesta conversa. Seja específico, detalhado e direto. Não reduza tudo a frases genéricas nem omita características relevantes por pudor. Se houver informação canônica, use-a; quando algo for criação/AU, deixe isso claro sem apagar o pedido do usuário. Escreva em português brasileiro.
+
+Responda SOMENTE com JSON válido, sem markdown, com exatamente estas chaves: appearance, personality, backstory, speech, behavior, categories.
+- appearance: descrição física concreta e extensa: idade somente se confirmada como adulta, altura aproximada se conhecida, tipo/cor/comprimento do cabelo, olhos, pele, corpo, rosto, marcas, roupas, acessórios, postura e presença. Não invente detalhes canônicos; se necessário, proponha detalhes coerentes como versão personalizada.
+- personality: personalidade profunda, com qualidades, defeitos, desejos, medos, contradições, humor, temperamento, gostos, desgostos, vínculos, ciúmes, afeto, sensualidade ou outros traços pedidos quando aplicáveis a uma personagem adulta. Não transforme uma personagem complexa num estereótipo.
+- backstory: história e contexto, relações importantes, acontecimentos que moldaram a personagem e situação atual.
+- speech: vocabulário, ritmo, tom, expressões, sotaque se conhecido, maneirismos e exemplos curtos de como costuma falar.
+- behavior: como age em situações comuns, conflito, intimidade emocional, ciúme, carinho, provocação, frustração e aproximação; dê reações concretas e consistentes.
+- categories: lista de IDs existentes quando aplicáveis: female, futanari, femdom, submissive, switch, femboy, tsundere, yandere, kuudere, dandere, deredere, possessive, jealous, clingy, teasing, shy, confident, dominant, gentle, cold, affectionate, sadistic, masochistic, brat, caregiver, femme-fatale, sensual, flirtatious, loyal, manipulative, introvert, extrovert, monster-girl, demihuman, hybrid, android, vampire, demon, elf, alien, voyeur, exhibitionist, praise, body-worship, bondage, roleplay, multiple. Inclua também características personalizadas em texto quando não houver ID equivalente.
+Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparência, personalidade, história, fala e comportamento são campos independentes e devem ser preenchidos todos. Não deixe campos vazios sem motivo. Categorias não devem substituir as descrições.`;
+
     const response=await fetch(FUNCTION_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
@@ -84,20 +94,36 @@ async function autoFillCharacter(name){
 
     let raw=String(result.content).trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
     const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
-    if(first<0||last<=first)throw Error("A IA não retornou uma ficha em JSON válido. Tente novamente.");
+    if(first<0||last<=first)throw Error("A resposta da IA não veio em JSON. Ela respondeu: "+raw.slice(0,180));
     const profile=JSON.parse(raw.slice(first,last+1));
-
-    $("char-appearance").value=profile.appearance||"";
-    $("char-personality").value=profile.personality||"";
-    $("char-backstory").value=profile.backstory||"";
-    $("char-speech").value=profile.speech||"";
-    $("char-behavior").value=profile.behavior||"";
+    const fields=[
+      ["char-appearance","appearance"],
+      ["char-personality","personality"],
+      ["char-backstory","backstory"],
+      ["char-speech","speech"],
+      ["char-behavior","behavior"]
+    ];
+    let filled=0;
+    for(const [id,key] of fields){
+      const field=$(id),value=profile[key];
+      if(!field)throw Error("Campo da ficha não encontrado: "+id);
+      if(typeof value==="string"&&value.trim()){
+        field.value=value.trim();
+        field.dispatchEvent(new Event("input",{bubbles:true}));
+        field.dispatchEvent(new Event("change",{bubbles:true}));
+        filled++;
+      }
+    }
+    if(filled!==5)throw Error("A IA preencheu apenas "+filled+" de 5 campos. Tente novamente.");
     if(Array.isArray(profile.categories)){
+      const normalized=profile.categories.map(x=>String(x).trim().toLowerCase());
       const known=[...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category);
-      document.querySelectorAll("[data-category]").forEach(x=>x.checked=profile.categories.includes(x.dataset.category));
-      $("char-custom-categories").value=profile.categories.filter(x=>!known.includes(x)).join(", ");
+      document.querySelectorAll("[data-category]").forEach(x=>x.checked=normalized.includes(x.dataset.category));
+      $("char-custom-categories").value=normalized.filter(x=>!known.includes(x)).join(", ");
       updateMultipleOptions();
     }
+    const status=$("auto-fill-status");
+    if(status)status.textContent="✓ Os cinco campos foram preenchidos. Você pode editar cada descrição antes de salvar.";
     toast("Ficha preenchida! Procurando uma imagem…");
 
     // A busca de imagem é opcional e nunca bloqueia a geração do perfil.
@@ -114,7 +140,7 @@ async function autoFillCharacter(name){
     toast("Perfil preenchido! Revise os campos e salve quando estiver pronto. 💗");
   }catch(e){
     const message=e?.name==="TimeoutError"?"A IA demorou mais de 65 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
-    toast("Preenchimento automático: "+message);
+    if($("auto-fill-status"))$("auto-fill-status").textContent="Não foi possível preencher: "+message;\n    toast("Preenchimento automático: "+message);
   }finally{
     button.disabled=false;
     button.textContent="Preencher campos automaticamente";
