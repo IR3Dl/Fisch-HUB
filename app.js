@@ -394,7 +394,23 @@ async function generateConversationContext(){
         }
       }
     }
-    if(!received||!preview.value.trim())throw Error("O modelo encerrou a geração sem produzir texto.");
+    if(!received||!preview.value.trim()){
+      status.textContent="O provedor não enviou o fluxo de palavras. Tentando resposta direta...";
+      const retry=await fetch(FUNCTION_URL,{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
+        body:JSON.stringify({
+          messages:[{role:"user",content:"Gere agora o contexto inicial solicitado nas instruções do sistema. Entregue somente o contexto, em português brasileiro."}],
+          systemPrompt:prompt+"\n\nVocê é um escritor de cenários de roleplay. Produza um contexto envolvente, específico e coerente com toda a ficha e as categorias. Não escreva falas ou ações pelo usuário.",
+          task:"context_generation",context_stream:false
+        }),
+        signal:AbortSignal.timeout(130000)
+      });
+      const fallback=await retry.json().catch(()=>({}));
+      if(!retry.ok)throw Error(fallback.message||fallback.error||("Erro HTTP "+retry.status));
+      if(!fallback.content?.trim())throw Error("O modelo não retornou texto. "+(fallback.model||""));
+      preview.value=fallback.content.trim();
+    }
     preview.value=preview.value.trim();
     $("confirm-context").disabled=false;
     status.textContent="Contexto pronto. Revise, edite se quiser e confirme.";
