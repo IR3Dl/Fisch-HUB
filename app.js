@@ -206,7 +206,8 @@ function buildCategoryInstructions(character){
   if(!categories.length)return "Nenhuma categoria selecionada.";
   return categories.map(tag=>"- "+tag+": "+(CATEGORY_BEHAVIORS[tag]||("Trate a característica '"+tag+"' como um traço ativo e relevante da identidade, aparência, personalidade ou dinâmica da personagem. Faça-a influenciar de verdade as falas, reações e decisões, sem reduzir toda a personagem a uma única característica."))).join("\\n");
 }
-\nasync function send(text){
+
+async function send(text){
 if(busy||!text.trim()||!active||!user)return;
 busy=true;$("send").disabled=true;
 const conversationId=active,userId=user.id,conversationInstructions=[...instructions];
