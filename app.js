@@ -335,7 +335,7 @@ updateConversationMemory(conversationId,userId,token);
 }catch(x){if(active===conversationId)$("typing")?.remove();toast(x.message||"Falha ao enviar");}
 finally{busy=false;$("send").disabled=false;if(active===conversationId)$("prompt").focus();}
 }
-$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";send(t)}};$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("composer").requestSubmit()}};
+$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
 $("archive-chat").onclick=async()=>{if(!active)return;let r=await db.from("conversations").update({is_archived:true}).eq("id",active).eq("user_id",user.id);if(r.error){toast(r.error.message);return}chats=chats.filter(c=>c.id!==active);active=null;await loadChats()};
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");$("signout").onclick=async()=>{await db.auth.signOut();user=null;active=null;authView()};
 (async()=>{let r=await db.auth.getSession();if(r.data.session){user=r.data.session.user;appView();await loadChats()}else authView();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;authView()}})})();
