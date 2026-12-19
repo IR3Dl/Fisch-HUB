@@ -89,10 +89,11 @@ const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
 }
 $("messages").addEventListener("click",event=>{
   const button=event.target.closest("[data-response-action]");if(!button)return;
-  const article=button.closest(".message.assistant");if(!article)return;
+  const article=button.closest(".message");if(!article)return;
   const action=button.dataset.responseAction;
-  if(action==="delete")deleteMessage(article);
-  else if(action==="regenerate")regenerateResponse(article);
+  if(action==="delete"){deleteMessage(article);return;}
+  if(!article.classList.contains("assistant"))return;
+  if(action==="regenerate")regenerateResponse(article);
   else selectResponseVersion(article,action==="previous"?-1:1);
 });
 async function deleteMessage(article){
