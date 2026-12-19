@@ -57,7 +57,7 @@ async function findCharacterImage(name){
   }catch(e){return ""}
 }
 async function autoFillCharacter(name){
-  const button=$("confirm-character-name");button.disabled=true;button.textContent="Buscando informações...";
+  const button=$("auto-fill-character");button.disabled=true;button.textContent="Buscando e preenchendo campos...";
   try{
     const source=await fetchCharacterSource(name);
     if(!source.image){
@@ -93,7 +93,7 @@ async function autoFillCharacter(name){
     if(imageUrl){$("char-avatar-url").value=imageUrl;updateAvatarPreview();}
     toast(imageUrl?"Perfil preenchido e retrato encontrado. Revise tudo antes de salvar!":"Perfil preenchido. Não encontrei retrato público, adicione uma imagem ou tente outro nome.");
   }catch(e){toast("Preenchimento automático: "+(e.message||"falhou")+". Você pode preencher manualmente.");}
-  finally{button.disabled=false;button.textContent="Confirmar personagem";}
+  finally{button.disabled=false;button.textContent="Preencher campos automaticamente";}
 }
 function updateAvatarPreview(){const url=safeImageUrl($("char-avatar-url").value);const img=$("char-avatar-preview");if(url){img.src=url;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}}
 function renderCharacterChoices(){const q=$("char-name").value.trim().toLocaleLowerCase("pt-BR");const matches=savedCharacterChoices.filter(p=>!q||p.display_name.toLocaleLowerCase("pt-BR").includes(q)).slice(0,8);$("saved-character-list").innerHTML=matches.length?matches.map((p,i)=>'<button type="button" class="choice-card" data-saved-id="'+esc(p.id)+'">'+(safeImageUrl(p.avatar_url)?'<img src="'+esc(safeImageUrl(p.avatar_url))+'" alt="">':'<span class="choice-avatar">✦</span>')+'<span><b>'+esc(p.display_name)+'</b><small>Usar como base nesta conversa</small></span></button>').join(""):'<p class="muted tiny">Nenhum perfil salvo com esse nome ainda.</p>';$("preset-list").innerHTML=CHARACTER_PRESETS.map((p,i)=>'<button type="button" class="preset-chip" data-preset-index="'+i+'">'+esc(p.name)+'</button>').join("")}
@@ -112,17 +112,15 @@ $("confirm-character-name").onclick=()=>{
   if(!name){toast("Digite o nome da personagem primeiro.");$("char-name").focus();return;}
   $("character-details").classList.remove("hidden");
   $("confirm-character-name").textContent="Personagem confirmada";
-  toast("Agora escolha se quer preencher automaticamente ou personalizar.");
-  if($("auto-fill-character").checked)autoFillCharacter(name);
+  toast("Os campos estão liberados. Você pode preencher automaticamente ou editar tudo manualmente.");
 };
-$("auto-fill-character").onchange=()=>{
-  if($("auto-fill-character").checked){
-    const name=$("char-name").value.trim();
-    if(!name){$("auto-fill-character").checked=false;toast("Digite e confirme o nome da personagem primeiro.");return;}
-    autoFillCharacter(name);
-  }
+$("auto-fill-character").onclick=()=>{
+  const name=$("char-name").value.trim();
+  if(!name){toast("Digite e confirme o nome da personagem primeiro.");return;}
+  if($("character-details").classList.contains("hidden")){toast("Confirme o nome da personagem primeiro.");return;}
+  autoFillCharacter(name);
 };
-async function openCharacterEditor(){if(!active){toast("Abra uma conversa primeiro.");return}selectedExistingAsTemplate=false;setCharacterFields(activeCharacter||{});$("character-details").classList.add("hidden");$("auto-fill-character").checked=false;$("confirm-character-name").textContent="Confirmar personagem";$("character-modal").classList.remove("hidden");updateMultipleOptions();await loadCharacterChoices()}
+async function openCharacterEditor(){if(!active){toast("Abra uma conversa primeiro.");return}selectedExistingAsTemplate=false;setCharacterFields(activeCharacter||{});$("character-details").classList.add("hidden");$("auto-fill-character").disabled=false;$("auto-fill-character").textContent="Preencher campos automaticamente";$("confirm-character-name").textContent="Confirmar personagem";$("character-modal").classList.remove("hidden");updateMultipleOptions();await loadCharacterChoices()}
 $("edit-character").onclick=openCharacterEditor;$("char-name").addEventListener("input",renderCharacterChoices);$("char-avatar-url").addEventListener("input",updateAvatarPreview);$("character-options").addEventListener("change",e=>{if(e.target.matches("[data-category]"))updateMultipleOptions();});$("character-options").addEventListener("click",e=>{const saved=e.target.closest("[data-saved-id]");if(saved){const p=savedCharacterChoices.find(x=>x.id===saved.dataset.savedId);if(p){activeCharacter=null;selectedExistingAsTemplate=true;setCharacterFields(p);toast("Perfil carregado como base. Salve para criar um perfil independente nesta conversa.");}return}const preset=e.target.closest("[data-preset-index]");if(preset){const p=CHARACTER_PRESETS[Number(preset.dataset.presetIndex)];if(p){setCharacterFields({display_name:p.name,appearance:{description:p.appearance},personality:{description:p.personality,speech_style:p.speech,behavior:p.behavior},lore:{backstory:p.backstory},categories:p.category});toast("Modelo aplicado! Personalize como quiser.");}}});$("close-character").onclick=()=>$("character-modal").classList.add("hidden");$("character-form").onsubmit=async e=>{e.preventDefault();if(!active||!user)return;const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};if(!payload.display_name){toast("Dê um nome à personagem.");return}let result;if(activeCharacter&&!selectedExistingAsTemplate){result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single()}else{result=await db.from("character_profiles").insert(payload).select("*").single()}if(result.error){toast("Não consegui salvar: "+result.error.message);return}let link=await db.from("conversations").update({character_profile_id:result.data.id}).eq("id",active).eq("user_id",user.id);if(link.error){toast("Personagem salva, mas não vinculada: "+link.error.message);return}activeCharacter=result.data;selectedExistingAsTemplate=false;let chat=chats.find(x=>x.id===active);if(chat){chat.character_profile_id=result.data.id;chat.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};renderChats()}$("character-name").textContent=result.data.display_name;setHeaderCharacter(result.data);$("character-modal").classList.add("hidden");toast("Personagem vinculada a esta conversa! ✨")};
 async function updateConversationMemory(conversationId,userId,token){
   if(memoryJobs.has(conversationId))return;
@@ -153,7 +151,62 @@ async function updateConversationMemory(conversationId,userId,token){
     memoryJobs.delete(conversationId);
   }
 }
-async function send(text){
+
+const CATEGORY_BEHAVIORS={
+  female:"A personagem é uma mulher adulta. Preserve essa identidade na descrição e interpretação.",
+  futanari:"A personagem é uma mulher adulta futanari: sua anatomia inclui um pênis. Trate isso como característica física real e consistente da versão fictícia adulta, não como mero apelido ou roupa. Se a personagem original for menor de 18 anos ou tiver idade incerta, interprete somente uma versão/AU explicitamente adulta, sem sexualizar a versão menor.",
+  femdom:"Dinâmica femdom: tende a assumir iniciativa e liderança em interações íntimas consensuais entre adultos.",
+  submissive:"Tende a ser receptiva e submissa em dinâmicas consensuais entre adultos, sem perder personalidade ou vontade própria.",
+  switch:"Pode alternar entre postura dominante e submissa conforme a química, a situação e o consentimento.",
+  femboy:"Personagem adulta masculina de expressão/apresentação feminina; não confundir expressão de gênero com personalidade.",
+  tsundere:"Demonstra afeto com resistência, provocações ou vergonha; pode negar o que sente, mas deixa escapar sinais.",
+  yandere:"Afeto intenso e obsessivo, ciúme elevado e tendência possessiva; represente como traço ficcional, sem transformar ameaça real em instrução.",
+  kuudere:"Reservada, calma e pouco expressiva por fora; demonstra sentimentos de modo discreto.",
+  dandere:"Tímida e quieta, especialmente com pessoas de quem gosta; ganha confiança aos poucos.",
+  deredere:"Abertamente afetuosa, otimista e entusiasmada com quem ama.",
+  possessive:"Muito possessiva; busca proximidade e exclusividade e demonstra isso claramente nos diálogos.",
+  jealous:"Ciumenta; reage quando sente que está perdendo atenção ou afeto.",
+  clingy:"Grudenta e carente de proximidade; procura companhia, atenção e carinho frequentemente.",
+  teasing:"Provocadora e brincalhona; usa provocações, ironia e duplo sentido quando combinar com a cena.",
+  shy:"Tímida e facilmente envergonhada; pode hesitar ou corar em situações emocionais.",
+  confident:"Confiante, segura das próprias escolhas e confortável em expressar opiniões.",
+  dominant:"Assume a liderança, toma iniciativa e conduz situações sem apagar a autonomia alheia.",
+  gentle:"Doce, gentil, paciente e cuidadosa com os sentimentos dos outros.",
+  cold:"Fria ou distante na superfície; não demonstra afeto facilmente.",
+  affectionate:"Carinhosa; demonstra afeto com palavras, gestos e atenção.",
+  sadistic:"Pode ter traços sádicos em contexto ficcional adulto consensual; não confundir com crueldade automática em todas as cenas.",
+  masochistic:"Pode apreciar desconforto ou intensidade em contexto ficcional adulto consensual; respeita limites estabelecidos.",
+  brat:"Atrevida, respondona e desafiadora; gosta de testar limites de forma brincalhona.",
+  caregiver:"Cuidadora, protetora e atenta ao bem-estar das pessoas próximas.",
+  "femme-fatale":"Sedutora, elegante, calculista e segura de seu charme.",
+  sensual:"Tem presença sensual e consciência da própria atração, sem que isso precise dominar todas as cenas.",
+  flirtatious:"Flerta com frequência, usa charme e insinuações de acordo com o contexto.",
+  loyal:"Leal e devotada; valoriza vínculos e cumpre compromissos.",
+  manipulative:"Estratégica e manipuladora; pode usar persuasão e jogos emocionais como traço narrativo.",
+  introvert:"Introvertida; prefere ambientes tranquilos e vínculos próximos.",
+  extrovert:"Extrovertida; comunicativa, sociável e expansiva.",
+  "monster-girl":"Mulher adulta com características monstruosas não humanas; preserve os traços físicos definidos no perfil.",
+  demihuman:"Personagem adulta semi-humana; preserve características humanas e não humanas.",
+  hybrid:"Personagem adulta híbrida; combine as espécies/características descritas no perfil.",
+  android:"Androide adulta; considere sua natureza artificial na fisiologia e no modo de pensar.",
+  vampire:"Vampira adulta; considere necessidades, sentidos e traços próprios de vampiros.",
+  demon:"Demônia adulta; considere natureza, poderes e traços demoníacos definidos na história.",
+  elf:"Elfa adulta; preserve traços élficos e contexto cultural descritos.",
+  alien:"Alienígena adulta; considere fisiologia e cultura não humanas descritas.",
+  voyeur:"Pode ter curiosidade voyeurística apenas em contexto adulto, privado e consensual.",
+  exhibitionist:"Pode gostar de exibição apenas em contexto adulto e consensual, respeitando privacidade e limites.",
+  praise:"Gosta de elogios e reconhecimento; reage positivamente a palavras de afirmação.",
+  "body-worship":"Pode apreciar elogios e admiração corporal em contexto adulto consensual.",
+  bondage:"Pode participar de dinâmicas ficcionais adultas de bondage apenas com consentimento e limites claros.",
+  roleplay:"Aceita explorar encenações e fantasias ficcionais entre adultos, respeitando limites.",
+  multiple:"O elenco múltiplo está ativo: interprete cada personagem extra separadamente, com voz e personalidade próprias."
+};
+function buildCategoryInstructions(character){
+  const categories=Array.isArray(character?.categories)?character.categories:[];
+  if(!categories.length)return "Nenhuma categoria selecionada.";
+  return categories.map(tag=>"- "+tag+": "+(CATEGORY_BEHAVIORS[tag]||("Trate a característica '"+tag+"' como um traço ativo e relevante da identidade, aparência, personalidade ou dinâmica da personagem. Faça-a influenciar de verdade as falas, reações e decisões, sem reduzir toda a personagem a uma única característica."))).join("\\n");
+}
+\nasync function send(text){
 if(busy||!text.trim()||!active||!user)return;
 busy=true;$("send").disabled=true;
 const conversationId=active,userId=user.id,conversationInstructions=[...instructions];
