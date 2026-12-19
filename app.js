@@ -383,9 +383,14 @@ async function generateConversationContext(){
         if(chunk.error)throw Error(chunk.error.message||"O modelo interrompeu a geração.");
         const piece=chunk.choices?.[0]?.delta?.content;
         if(typeof piece==="string"&&piece){
-          received=true;preview.value+=piece;
-          preview.scrollTop=preview.scrollHeight;
-          status.textContent="Escrevendo contexto... "+preview.value.length+" caracteres";
+          received=true;
+          const words=piece.match(/\\S+\\s*/g)||[piece];
+          for(const word of words){
+            preview.value+=word;
+            preview.scrollTop=preview.scrollHeight;
+            status.textContent="Escrevendo contexto... "+preview.value.length+" caracteres";
+            await new Promise(resolve=>setTimeout(resolve,12));
+          }
         }
       }
     }
