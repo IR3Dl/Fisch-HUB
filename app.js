@@ -98,7 +98,8 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
       body:JSON.stringify({
         messages:[{role:"user",content:prompt}],
-        systemPrompt:"Você é um assistente de pesquisa de personagens fictícias. Priorize fidelidade canônica, não invente fatos e devolva apenas JSON válido."
+        systemPrompt:"Você é um assistente de pesquisa de personagens fictícias. Priorize fidelidade canônica, não invente fatos e devolva apenas JSON válido.",
+        task:"character_profile"
       }),
       signal:AbortSignal.timeout(65000)
     });
