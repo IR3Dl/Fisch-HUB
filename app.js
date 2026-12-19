@@ -23,15 +23,96 @@ const CHARACTER_PRESETS=[
 {name:"Colega de quarto",category:["colegas de quarto"],appearance:"Personagem adulta que divide a moradia com o usuário.",personality:"Natural, cotidiana e expressiva.",backstory:"Vocês dividem o mesmo apartamento.",speech:"Casual e espontânea.",behavior:"Criar cenas cotidianas e desenvolver a relação aos poucos."}
 ];
 function safeImageUrl(value){try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}}
-function setCharacterFields(p){$("char-name").value=p.display_name||p.name||"";$("char-appearance").value=p.appearance?.description||p.appearance||"";$("char-personality").value=p.personality?.description||p.personality||"";$("char-backstory").value=p.lore?.backstory||p.summary||p.backstory||"";$("char-speech").value=p.personality?.speech_style||p.speech||"";$("char-behavior").value=p.personality?.behavior||p.behavior||"";$("char-avatar-url").value=p.avatar_url||"";document.querySelectorAll("[data-category]").forEach(el=>el.checked=(p.categories||[]).includes(el.dataset.category));const known=[...document.querySelectorAll("[data-category]")].map(el=>el.dataset.category);$("char-custom-categories").value=(p.categories||[]).filter(x=>!known.includes(x)).join(", ");updateAvatarPreview()}
+function setCharacterFields(p){$("char-name").value=p.display_name||p.name||"";$("char-appearance").value=p.appearance?.description||p.appearance||"";$("char-personality").value=p.personality?.description||p.personality||"";$("char-backstory").value=p.lore?.backstory||p.summary||p.backstory||"";$("char-speech").value=p.personality?.speech_style||p.speech||"";$("char-behavior").value=p.personality?.behavior||p.behavior||"";$("char-avatar-url").value=p.avatar_url||"";document.querySelectorAll("[data-category]").forEach(el=>el.checked=(p.categories||[]).includes(el.dataset.category));$("multiple-enabled").checked=!!p.personality?.multiple_enabled;$("extra-character-names").value=p.personality?.extra_character_names||"";updateMultipleOptions();const known=[...document.querySelectorAll("[data-category]")].map(el=>el.dataset.category);$("char-custom-categories").value=(p.categories||[]).filter(x=>!known.includes(x)).join(", ");updateAvatarPreview()}
+
+async function fetchCharacterSource(name){
+  const q=encodeURIComponent(name);
+  const searchUrls=[
+    "https://en.wikipedia.org/w/rest.php/v1/search/page?q="+q+"&limit=3",
+    "https://pt.wikipedia.org/w/rest.php/v1/search/page?q="+q+"&limit=3",
+    "https://ja.wikipedia.org/w/rest.php/v1/search/page?q="+q+"&limit=3"
+  ];
+  for(const url of searchUrls){
+    try{
+      const sr=await fetch(url,{headers:{"Accept":"application/json"}});
+      if(!sr.ok)continue;
+      const data=await sr.json(),hit=(data.pages||[]).find(x=>x.title);
+      if(!hit)continue;
+      const lang=url.includes("pt.wikipedia")?"pt":url.includes("ja.wikipedia")?"ja":"en";
+      const summary=await fetch("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(hit.title));
+      if(summary.ok){const page=await summary.json();return {title:hit.title,extract:page.extract||hit.description||"",image:page.thumbnail?.source||page.originalimage?.source||"",url:page.content_urls?.desktop?.page||""};}
+      return {title:hit.title,extract:hit.description||"",image:"",url:""};
+    }catch(e){}
+  }
+  return {title:name,extract:"",image:"",url:""};
+}
+async function findCharacterImage(name){
+  try{
+    const u="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(name+" character portrait")+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*";
+    const r=await fetch(u);if(!r.ok)return "";
+    const d=await r.json(),pages=Object.values(d.query?.pages||{});
+    const p=pages.find(x=>/\.(jpg|jpeg|png|webp)$/i.test(x.title||"")&&x.imageinfo?.[0]?.thumburl);
+    return p?.imageinfo?.[0]?.thumburl||"";
+  }catch(e){return ""}
+}
+async function autoFillCharacter(name){
+  const button=$("confirm-character-name");button.disabled=true;button.textContent="Buscando informações...";
+  try{
+    const source=await fetchCharacterSource(name);
+    const session=await db.auth.getSession(),token=session.data.session?.access_token;
+    if(!token)throw Error("Sua sessão expirou. Entre novamente.");
+    const evidence=source.extract?("Fonte pública encontrada: "+source.title+"\nResumo: "+source.extract+"\nPágina: "+source.url):"Não encontrei uma fonte enciclopédica confiável. Use seu conhecimento apenas se tiver certeza e deixe campos incertos genéricos, sem inventar detalhes como fatos.";
+    const prompt="Monte um perfil fiel à versão original/canônica da personagem fictícia chamada: "+name+". Responda SOMENTE com JSON válido, sem markdown, usando exatamente as chaves appearance, personality, backstory, speech, behavior, categories. Cada campo deve ser texto, exceto categories que é uma lista curta de tags. A descrição deve ser detalhada e distinguir fatos conhecidos de detalhes não confirmados. Inclua aparência física, roupas marcantes e idade adulta claramente estabelecida; se a idade canônica não for adulta, não invente idade nem sexualize, apenas descreva de forma neutra. Personality deve capturar traços, virtudes, defeitos, motivações, gostos e contradições. Backstory deve resumir a história canônica sem inventar. Speech deve descrever vocabulário, tom e maneirismos. Behavior deve explicar reações e atitudes consistentes. Não transforme a personagem em outra pessoa nem invente sexualidade ou fetiches. Categorias devem descrever somente identidade, aparência, personalidade e dinâmica da personagem, nunca cenários.\n\n"+evidence;
+    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:[{role:"user",content:prompt}],systemPrompt:"Você é um assistente de pesquisa de personagens fictícias. Priorize fidelidade canônica, não invente fatos e devolva apenas JSON válido."})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw Error(result.message||"Não consegui gerar o perfil automático.");
+    let raw=String(result.content||"").trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
+    const profile=JSON.parse(raw.slice(raw.indexOf("{"),raw.lastIndexOf("}")+1));
+    $("char-appearance").value=profile.appearance||"";
+    $("char-personality").value=profile.personality||"";
+    $("char-backstory").value=profile.backstory||"";
+    $("char-speech").value=profile.speech||"";
+    $("char-behavior").value=profile.behavior||"";
+    if(Array.isArray(profile.categories)){
+      const known=[...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category);
+      document.querySelectorAll("[data-category]").forEach(x=>x.checked=profile.categories.includes(x.dataset.category));
+      $("char-custom-categories").value=profile.categories.filter(x=>!known.includes(x)).join(", ");
+    }
+    let imageUrl=source.image||await findCharacterImage(name);
+    if(imageUrl){$("char-avatar-url").value=imageUrl;updateAvatarPreview();}
+    toast(imageUrl?"Perfil preenchido e retrato encontrado. Revise tudo antes de salvar!":"Perfil preenchido. Não encontrei retrato público, adicione uma imagem ou tente outro nome.");
+  }catch(e){toast("Preenchimento automático: "+(e.message||"falhou")+". Você pode preencher manualmente.");}
+  finally{button.disabled=false;button.textContent="Confirmar personagem";}
+}
 function updateAvatarPreview(){const url=safeImageUrl($("char-avatar-url").value);const img=$("char-avatar-preview");if(url){img.src=url;img.classList.remove("hidden")}else{img.removeAttribute("src");img.classList.add("hidden")}}
 function renderCharacterChoices(){const q=$("char-name").value.trim().toLocaleLowerCase("pt-BR");const matches=savedCharacterChoices.filter(p=>!q||p.display_name.toLocaleLowerCase("pt-BR").includes(q)).slice(0,8);$("saved-character-list").innerHTML=matches.length?matches.map((p,i)=>'<button type="button" class="choice-card" data-saved-id="'+esc(p.id)+'">'+(safeImageUrl(p.avatar_url)?'<img src="'+esc(safeImageUrl(p.avatar_url))+'" alt="">':'<span class="choice-avatar">✦</span>')+'<span><b>'+esc(p.display_name)+'</b><small>Usar como base nesta conversa</small></span></button>').join(""):'<p class="muted tiny">Nenhum perfil salvo com esse nome ainda.</p>';$("preset-list").innerHTML=CHARACTER_PRESETS.map((p,i)=>'<button type="button" class="preset-chip" data-preset-index="'+i+'">'+esc(p.name)+'</button>').join("")}
 async function loadCharacterChoices(){const r=await db.from("character_profiles").select("id,display_name,summary,appearance,personality,lore,categories,avatar_url").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(40);savedCharacterChoices=r.error?[]:(r.data||[]);renderCharacterChoices()}
 
 async function save(role,content,metadata={},conversationId=active,userId=user?.id){let r=await db.from("messages").insert({conversation_id:conversationId,user_id:userId,role,content,metadata}).select("id,role,content,metadata").single();if(r.error)throw r.error;return r.data}
 
-async function openCharacterEditor(){if(!active){toast("Abra uma conversa primeiro.");return}selectedExistingAsTemplate=false;setCharacterFields(activeCharacter||{});$("character-modal").classList.remove("hidden");await loadCharacterChoices()}
-$("edit-character").onclick=openCharacterEditor;$("char-name").addEventListener("input",renderCharacterChoices);$("char-avatar-url").addEventListener("input",updateAvatarPreview);$("character-options").addEventListener("click",e=>{const saved=e.target.closest("[data-saved-id]");if(saved){const p=savedCharacterChoices.find(x=>x.id===saved.dataset.savedId);if(p){activeCharacter=null;selectedExistingAsTemplate=true;setCharacterFields(p);toast("Perfil carregado como base. Salve para criar um perfil independente nesta conversa.");}return}const preset=e.target.closest("[data-preset-index]");if(preset){const p=CHARACTER_PRESETS[Number(preset.dataset.presetIndex)];if(p){setCharacterFields({display_name:p.name,appearance:{description:p.appearance},personality:{description:p.personality,speech_style:p.speech,behavior:p.behavior},lore:{backstory:p.backstory},categories:p.category});toast("Modelo aplicado! Personalize como quiser.");}}});$("close-character").onclick=()=>$("character-modal").classList.add("hidden");$("character-form").onsubmit=async e=>{e.preventDefault();if(!active||!user)return;const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim()},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};if(!payload.display_name){toast("Dê um nome à personagem.");return}let result;if(activeCharacter&&!selectedExistingAsTemplate){result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single()}else{result=await db.from("character_profiles").insert(payload).select("*").single()}if(result.error){toast("Não consegui salvar: "+result.error.message);return}let link=await db.from("conversations").update({character_profile_id:result.data.id}).eq("id",active).eq("user_id",user.id);if(link.error){toast("Personagem salva, mas não vinculada: "+link.error.message);return}activeCharacter=result.data;selectedExistingAsTemplate=false;let chat=chats.find(x=>x.id===active);if(chat){chat.character_profile_id=result.data.id;chat.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};renderChats()}$("character-name").textContent=result.data.display_name;setHeaderCharacter(result.data);$("character-modal").classList.add("hidden");toast("Personagem vinculada a esta conversa! ✨")};
+
+function updateMultipleOptions(){
+  const activeMultiple=[...document.querySelectorAll('[data-category]:checked')].some(x=>x.dataset.category==="multiple");
+  $("multiple-options").classList.toggle("hidden",!activeMultiple);
+  if(!activeMultiple){$("multiple-enabled").checked=false;$("extra-character-names").value="";}
+}
+$("confirm-character-name").onclick=()=>{
+  const name=$("char-name").value.trim();
+  if(!name){toast("Digite o nome da personagem primeiro.");$("char-name").focus();return;}
+  $("character-details").classList.remove("hidden");
+  $("confirm-character-name").textContent="Personagem confirmada";
+  toast("Agora escolha se quer preencher automaticamente ou personalizar.");
+  if($("auto-fill-character").checked)autoFillCharacter(name);
+};
+$("auto-fill-character").onchange=()=>{
+  if($("auto-fill-character").checked){
+    const name=$("char-name").value.trim();
+    if(!name){$("auto-fill-character").checked=false;toast("Digite e confirme o nome da personagem primeiro.");return;}
+    autoFillCharacter(name);
+  }
+};
+async function openCharacterEditor(){if(!active){toast("Abra uma conversa primeiro.");return}selectedExistingAsTemplate=false;setCharacterFields(activeCharacter||{});$("character-details").classList.add("hidden");$("auto-fill-character").checked=false;$("confirm-character-name").textContent="Confirmar personagem";$("character-modal").classList.remove("hidden");updateMultipleOptions();await loadCharacterChoices()}
+$("edit-character").onclick=openCharacterEditor;$("char-name").addEventListener("input",renderCharacterChoices);$("char-avatar-url").addEventListener("input",updateAvatarPreview);$("character-options").addEventListener("change",e=>{if(e.target.matches("[data-category]"))updateMultipleOptions();});$("character-options").addEventListener("click",e=>{const saved=e.target.closest("[data-saved-id]");if(saved){const p=savedCharacterChoices.find(x=>x.id===saved.dataset.savedId);if(p){activeCharacter=null;selectedExistingAsTemplate=true;setCharacterFields(p);toast("Perfil carregado como base. Salve para criar um perfil independente nesta conversa.");}return}const preset=e.target.closest("[data-preset-index]");if(preset){const p=CHARACTER_PRESETS[Number(preset.dataset.presetIndex)];if(p){setCharacterFields({display_name:p.name,appearance:{description:p.appearance},personality:{description:p.personality,speech_style:p.speech,behavior:p.behavior},lore:{backstory:p.backstory},categories:p.category});toast("Modelo aplicado! Personalize como quiser.");}}});$("close-character").onclick=()=>$("character-modal").classList.add("hidden");$("character-form").onsubmit=async e=>{e.preventDefault();if(!active||!user)return;const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:$("multiple-enabled").checked||[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};if(!payload.display_name){toast("Dê um nome à personagem.");return}let result;if(activeCharacter&&!selectedExistingAsTemplate){result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single()}else{result=await db.from("character_profiles").insert(payload).select("*").single()}if(result.error){toast("Não consegui salvar: "+result.error.message);return}let link=await db.from("conversations").update({character_profile_id:result.data.id}).eq("id",active).eq("user_id",user.id);if(link.error){toast("Personagem salva, mas não vinculada: "+link.error.message);return}activeCharacter=result.data;selectedExistingAsTemplate=false;let chat=chats.find(x=>x.id===active);if(chat){chat.character_profile_id=result.data.id;chat.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};renderChats()}$("character-name").textContent=result.data.display_name;setHeaderCharacter(result.data);$("character-modal").classList.add("hidden");toast("Personagem vinculada a esta conversa! ✨")};
 async function send(text){
 if(busy||!text.trim()||!active||!user)return;
 busy=true;$("send").disabled=true;
@@ -59,7 +140,7 @@ if(hist.error)throw hist.error;
 const msgs=(hist.data||[]).reverse().filter(m=>m.metadata?.kind!=="instruction").map(m=>({role:m.role,content:m.content}));
 const session=await db.auth.getSession(),token=session.data.session?.access_token;
 if(!token)throw Error("Sessão expirada. Entre novamente.");
-const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias: "+(character.categories||[]).join(", ")+"\nInterprete essa personagem de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
+const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias: "+(character.categories||[]).join(", ")+"\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\nPersonagens extras informadas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\nSe o elenco múltiplo estiver ativado e não houver nomes extras, escolha outras personagens FEMININAS do mesmo universo/canon da personagem principal. Se houver nomes, interprete cada uma com sua personalidade canônica distinta. Não invente personagens masculinos para preencher o elenco. Faça as personalidades coexistirem e interagirem naturalmente, sem fundi-las numa só voz.\nInterprete a personagem principal de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
 const systemPrompt="Responda em português brasileiro com personalidade natural, calorosa, espirituosa e útil. Em roleplay, separe rigorosamente cada fala em seu próprio parágrafo e cada ação, gesto, expressão ou narração em outro parágrafo. Escreva ações entre dois asteriscos, por exemplo **Ela sorri e desvia o olhar.**. Nunca misture fala e ação no mesmo parágrafo. Ações entre dois asteriscos aparecem em cinza e itálico. O usuário pode dar instruções entre chaves {assim}; trate o conteúdo como orientação direta e não como fala de personagem."+characterPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
 const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:msgs,systemPrompt})});
 const result=await response.json().catch(()=>({}));
