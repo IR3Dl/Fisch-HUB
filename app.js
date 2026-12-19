@@ -64,7 +64,7 @@ async function autoFillCharacter(name){
       try{
         const jr=await fetch("https://api.jikan.moe/v4/characters?q="+encodeURIComponent(name)+"&limit=5");
         if(jr.ok){
-          const jd=await jr.json(),needle=name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+          const jd=await jr.json(),needle=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
           const match=(jd.data||[]).find(x=>(x.name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()===needle);
           if(match){source.image=match.images?.webp?.image_url||match.images?.jpg?.image_url||"";if(match.about)source.extract=(source.extract+"\\nInformações de personagem do catálogo Jikan: "+match.about).trim();}
         }
@@ -87,7 +87,7 @@ async function autoFillCharacter(name){
     if(Array.isArray(profile.categories)){
       const known=[...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category);
       document.querySelectorAll("[data-category]").forEach(x=>x.checked=profile.categories.includes(x.dataset.category));
-      $("char-custom-categories").value=profile.categories.filter(x=>!known.includes(x)).join(", ");
+      $("char-custom-categories").value=profile.categories.filter(x=>!known.includes(x)).join(", ");updateMultipleOptions();
     }
     let imageUrl=source.image||await findCharacterImage(name);
     if(imageUrl){$("char-avatar-url").value=imageUrl;updateAvatarPreview();}
@@ -201,6 +201,32 @@ const CATEGORY_BEHAVIORS={
   roleplay:"Aceita explorar encenações e fantasias ficcionais entre adultos, respeitando limites.",
   multiple:"O elenco múltiplo está ativo: interprete cada personagem extra separadamente, com voz e personalidade próprias."
 };
+function setupCategoryDescriptions(){
+  const grid=document.querySelector(".category-grid");
+  if(!grid)return;
+  grid.querySelectorAll("label").forEach(label=>{
+    const input=label.querySelector("[data-category]");
+    if(!input||label.querySelector("[data-category-info]"))return;
+    const info=document.createElement("button");
+    info.type="button";info.className="category-info";info.textContent="i";
+    info.dataset.categoryInfo=input.dataset.category;
+    info.setAttribute("aria-label","Explicação: "+input.dataset.category);
+    info.setAttribute("aria-expanded","false");label.appendChild(info);
+  });
+  let panel=document.getElementById("category-description");
+  if(!panel){panel=document.createElement("div");panel.id="category-description";panel.className="category-description hidden";panel.setAttribute("aria-live","polite");grid.after(panel);}
+  grid.addEventListener("click",event=>{
+    const button=event.target.closest("[data-category-info]");if(!button)return;
+    event.preventDefault();event.stopPropagation();
+    const tag=button.dataset.categoryInfo,wasOpen=button.getAttribute("aria-expanded")==="true";
+    grid.querySelectorAll("[data-category-info]").forEach(item=>item.setAttribute("aria-expanded","false"));
+    if(wasOpen){panel.classList.add("hidden");panel.textContent="";return;}
+    const label=button.dataset.categoryInfo;
+    panel.innerHTML="<strong>"+esc(label)+"</strong><p>"+esc(CATEGORY_BEHAVIORS[tag]||"Característica ativa da personagem.")+"</p>";
+    panel.classList.remove("hidden");button.setAttribute("aria-expanded","true");
+  });
+}
+setupCategoryDescriptions();
 function buildCategoryInstructions(character){
   const categories=Array.isArray(character?.categories)?character.categories:[];
   if(!categories.length)return "Nenhuma categoria selecionada.";
