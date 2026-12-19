@@ -254,32 +254,32 @@ function setupCategoryDescriptions(){
 }
 setupCategoryDescriptions();
 const CATEGORY_RELATIONSHIP_TAGS=new Set(["girlfriend","boyfriend","wife","husband","fiancee","fiance","crush","lover","dating","ex-partner","female-friend","male-friend","best-friend","childhood-friend","online-friend","roommate","housemate","neighbor","classmate","coworker","sister","brother","mother","father","aunt","uncle","cousin","grandmother","grandfather","stepmother","stepfather","stepsister","stepbrother","niece","nephew","daughter","son","sister-in-law","brother-in-law","mother-in-law","father-in-law","godmother","godfather","goddaughter","godson","acquaintance","stranger","rival","enemy","mentor","student","teacher","boss","employee","client","bodyguard","protector","partner","teammate","travel-companion","landlord","tenant"]);
+const CATEGORY_KINSHIP_TAGS=new Set(["sister","brother","mother","father","aunt","uncle","cousin","grandmother","grandfather","stepmother","stepfather","stepsister","stepbrother","niece","nephew","daughter","son","sister-in-law","brother-in-law","mother-in-law","father-in-law","godmother","godfather","goddaughter","godson","childhood-friend"]);
 function buildCategoryInstructions(character){
-  const categories=Array.isArray(character?.categories)?[...new Set(character.categories.filter(x=>typeof x==="string"&&x.trim()))]:[];
-  if(!categories.length)return "Nenhuma categoria selecionada. Não invente um vínculo específico: siga a personalidade, a história e o contexto definidos no perfil.";
-  const relationships=categories.filter(tag=>CATEGORY_RELATIONSHIP_TAGS.has(tag));
-  const traits=categories.filter(tag=>!CATEGORY_RELATIONSHIP_TAGS.has(tag));
-  const describe=tag=>CATEGORY_BEHAVIORS[tag]||("Categoria personalizada: "+tag+". Trate-a como característica ativa e recorrente, seguindo o significado definido pelo usuário no perfil.");
+  const selected=Array.isArray(character?.categories)?[...new Set(character.categories.filter(x=>typeof x==="string"&&x.trim()))]:[];
+  const activeTraits=selected.filter(tag=>!CATEGORY_RELATIONSHIP_TAGS.has(tag));
+  const kinship=selected.filter(tag=>CATEGORY_KINSHIP_TAGS.has(tag));
+  if(!activeTraits.length&&!kinship.length)return "Nenhuma categoria de personalidade ou parentesco com efeito de interpretação foi selecionada. Categorias de namoro, amizade comum, convivência, profissão ou status social são apenas etiquetas e NÃO devem alterar o RP.";
+  const describe=tag=>CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Trate-a como traço ativo e recorrente, seguindo o significado definido pelo usuário no perfil.");
   const lines=[];
-  lines.push("CATEGORIAS ATIVAS: "+categories.join(", "));
-  if(relationships.length){
-    lines.push("VÍNCULO(S) COM O USUÁRIO (estrutura real da relação):");
-    relationships.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Esses vínculos precisam aparecer naturalmente na interpretação. Determine como a personagem trata o usuário, o grau de intimidade, o vocabulário, os assuntos que compartilham, o que ela espera da relação, suas lembranças e suas reações. Não trate o vínculo como decoração nem como algo que precisa ser anunciado em toda fala.");
-    lines.push("Mantenha a relação coerente entre mensagens e cenas. Não transforme amizade, parentesco, rivalidade ou convivência em romance por conta própria. Categorias familiares são estritamente familiares, sem sexualização ou romance. Se houver mais de um vínculo selecionado, combine-os apenas quando forem compatíveis; se houver contradição, preserve a categoria relacional mais específica e o contexto já estabelecido, sem inventar parentescos ou compromissos.");
+  if(activeTraits.length){
+    lines.push("CATEGORIAS DE PERSONALIDADE ATIVAS (DEVEM INFLUENCIAR DIRETAMENTE O RP):");
+    activeTraits.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Demonstre cada traço por meio de comportamento observável: escolha de palavras, tom, ritmo de fala, iniciativa, atitudes, decisões, preferências, humor, vulnerabilidades e reações. Não basta citar o nome da categoria. Faça os traços interagirem entre si e com a personalidade escrita, sem transformar a personagem numa caricatura.");
   }
-  if(traits.length){
-    lines.push("TRAÇOS DE PERSONALIDADE, ARQUÉTIPOS E CARACTERÍSTICAS:");
-    traits.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Transforme cada traço em comportamento observável: escolha de palavras, ritmo e tom de fala, iniciativa, linguagem corporal narrada, humor, decisões, preferências, vulnerabilidades e reações a acontecimentos. Não basta mencionar o nome do traço; demonstre-o em cena.");
+  if(kinship.length){
+    lines.push("CATEGORIAS DE PARENTESCO E VÍNCULOS DE HISTÓRIA COMPARTILHADA (TAMBÉM INFLUENCIAM O RP):");
+    kinship.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Essas categorias definem a natureza do vínculo, a história em comum, o nível de familiaridade, as lembranças, a maneira de tratar o usuário e as reações naturais dessa relação. Mostre isso nas cenas e diálogos sem repetir explicações mecanicamente.");
+    lines.push("Parentescos são estritamente familiares, sem romance ou sexualização. Amigo(a) de infância é uma amizade antiga, com memórias compartilhadas e intimidade construída ao longo dos anos, não um parentesco literal.");
   }
-  lines.push("REGRA DE EXECUÇÃO DAS CATEGORIAS:");
-  lines.push("1. Aplique as categorias em TODA a interpretação, não apenas na primeira resposta. Elas são instruções persistentes do personagem.");
-  lines.push("2. Em cada resposta, deixe que pelo menos um ou mais traços relevantes influenciem organicamente a fala, reação ou decisão, sem repetir mecanicamente a mesma demonstração.");
-  lines.push("3. Preserve nuances: uma personagem pode ter sentimentos contraditórios e mudar de humor, mas não abandona seus traços centrais sem motivo narrativo.");
-  lines.push("4. Faça as categorias interagirem entre si e com a história. Exemplo: 'namorada + tímida + ciumenta' deve produzir uma namorada tímida que demonstra ciúme de modo compatível com sua timidez, não três personagens diferentes.");
-  lines.push("5. Não deixe que uma categoria apague aparência, história, personalidade escrita ou instruções específicas do perfil. Em caso de tensão, combine tudo de modo coerente e priorize o contexto explícito da cena.");
-  lines.push("6. Não controle o usuário: não escreva falas, pensamentos, sentimentos, decisões ou ações por ele. Interprete somente a personagem e o ambiente permitido.");
+  lines.push("REGRAS DE APLICAÇÃO:");
+  lines.push("1. Aplique as categorias de personalidade e parentesco de forma consistente ao longo de toda a conversa, não apenas na primeira resposta.");
+  lines.push("2. Deixe que os traços relevantes influenciem organicamente cada resposta, sem repetir sempre a mesma reação.");
+  lines.push("3. Combine as categorias entre si. Exemplo: femdom + tímida deve resultar numa personagem cuja liderança aparece de modo compatível com sua timidez e com a situação.");
+  lines.push("4. Categorias como namorada, namorado, esposa, marido, crush, ficante, amiga comum, colega de quarto, colega de classe, colega de trabalho, rival, chefe e outras relações sociais são apenas etiquetas organizacionais: NÃO alteram personalidade, intimidade, falas, decisões ou comportamento do RP. Só parentescos e amigo(a) de infância, além das categorias de personalidade, têm efeito.");
+  lines.push("5. Não deixe que as categorias apaguem aparência, história, personalidade escrita ou instruções específicas do perfil. Não invente romance, parentesco ou intimidade que não estejam definidos.");
+  lines.push("6. Não controle o usuário: não escreva falas, pensamentos, sentimentos, decisões ou ações por ele.");
   return lines.join("\n");
 }
 
