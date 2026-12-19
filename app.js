@@ -340,12 +340,12 @@ $("auto-fill-character").onclick=async()=>{
 async function openCharacterEditor(){if(!active){toast("Abra uma conversa primeiro.");return}selectedExistingAsTemplate=false;setCharacterFields(activeCharacter||{});$("character-details").classList.add("hidden");$("auto-fill-character").disabled=false;$("auto-fill-character").textContent="Preencher campos automaticamente";$("confirm-character-name").textContent="Confirmar personagem";$("character-modal").classList.remove("hidden");updateMultipleOptions();await loadCharacterChoices()}
 $("edit-character").onclick=openCharacterEditor;$("char-name").addEventListener("input",renderCharacterChoices);$("char-avatar-url").addEventListener("input",updateAvatarPreview);$("character-options").addEventListener("change",e=>{if(e.target.matches("[data-category]"))updateMultipleOptions();});$("character-options").addEventListener("click",e=>{const saved=e.target.closest("[data-saved-id]");if(saved){const p=savedCharacterChoices.find(x=>x.id===saved.dataset.savedId);if(p){activeCharacter=null;selectedExistingAsTemplate=true;setCharacterFields(p);toast("Perfil carregado como base. Salve para criar um perfil independente nesta conversa.");}return}const preset=e.target.closest("[data-preset-index]");if(preset){const p=CHARACTER_PRESETS[Number(preset.dataset.presetIndex)];if(p){setCharacterFields({display_name:p.name,appearance:{description:p.appearance},personality:{description:p.personality,speech_style:p.speech,behavior:p.behavior},lore:{backstory:p.backstory},categories:p.category});toast("Modelo aplicado! Personalize como quiser.");}}});$("close-character").onclick=()=>$("character-modal").classList.add("hidden");
 function contextCharacterFromForm(){const categories=[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))];return {display_name:$("char-name").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:categories.includes("multiple"),extra_character_names:$("extra-character-names").value.split("\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},summary:$("char-backstory").value.trim(),categories};}
-function buildContextGenerationPrompt(idea){const p=contextCharacterFromForm();const fields=[["Nome",p.display_name],["Aparência completa",p.appearance.description],["Personalidade completa",p.personality.description],["Jeito de falar",p.personality.speech_style],["Comportamento",p.personality.behavior],["História e lore",p.lore.backstory],["Elenco múltiplo",p.personality.multiple_enabled?"Ativado":"Desativado"],["Personagens extras",p.personality.extra_character_names.join(", ")||"Nenhuma"]];return "Crie o CONTEXTO INICIAL de uma conversa de roleplay interativo, em português brasileiro. Defina cenário, momento inicial, situação concreta, atmosfera, relações estabelecidas e um gancho natural. Use detalhes específicos e coerência. Não escreva a primeira fala da personagem nem controle o usuário.\n\nFICHA COMPLETA DA PERSONAGEM:\n"+fields.map(([k,v])=>k+": "+(v||"Não informado")).join("\n")+"\n\nCATEGORIAS E SIGNIFICADOS SELECIONADOS:\n"+buildCategoryInstructions(p)+"\n\nPERFIL DO USUÁRIO NO ROLEPLAY:\n"+(buildUserRoleplayPrompt(userRoleplayProfile)||"Não informado.")+"\n\nDIREÇÃO EXTRA PARA ESTA CONVERSA:\n"+(idea.trim()||"Nenhuma. Crie uma situação original coerente com o perfil e as categorias.")+"\n\nA direção extra vale somente para este contexto. Não altere a ficha permanente. Não acrescente recusas preventivas ou restrições não solicitadas. Siga as regras reais do provedor, sem inventar limitações. Entregue somente o contexto.";}
+function buildContextGenerationPrompt(idea){const p=contextCharacterFromForm();const fields=[["Nome",p.display_name],["Aparência completa",p.appearance.description],["Personalidade completa",p.personality.description],["Jeito de falar",p.personality.speech_style],["Comportamento",p.personality.behavior],["História e lore",p.lore.backstory],["Elenco múltiplo",p.personality.multiple_enabled?"Ativado":"Desativado"],["Personagens extras",p.personality.extra_character_names.join(", ")||"Nenhuma"]];return "Escreva a PRIMEIRA MENSAGEM REAL da personagem nesta conversa de roleplay interativo, em português brasileiro. Não entregue apenas um resumo, ficha de cenário ou explicação do contexto. Comece diretamente pela cena acontecendo, com narração imersiva, ações físicas e expressões da personagem, falas entre aspas ou travessões, e falas/ações de personagens secundários quando fizer sentido. A mensagem deve parecer o início de uma história viva, com ambiente, acontecimentos concretos, atmosfera e um gancho que convide o usuário a responder. Use a personalidade, aparência, voz, comportamento, história e categorias da ficha de forma visível nas ações e diálogos. A personagem pode falar e agir; personagens secundários também. NUNCA escreva falas, pensamentos, decisões ou ações pelo usuário. Termine deixando espaço natural para o usuário participar. Produza uma cena inicial substancial, não uma sinopse.\n\nFICHA COMPLETA DA PERSONAGEM:\n"+fields.map(([k,v])=>k+": "+(v||"Não informado")).join("\n")+"\n\nCATEGORIAS E SIGNIFICADOS SELECIONADOS:\n"+buildCategoryInstructions(p)+"\n\nPERFIL DO USUÁRIO NO ROLEPLAY:\n"+(buildUserRoleplayPrompt(userRoleplayProfile)||"Não informado.")+"\n\nDIREÇÃO EXTRA PARA ESTA CONVERSA:\n"+(idea.trim()||"Nenhuma. Crie uma abertura original coerente com o perfil e as categorias.")+"\n\nA direção extra vale somente para esta primeira cena. Não altere a ficha permanente. Não acrescente recusas preventivas ou restrições não solicitadas. Entregue somente a primeira mensagem narrativa, com ações e diálogos.";}
 async function generateConversationContext(){
   const button=$("generate-context"),status=$("context-status"),preview=$("context-preview");
   if(button.disabled)return;
   button.disabled=true;$("confirm-context").disabled=true;
-  status.textContent="Conectando ao modelo gratuito...";
+  status.textContent="Preparando a primeira cena...";
   preview.value="";
   try{
     const session=await db.auth.getSession(),token=session.data.session?.access_token;
@@ -355,68 +355,30 @@ async function generateConversationContext(){
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
       body:JSON.stringify({
-        messages:[{role:"user",content:"Gere agora o contexto inicial solicitado nas instruções do sistema. Entregue somente o contexto, em português brasileiro."}],
-        systemPrompt:prompt+"\n\nVocê é um escritor de cenários de roleplay. Produza um contexto envolvente, específico e coerente com toda a ficha e as categorias. Não escreva falas ou ações pelo usuário.",
-        task:"context_generation"
+        messages:[{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],
+        systemPrompt:prompt+"\n\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",
+        task:"context_generation",context_stream:false
       }),
-      signal:AbortSignal.timeout(125000)
+      signal:AbortSignal.timeout(130000)
     });
-    if(!response.ok){
-      const result=await response.json().catch(()=>({}));
-      throw Error(result.message||result.error||("Erro HTTP "+response.status));
-    }
-    if(!response.body)throw Error("O navegador não recebeu o fluxo de texto.");
-    const reader=response.body.getReader(),decoder=new TextDecoder();
-    let buffer="",finished=false,received=false;
-    status.textContent="Gerando contexto ao vivo...";
-    while(!finished){
-      const {value,done}=await reader.read();
-      if(done)break;
-      buffer+=decoder.decode(value,{stream:true});
-      const lines=buffer.split("\n");buffer=lines.pop()||"";
-      for(const line of lines){
-        if(!line.startsWith("data:"))continue;
-        const data=line.slice(5).trim();
-        if(!data||data==="[DONE]"){if(data==="[DONE]")finished=true;continue;}
-        let chunk;
-        try{chunk=JSON.parse(data);}catch{continue;}
-        if(chunk.error)throw Error(chunk.error.message||"O modelo interrompeu a geração.");
-        const piece=chunk.choices?.[0]?.delta?.content;
-        if(typeof piece==="string"&&piece){
-          received=true;
-          const words=piece.match(/\\S+\\s*/g)||[piece];
-          for(const word of words){
-            preview.value+=word;
-            preview.scrollTop=preview.scrollHeight;
-            status.textContent="Escrevendo contexto... "+preview.value.length+" caracteres";
-            await new Promise(resolve=>setTimeout(resolve,12));
-          }
-        }
-      }
-    }
-    if(!received||!preview.value.trim()){
-      status.textContent="O provedor não enviou o fluxo de palavras. Tentando resposta direta...";
-      const retry=await fetch(FUNCTION_URL,{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
-        body:JSON.stringify({
-          messages:[{role:"user",content:"Gere agora o contexto inicial solicitado nas instruções do sistema. Entregue somente o contexto, em português brasileiro."}],
-          systemPrompt:prompt+"\n\nVocê é um escritor de cenários de roleplay. Produza um contexto envolvente, específico e coerente com toda a ficha e as categorias. Não escreva falas ou ações pelo usuário.",
-          task:"context_generation",context_stream:false
-        }),
-        signal:AbortSignal.timeout(130000)
-      });
-      const fallback=await retry.json().catch(()=>({}));
-      if(!retry.ok)throw Error(fallback.message||fallback.error||("Erro HTTP "+retry.status));
-      if(!fallback.content?.trim())throw Error("O modelo não retornou texto. "+(fallback.model||""));
-      preview.value=fallback.content.trim();
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw Error(result.message||result.error||("Erro HTTP "+response.status));
+    const content=typeof result.content==="string"?result.content.trim():"";
+    if(!content)throw Error("O provedor respondeu sem texto de cena. "+(result.detail||result.model||"Tente novamente."));
+    status.textContent="Escrevendo a primeira cena...";
+    const words=content.match(/\S+\s*/g)||[content];
+    for(const word of words){
+      preview.value+=word;
+      preview.scrollTop=preview.scrollHeight;
+      status.textContent="Escrevendo a cena... "+preview.value.length+" caracteres";
+      await new Promise(resolve=>setTimeout(resolve,18));
     }
     preview.value=preview.value.trim();
     $("confirm-context").disabled=false;
-    status.textContent="Contexto pronto. Revise, edite se quiser e confirme.";
+    status.textContent="Primeira mensagem pronta. Revise, edite se quiser e confirme.";
   }catch(error){
     status.textContent="Não foi possível gerar: "+(error.message||"erro inesperado.");
-    toast("Falha ao gerar contexto.");
+    toast("Falha ao gerar a primeira cena.");
   }finally{
     button.disabled=false;button.textContent="Gerar contexto";
   }
