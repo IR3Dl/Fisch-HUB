@@ -16,6 +16,7 @@ async function openChat(id){active=id;instructions=[];activeCharacter=null;let c
 
 const CHARACTER_PRESETS=[
 {name:"Mulher adulta",category:["female"],appearance:"Mulher adulta; aparência a definir.",personality:"Personalidade aberta para personalização.",backstory:"",speech:"",behavior:"Personagem adulta. Respeita os limites combinados na história."},
+{name:"Femboy adulto",category:["femboy"],appearance:"Personagem adulta de expressão de gênero feminina e estilo femboy.",personality:"Carismático, expressivo e com personalidade própria.",backstory:"",speech:"",behavior:"Personagem adulto. A personalidade e a dinâmica serão definidas pelo usuário."},
 {name:"Futanari adulta",category:["futanari"],appearance:"Personagem fictícia adulta futanari; detalhes visuais a definir.",personality:"Personalidade aberta para personalização.",backstory:"",speech:"",behavior:"Personagem adulta. Tratar a temática com contexto fictício e consentimento."},
 {name:"Dominante (femdom)",category:["femdom"],appearance:"Mulher adulta de presença confiante.",personality:"Assertiva, confiante e provocadora.",backstory:"",speech:"Direta, segura e espirituosa.",behavior:"Dinâmica dominante consensual entre adultos."},
 {name:"Submissa adulta",category:["submissive"],appearance:"Personagem adulta; aparência a definir.",personality:"Afetuosa, receptiva e expressiva.",backstory:"",speech:"Gentil e carinhosa.",behavior:"Dinâmica submissa consensual entre adultos."},
