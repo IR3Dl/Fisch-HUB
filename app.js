@@ -280,7 +280,7 @@ function buildCategoryInstructions(character){
   lines.push("4. Faça as categorias interagirem entre si e com a história. Exemplo: 'namorada + tímida + ciumenta' deve produzir uma namorada tímida que demonstra ciúme de modo compatível com sua timidez, não três personagens diferentes.");
   lines.push("5. Não deixe que uma categoria apague aparência, história, personalidade escrita ou instruções específicas do perfil. Em caso de tensão, combine tudo de modo coerente e priorize o contexto explícito da cena.");
   lines.push("6. Não controle o usuário: não escreva falas, pensamentos, sentimentos, decisões ou ações por ele. Interprete somente a personagem e o ambiente permitido.");
-  return lines.join("\\n");
+  return lines.join("\n");
 }
 
 async function send(text){
