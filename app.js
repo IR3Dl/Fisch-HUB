@@ -66,11 +66,14 @@ const result=await response.json().catch(()=>({}));
 if(!response.ok)throw Error(result.error==="provider_not_configured"?"O serviço de IA ainda não está configurado.":result.message||"Erro no serviço de IA: "+response.status);
 const answer=result.content||"Não recebi resposta.";
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
-if(active===conversationId){typing.remove();addMessage(assistant);$("messages").scrollTop=$("messages").scrollHeight;}
+const updatedAt=new Date().toISOString();
+await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversationId).eq("user_id",userId);
+if(chat){chat.updated_at=updatedAt;chats.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));}
+if(active===conversationId){typing.remove();addMessage(assistant);$("messages").scrollTop=$("messages").scrollHeight;renderChats();}
 }catch(x){if(active===conversationId)$("typing")?.remove();toast(x.message||"Falha ao enviar");}
 finally{busy=false;$("send").disabled=false;if(active===conversationId)$("prompt").focus();}
 }
-$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();let t=$("prompt").value.trim();if(t){$("prompt").value="";send(t)}};$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("composer").requestSubmit()}};
+$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";send(t)}};$("prompt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("composer").requestSubmit()}};
 $("archive-chat").onclick=async()=>{if(!active)return;let r=await db.from("conversations").update({is_archived:true}).eq("id",active).eq("user_id",user.id);if(r.error){toast(r.error.message);return}chats=chats.filter(c=>c.id!==active);active=null;await loadChats()};
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");$("signout").onclick=async()=>{await db.auth.signOut();user=null;active=null;authView()};
 (async()=>{let r=await db.auth.getSession();if(r.data.session){user=r.data.session.user;appView();await loadChats()}else authView();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;authView()}})})();
