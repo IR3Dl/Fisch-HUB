@@ -3,7 +3,90 @@ const memoryJobs=new Set();
 const $=id=>document.getElementById(id);function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function format(s){s=esc(s).replace(/\*\*(.+?)\*\*/gs,'<em class="action">$1</em>').replace(/\*(?!\*)(.+?)\*(?!\*)/gs,'<em class="action">$1</em>');return s.split(/\n{2,}/).map(p=>"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("")}
-function addMessage(m){let e=document.createElement("article");e.className="message "+(m.role==="user"?"user":"assistant");e.innerHTML='<div class="avatar">'+(m.role==="user"?"U":"✦")+'</div><div class="bubble">'+format(m.content)+'</div>';$("messages").appendChild(e)}
+function responseVersions(message){
+  const metadata=message.metadata&&typeof message.metadata==="object"?message.metadata:{};
+  const versions=Array.isArray(metadata.response_versions)&&metadata.response_versions.length?metadata.response_versions:[{content:message.content,model:metadata.model||null}];
+  let index=Number.isInteger(metadata.active_response_version)?metadata.active_response_version:versions.length-1;
+  index=Math.max(0,Math.min(index,versions.length-1));
+  return {metadata,versions,index};
+}
+function addMessage(m){
+  let e=document.createElement("article");e.className="message "+(m.role==="user"?"user":"assistant");e.dataset.messageId=m.id||"";
+  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=m.role==="user"?"U":"✦";
+  const content=document.createElement("div");content.className="message-content";
+  const bubble=document.createElement("div");bubble.className="bubble";bubble.innerHTML=format(m.content);
+  content.appendChild(bubble);
+  if(m.role==="assistant"&&m.id&&m.metadata?.kind!=="instruction"){
+    const state=responseVersions(m);const tools=document.createElement("div");tools.className="response-tools";
+    const previous=document.createElement("button");previous.type="button";previous.dataset.responseAction="previous";previous.textContent="‹";previous.title="Resposta anterior";previous.disabled=state.index===0;
+    const counter=document.createElement("span");counter.className="response-counter";counter.textContent=(state.index+1)+" / "+state.versions.length;
+    const next=document.createElement("button");next.type="button";next.dataset.responseAction="next";next.textContent="›";next.title="Próxima resposta";next.disabled=state.index>=state.versions.length-1;
+    const regenerate=document.createElement("button");regenerate.type="button";regenerate.dataset.responseAction="regenerate";regenerate.textContent="↻ Regenerar";regenerate.title="Criar outra resposta";
+    tools.append(previous,counter,next,regenerate);content.appendChild(tools);
+  }
+  e.append(avatar,content);$("messages").appendChild(e);
+}
+function refreshResponseControls(article,metadata,content){
+  const state=responseVersions({metadata,content});const bubble=article.querySelector(".bubble");bubble.innerHTML=format(content);
+  const tools=article.querySelector(".response-tools");if(!tools)return;
+  tools.querySelector('[data-response-action="previous"]').disabled=state.index===0;
+  tools.querySelector('[data-response-action="next"]').disabled=state.index>=state.versions.length-1;
+  tools.querySelector(".response-counter").textContent=(state.index+1)+" / "+state.versions.length;
+}
+async function selectResponseVersion(article,direction){
+  if(busy)return;const id=article.dataset.messageId;if(!id||!user)return;
+  busy=true;
+  try{
+    const fetched=await db.from("messages").select("id,content,metadata").eq("id",id).eq("user_id",user.id).single();if(fetched.error)throw fetched.error;
+    const state=responseVersions(fetched.data);const index=state.index+direction;
+    if(index<0||index>=state.versions.length)return;
+    const version=state.versions[index];const metadata={...state.metadata,response_versions:state.versions,active_response_version:index};
+    const saved=await db.from("messages").update({content:version.content,metadata}).eq("id",id).eq("user_id",user.id);
+    if(saved.error)throw saved.error;
+    refreshResponseControls(article,metadata,version.content);
+    await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",active).eq("user_id",user.id);
+    const chat=chats.find(c=>c.id===active);if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;}
+  }catch(error){toast(error.message||"Não foi possível trocar a versão.");}
+  finally{busy=false;}
+}
+async function regenerateResponse(article){
+  if(busy)return;const id=article.dataset.messageId;if(!id||!active||!user)return;
+  const conversationId=active,userId=user.id;
+  busy=true;$("send").disabled=true;
+  const regen=article.querySelector('[data-response-action="regenerate"]');if(regen){regen.disabled=true;regen.textContent="Gerando...";}
+  try{
+    const target=await db.from("messages").select("id,content,metadata,sequence_no").eq("id",id).eq("conversation_id",conversationId).eq("user_id",userId).single();
+    if(target.error)throw target.error;
+    const previous=await db.from("messages").select("role,content,metadata").eq("conversation_id",conversationId).lt("sequence_no",target.data.sequence_no).order("sequence_no",{ascending:false}).limit(40);
+    if(previous.error)throw previous.error;
+    const messages=(previous.data||[]).reverse().filter(m=>m.metadata?.kind!=="instruction").map(m=>({role:m.role,content:m.content}));
+    if(!messages.length)throw Error("Não encontrei a mensagem do usuário que originou esta resposta.");
+    const session=await db.auth.getSession(),token=session.data.session?.access_token;if(!token)throw Error("Sessão expirada. Entre novamente.");
+    const character=activeCharacter?JSON.parse(JSON.stringify(activeCharacter)):null;
+    const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias selecionadas e seus efeitos na interpretação:\n"+buildCategoryInstructions(character)+"\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\nPersonagens extras informadas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\nSe o elenco múltiplo estiver ativado e não houver nomes extras, escolha outras personagens FEMININAS do mesmo universo/canon da personagem principal. Se houver nomes, interprete somente os nomes que correspondam a personagens femininas; se algum nome informado não for de uma mulher, não o inclua e escolha uma personagem feminina substituta do mesmo universo. Não inclua personagens masculinos no elenco extra. Faça as personalidades coexistirem e interagirem naturalmente, sem fundi-las numa só voz.\nInterprete a personagem principal de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
+    const chat=chats.find(c=>c.id===conversationId);
+    const memoryPrompt=chat?.memory_summary?"\n\nMEMÓRIA CONSOLIDADA DESTA CONVERSA (use como contexto factual e continue a história a partir daqui; não contradiga acontecimentos registrados):\n"+chat.memory_summary:"";
+    const systemPrompt="Responda em português brasileiro com personalidade natural, calorosa, espirituosa e útil. Em roleplay, separe rigorosamente cada fala em seu próprio parágrafo e cada ação, gesto, expressão ou narração em outro parágrafo. Escreva ações entre dois asteriscos, por exemplo **Ela sorri e desvia o olhar.**. Nunca misture fala e ação no mesmo parágrafo. Ações entre dois asteriscos aparecem em cinza e itálico. O usuário pode dar instruções entre chaves {assim}; trate o conteúdo como orientação direta e não como fala de personagem."+characterPrompt+memoryPrompt+"\n\nInstruções adicionais desta conversa: "+instructions.join("\n");
+    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages,systemPrompt})});
+    const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message||"Erro ao regenerar: "+response.status);
+    const answer=result.content||"Não recebi resposta.";
+    const state=responseVersions(target.data);const versions=[...state.versions.slice(0,state.index+1),{content:answer,model:result.model||null}];const index=versions.length-1;
+    const metadata={...state.metadata,model:result.model||null,response_versions:versions,active_response_version:index};
+    const update=await db.from("messages").update({content:answer,metadata}).eq("id",id).eq("user_id",userId);if(update.error)throw update.error;
+    refreshResponseControls(article,metadata,answer);
+    await db.from("conversations").update({updated_at:new Date().toISOString(),memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",conversationId).eq("user_id",userId);
+    if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;chat.updated_at=new Date().toISOString();}
+    updateConversationMemory(conversationId,userId,token);
+  }catch(error){toast(error.message||"Falha ao regenerar a resposta.");}
+  finally{busy=false;$("send").disabled=false;if(regen){regen.disabled=false;regen.textContent="↻ Regenerar";}}
+}
+$("messages").addEventListener("click",event=>{
+  const button=event.target.closest("[data-response-action]");if(!button)return;
+  const article=button.closest(".message.assistant");if(!article)return;
+  const action=button.dataset.responseAction;
+  if(action==="regenerate")regenerateResponse(article);
+  else selectResponseVersion(article,action==="previous"?-1:1);
+});
 function welcome(){$("messages").innerHTML='<div class="welcome"><div class="welcome-logo">✦</div><h2>Por onde começamos?</h2><p>Me conta o que está passando pela sua cabeça.</p></div>'}
 function authView(){$("auth").classList.remove("hidden");$("app").classList.add("hidden")}function appView(){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("user-email").textContent=user.email||""}
 $("auth-form").onsubmit=async e=>{e.preventDefault();let b=$("auth-submit");b.disabled=true;try{let r=signup?await db.auth.signUp({email:$("email").value.trim(),password:$("password").value}):await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(signup&&!r.data.session){$("auth-error").textContent="Conta criada! Confirme pelo e-mail.";return}user=r.data.user;appView();await loadChats()}catch(x){$("auth-error").textContent=x.message}finally{b.disabled=false;b.textContent=signup?"Criar conta":"Entrar"}};
