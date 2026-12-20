@@ -46,7 +46,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
     chat_template_kwargs:{enable_thinking:false},
-    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||96,112),stream:false
+    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(Math.max(Number(options.maxTokens)||192,64),384),stream:false
   }),signal:AbortSignal.timeout(options.timeout||60000)});}catch(error){if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("O Qwen local não respondeu dentro do tempo esperado. Confira se o llama-server continua ativo no Termux.");if(error instanceof TypeError)throw Error("O navegador não conseguiu concluir o POST para o Qwen local. Verifique a permissão de rede local/CORS e use Testar conexão na página da IA local.");throw error;}
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
