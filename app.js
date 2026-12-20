@@ -1,6 +1,26 @@
 const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY);let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false,userRoleplayProfile=null;
 const memoryJobs=new Set();let pendingGeneratedContext="";
-const $=id=>document.getElementById(id);function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
+const $=id=>document.getElementById(id);
+const LOCAL_CONFIG_KEY="companhia-llama-server-v1";
+function getLocalEndpoint(){
+  try{const saved=JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY)||"{}");if(typeof saved.endpoint==="string"&&saved.endpoint.trim())return saved.endpoint.trim();}catch{}
+  return "http://127.0.0.1:8080/v1/chat/completions";
+}
+async function requestLocalAI(messages,systemPrompt,options={}){
+  const endpoint=getLocalEndpoint();
+  const compact=(messages||[]).slice(-8).map(m=>({role:m.role,content:String(m.content||"").slice(-2200)}));
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    model:"qwen-local",
+    messages:[{role:"system",content:String(systemPrompt||"").slice(0,6500)},...compact],
+    temperature:0.85,top_p:0.9,max_tokens:options.maxTokens||700,stream:false
+  }),signal:AbortSignal.timeout(options.timeout||130000)});
+  const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
+  if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
+  const content=data.choices?.[0]?.message?.content;
+  if(typeof content!=="string"||!content.trim())throw Error("O Qwen local respondeu sem texto. Tente novamente.");
+  return {content:content.trim(),model:"qwen-local",provider:"llama.cpp"};
+}
+function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function format(s){s=esc(s).replace(/\*\*(.+?)\*\*/gs,'<em class="action">$1</em>').replace(/\*(?!\*)(.+?)\*(?!\*)/gs,"<em>$1</em>");return s.split(/\n{2,}/).map(p=>"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("")}
 function responseVersions(message){
@@ -75,8 +95,7 @@ async function regenerateResponse(article){
 const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
     const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=contextMessage?"\n\nCONTEXTO INICIAL DEFINIDO PARA ESTA CONVERSA (preserve e desenvolva sem contradizer):\n"+contextMessage.content:"";
     const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+characterPrompt+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages,systemPrompt})});
-    const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message||"Erro ao regenerar: "+response.status);
+    const result=await requestLocalAI(messages,systemPrompt);
     const answer=result.content||"Não recebi resposta.";
     const state=responseVersions(target.data);const versions=[...state.versions,{content:answer,model:result.model||null}];const index=versions.length-1;
     const metadata={...state.metadata,model:result.model||null,response_versions:versions,active_response_version:index};
@@ -381,19 +400,8 @@ async function generateConversationContext(){
     const session=await db.auth.getSession(),token=session.data.session?.access_token;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
     const prompt=buildContextGenerationPrompt($("context-idea").value);
-    const response=await fetch(FUNCTION_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
-      body:JSON.stringify({
-        messages:[{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],
-        systemPrompt:prompt+"\n\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",
-        task:"context_generation",context_stream:false
-      }),
-      signal:AbortSignal.timeout(130000)
-    });
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw Error(result.message||result.error||("Erro HTTP "+response.status));
-    const content=typeof result.content==="string"?result.content.trim():"";
+    const result=await requestLocalAI([{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],prompt+"\\n\\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",{maxTokens:900,timeout:130000});
+     const content=typeof result.content==="string"?result.content.trim():"";
     if(!content)throw Error("O provedor respondeu sem texto de cena. "+(result.detail||result.model||"Tente novamente."));
     status.textContent="Escrevendo a primeira cena...";
     const words=content.match(/\S+\s*/g)||[content];
@@ -428,10 +436,8 @@ async function startRoleplay(){
   const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">A personagem está começando a história...</div>';
   $("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;
   try{
-    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:[{role:"user",content:"Comece o roleplay agora. Escreva a primeira mensagem da história e deixe espaço para minha resposta. Não fale nem aja por mim."}],systemPrompt}),signal:AbortSignal.timeout(130000)});
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw Error(result.message||result.error||"Erro HTTP "+response.status);
-    const answer=typeof result.content==="string"?result.content.trim():"";
+    const result=await requestLocalAI([{role:"user",content:"Comece o roleplay agora. Escreva a primeira mensagem da história e deixe espaço para minha resposta. Não fale nem aja por mim."}],systemPrompt,{maxTokens:900,timeout:130000});
+     const answer=typeof result.content==="string"?result.content.trim():"";
     if(!answer)throw Error("A IA respondeu sem texto. Tente iniciar novamente.");
     const saved=await save("assistant",answer,{model:result.model||null},conversationId,userId);
     const updatedAt=new Date().toISOString();
@@ -608,9 +614,7 @@ const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA
 const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA (trate como registro factual; preserve estado físico, ações em andamento, presença de personagens, consequências e pendências):\n"+latestMemory:"";
 const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
     const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+characterPrompt+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:msgs,systemPrompt})});
-const result=await response.json().catch(()=>({}));
-if(!response.ok)throw Error(result.error==="provider_not_configured"?"O serviço de IA ainda não está configurado.":result.message||"Erro no serviço de IA: "+response.status);
+const result=await requestLocalAI(msgs,systemPrompt);
 const answer=result.content||"Não recebi resposta.";
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
 const updatedAt=new Date().toISOString();
