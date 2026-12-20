@@ -408,7 +408,8 @@ async function generateConversationContext(){
     const session=await db.auth.getSession(),token=session.data.session?.access_token;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
     const prompt=buildContextGenerationPrompt($("context-idea").value);
-    const draftCharacter=contextCharacterFromForm();\n    const result=await requestLocalAI([{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],prompt+"\\n\\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",{character:draftCharacter,maxTokens:900,timeout:130000});
+    const draftCharacter=contextCharacterFromForm();
+    const result=await requestLocalAI([{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],prompt+"\\n\\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",{character:draftCharacter,maxTokens:900,timeout:130000});
      const content=typeof result.content==="string"?result.content.trim():"";
     if(!content)throw Error("O provedor respondeu sem texto de cena. "+(result.detail||result.model||"Tente novamente."));
     status.textContent="Escrevendo a primeira cena...";
