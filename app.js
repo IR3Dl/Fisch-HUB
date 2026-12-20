@@ -481,10 +481,21 @@ async function startRoleplay(){
   const conversationId=active,userId=user.id,character=JSON.parse(JSON.stringify(activeCharacter));
   const existing=await db.from("messages").select("id,metadata").eq("conversation_id",conversationId).eq("user_id",userId).order("sequence_no",{ascending:true}).limit(30);
   if(existing.error)throw existing.error;
-  if((existing.data||[]).some(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context"))return;
+  if((existing.data||[]).some(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context")){pendingGeneratedContext="";return;}
   const idea=$("character-opening-idea")?.value.trim()||"";
   const session=await db.auth.getSession(),token=session.data.session?.access_token;
   if(!token)throw Error("Sua sessão expirou. Entre novamente.");
+  const confirmedOpening=pendingGeneratedContext.trim();
+  if(confirmedOpening){
+    const saved=await save("assistant",confirmedOpening,{model:"qwen-local",source:"confirmed_context"},conversationId,userId);
+    pendingGeneratedContext="";
+    const updatedAt=new Date().toISOString();
+    await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversationId).eq("user_id",userId);
+    const chat=chats.find(x=>x.id===conversationId);if(chat)chat.updated_at=updatedAt;
+    if(active===conversationId){addMessage(saved);$("messages").scrollTop=$("messages").scrollHeight;renderChats();}
+    updateConversationMemory(conversationId,userId,token);
+    return;
+  }
   const systemPrompt="Você conduz um roleplay interativo em português brasileiro. Esta é a PRIMEIRA MENSAGEM REAL da história: comece diretamente com uma cena acontecendo, não com resumo ou explicação. A IA deve tomar o primeiro passo e conduzir ativamente a abertura: faça a personagem principal agir por iniciativa própria, iniciar a interação, falar, provocar ou criar uma oportunidade concreta para o usuário participar. Não comece esperando uma ação do usuário. Seja ousada e atrevida na medida indicada pela personalidade e pelas categorias, com flerte, provocações e duplo sentido quando forem compatíveis. Inclua ambiente, expressões, linguagem corporal e um acontecimento ou gancho natural. Não escreva nem decida absolutamente nada pelo usuário."+buildRoleplayDirection(character)+"\n\nIDEIA INICIAL DO USUÁRIO (NÃO É UMA CENA PRONTA): "+(idea||"Nenhuma ideia específica; crie uma abertura original coerente com os perfis.")+"\n\nDESENVOLVIMENTO OBRIGATÓRIO DA IDEIA: trate a ideia do usuário como a premissa principal e preserve sua intenção. Antes de escrever, desenvolva internamente essa premissa em uma direção narrativa mais rica e coerente com a ficha e TODAS as categorias selecionadas: defina circunstâncias, ambiente, clima, motivações, situação atual, relações relevantes, detalhes concretos e um gancho natural. Preencha lacunas com escolhas criativas compatíveis, sem contradizer o que o usuário pediu nem transformar possibilidades hipotéticas em fatos prévios. Não apenas copie a ideia em outras palavras. Use esse planejamento desenvolvido para escrever a primeira cena diretamente, sem mostrar análise, lista de sugestões ou bastidores. A ideia desenvolvida vale somente para esta conversa e não altera a ficha permanente.";
   const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">A personagem está começando a história...</div>';
   $("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;
