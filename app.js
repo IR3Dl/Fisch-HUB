@@ -88,6 +88,8 @@ async function selectResponseVersion(article,direction){
   if(busy)return;const id=article.dataset.messageId;if(!id||!user)return;
   busy=true;
   try{
+    const pendingMemory=memoryPromises.get(active);if(pendingMemory)await pendingMemory;
+    memoryVersions.set(active,(memoryVersions.get(active)||0)+1);
     const fetched=await db.from("messages").select("id,content,metadata").eq("id",id).eq("user_id",user.id).single();if(fetched.error)throw fetched.error;
     const state=responseVersions(fetched.data);const index=state.index+direction;
     if(index<0||index>=state.versions.length)return;
@@ -114,6 +116,8 @@ async function regenerateResponse(article){
   busy=true;$("send").disabled=true;
   const regen=article.querySelector('[data-response-action="regenerate"]');if(regen){regen.disabled=true;regen.textContent="Gerando...";}
   try{
+    const pendingMemory=memoryPromises.get(conversationId);if(pendingMemory)await pendingMemory;
+    memoryVersions.set(conversationId,(memoryVersions.get(conversationId)||0)+1);
     const target=await db.from("messages").select("id,content,metadata,sequence_no").eq("id",id).eq("conversation_id",conversationId).eq("user_id",userId).single();
     if(target.error)throw target.error;
     const previous=await db.from("messages").select("role,content,metadata").eq("conversation_id",conversationId).lt("sequence_no",target.data.sequence_no).order("sequence_no",{ascending:false}).limit(40);
