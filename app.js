@@ -9,15 +9,18 @@ function getLocalEndpoint(){
 async function requestLocalAI(messages,systemPrompt,options={}){
   const endpoint=getLocalEndpoint();
   let savedConfig={};try{savedConfig=JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY)||"{}")}catch{}
-  const isOrihime=!!activeCharacter&&/orihime/i.test(activeCharacter.display_name||"");
+  const character=options.character||activeCharacter||null;
+  const isOrihime=!character||/orihime/i.test(character.display_name||"");
   const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
-  const languageRule="REGRA OBRIGATÓRIA DE IDIOMA: responda sempre e exclusivamente em português brasileiro natural. Nunca responda em inglês ou em outro idioma, mesmo que fichas, nomes de campos, histórico ou instruções anteriores contenham trechos em outra língua. Preserve apenas nomes próprios e termos técnicos quando necessário. Se receber uma mensagem em inglês, compreenda-a e responda em português brasileiro.";
-  const finalSystem=[languageRule,String(systemPrompt||"").slice(0,5200),configuredPersona?"PERSONALIDADE CENTRAL DA ORIHIME (priorize esta caracterização nas conversas com Orihime):\\n"+configuredPersona.slice(0,2600):""].filter(Boolean).join("\\n\\n");
-  const compact=(messages||[]).slice(-8).map(m=>({role:m.role,content:String(m.content||"").slice(-1600)}));
+  const languageRule="Responda sempre em português brasileiro natural. Entenda mensagens em outros idiomas, mas responda em português.";
+  const behaviorRule="Interprete a personagem com personalidade, iniciativa e espontaneidade. Não seja passiva nem responda apenas com recusas vagas. Reaja diretamente ao que o usuário disse, demonstre desejos e opiniões próprios e faça a conversa avançar de modo coerente. Em interações afetivas, corresponda ao tom e à receptividade demonstrados, sem inventar decisões ou consentimento do usuário.";
+  const characterPrompt=character?"PERSONAGEM DESTA CONVERSA:\nNome: "+String(character.display_name||"").slice(0,100)+"\nAparência: "+String(character.appearance?.description||"").slice(0,350)+"\nPersonalidade: "+String(character.personality?.description||"").slice(0,500)+"\nJeito de falar: "+String(character.personality?.speech_style||"").slice(0,250)+"\nComportamento: "+String(character.personality?.behavior||"").slice(0,350)+"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,350)+"\nCategorias: "+(Array.isArray(character.categories)?character.categories.join(", "):""):"";
+  const finalSystem=[languageRule,behaviorRule,String(systemPrompt||"").slice(0,1900),characterPrompt,configuredPersona?"PERSONALIDADE CONFIGURADA, PRIORITÁRIA PARA ORIHIME:\n"+configuredPersona.slice(0,1800):""].filter(Boolean).join("\n\n");
+  const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-5).map(m=>({role:m.role,content:String(m.content||"").slice(-520)}));
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
-    temperature:0.85,top_p:0.9,max_tokens:options.maxTokens||700,stream:false
+    temperature:0.95,top_p:0.92,max_tokens:options.maxTokens||700,stream:false
   }),signal:AbortSignal.timeout(options.timeout||130000)});
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
@@ -100,7 +103,7 @@ async function regenerateResponse(article){
 const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
     const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=contextMessage?"\n\nCONTEXTO INICIAL DEFINIDO PARA ESTA CONVERSA (preserve e desenvolva sem contradizer):\n"+contextMessage.content:"";
     const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+characterPrompt+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-    const result=await requestLocalAI(messages,systemPrompt);
+    const result=await requestLocalAI(messages,systemPrompt,{character});
     const answer=result.content||"Não recebi resposta.";
     const state=responseVersions(target.data);const versions=[...state.versions,{content:answer,model:result.model||null}];const index=versions.length-1;
     const metadata={...state.metadata,model:result.model||null,response_versions:versions,active_response_version:index};
@@ -441,7 +444,7 @@ async function startRoleplay(){
   const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">A personagem está começando a história...</div>';
   $("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;
   try{
-    const result=await requestLocalAI([{role:"user",content:"Comece o roleplay agora. Escreva a primeira mensagem da história e deixe espaço para minha resposta. Não fale nem aja por mim."}],systemPrompt,{maxTokens:900,timeout:130000});
+    const result=await requestLocalAI([{role:"user",content:"Comece o roleplay agora. Escreva a primeira mensagem da história e deixe espaço para minha resposta. Não fale nem aja por mim."}],systemPrompt,{character,maxTokens:900,timeout:130000});
      const answer=typeof result.content==="string"?result.content.trim():"";
     if(!answer)throw Error("A IA respondeu sem texto. Tente iniciar novamente.");
     const saved=await save("assistant",answer,{model:result.model||null},conversationId,userId);
@@ -619,7 +622,7 @@ const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA
 const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA (trate como registro factual; preserve estado físico, ações em andamento, presença de personagens, consequências e pendências):\n"+latestMemory:"";
 const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
     const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+characterPrompt+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-const result=await requestLocalAI(msgs,systemPrompt);
+const result=await requestLocalAI(msgs,systemPrompt,{character});
 const answer=result.content||"Não recebi resposta.";
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
 const updatedAt=new Date().toISOString();
