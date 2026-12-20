@@ -47,7 +47,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
     messages:[{role:"system",content:finalSystem},...compact],
     chat_template_kwargs:{enable_thinking:false},
     temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(Math.max(Number(options.maxTokens)||192,64),384),stream:false
-  }),signal:AbortSignal.timeout(options.timeout||60000)});}catch(error){if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("O Qwen local não respondeu dentro do tempo esperado. Confira se o llama-server continua ativo no Termux.");if(error instanceof TypeError)throw Error("O navegador não conseguiu concluir o POST para o Qwen local. Verifique a permissão de rede local/CORS e use Testar conexão na página da IA local.");throw error;}
+  }),signal:AbortSignal.timeout(options.timeout||180000)});}catch(error){if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("O Qwen local não respondeu em até 3 minutos. Confira se o llama-server continua ativo no Termux e se o celular não suspendeu o processo.");if(error instanceof TypeError)throw Error("O navegador não conseguiu acessar http://127.0.0.1:8080. Verifique a permissão de acesso à rede local do Chrome para este site e faça o teste POST em Configurar IA local. Se /health funcionar mas o POST falhar, a falha é no acesso POST/CORS.");throw error;}
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
   const content=data.choices?.[0]?.message?.content;
@@ -711,7 +711,7 @@ await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversati
 if(chat){chat.updated_at=updatedAt;chats.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));}
 if(active===conversationId){typing.remove();addMessage(assistant);$("messages").scrollTop=$("messages").scrollHeight;renderChats();}
 updateConversationMemory(conversationId,userId,token);
-}catch(x){if(active===conversationId)$("typing")?.remove();toast(x.message||"Falha ao enviar");}
+}catch(x){if(active===conversationId){$("typing")?.remove();const failure=document.createElement("div");failure.className="instruction-note";failure.textContent="Não consegui gerar a resposta: "+(x?.message||"erro desconhecido")+". Sua mensagem continua salva. Corrija a conexão e tente enviá-la novamente.";failure.setAttribute("role","alert");$("messages").appendChild(failure);$("messages").scrollTop=$("messages").scrollHeight;}toast(x.message||"Falha ao enviar");}
 finally{busy=false;$("send").disabled=false;if(active===conversationId)$("prompt").focus();}
 }
 $("new-chat").onclick=newChat;$("restart-chat").onclick=restartConversation;$("composer").onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=="send")return;let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const field=e.currentTarget,start=field.selectionStart,end=field.selectionEnd;field.setRangeText("\n",start,end,"end");field.dispatchEvent(new Event("input",{bubbles:true}));}});$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
