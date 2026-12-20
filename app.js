@@ -30,8 +30,8 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const configuredPrompt=configuredPersona?"PERSONALIDADE CONFIGURADA DA ORIHIME:\n"+configuredPersona.slice(0,1500):"";
   const rawDirection=String(systemPrompt||"");
   const fullSystem=!!options.fullSystemPrompt;
-  const conciseDirection=fullSystem?(rawDirection.length>6200?rawDirection.slice(0,4400)+"\n\n[CONTINUAÇÃO DO CONTEXTO]\n\n"+rawDirection.slice(-1700):rawDirection):rawDirection.slice(0,700);
-  const contextDirection=!fullSystem&&rawDirection.length>700?rawDirection.slice(-1800):"";
+  const conciseDirection=fullSystem?(rawDirection.length>6200?rawDirection.slice(0,4400)+"\n\n[CONTINUAÇÃO DO CONTEXTO]\n\n"+rawDirection.slice(-1700):rawDirection):rawDirection.slice(0,2300);
+  const contextDirection=!fullSystem&&rawDirection.length>2300?(rawDirection.length<=4100?rawDirection.slice(2300):rawDirection.slice(-1800)):"";
   const userProfilePrompt=!fullSystem&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,500):"";
   const finalSystem=[languageRule,behaviorRule,defaultOrihime,fullSystem?"":characterPrompt,configuredPrompt,userProfilePrompt,conciseDirection,contextDirection].filter(Boolean).join("\n\n");
   const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4).map((m,i,arr)=>({role:m.role,content:String(m.content||"").slice(-(i===arr.length-1?650:330))}));
