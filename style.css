@@ -11,3 +11,5 @@
 
 .profile-menu-button{margin-top:8px}.response-tools [data-response-action="delete"]{margin-left:auto;color:#e6a0a8;border-color:#563941}.response-tools [data-response-action="delete"]:hover:not(:disabled){background:#3a2029;border-color:#a75c69;color:#fff}
 .context-card{width:min(100%,620px)}.context-open-button{margin:12px 0}.context-card label{display:block}.context-actions{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.context-actions button{flex:1}.secondary{border:1px solid var(--line);border-radius:10px;background:#292438;color:#e8defd;padding:11px 16px}.context-card textarea{min-height:70px}.context-card #context-preview{min-height:190px;line-height:1.6}
+
+.local-mode-link{display:block;margin:12px 2px 14px;padding:12px;border:1px solid #51456b;border-radius:11px;background:linear-gradient(135deg,#292438,#211e2c);color:#e8defd;text-decoration:none;font-size:13px;font-weight:700}.local-mode-link small{display:block;margin-top:4px;color:var(--muted);font-size:10px;font-weight:400}.local-mode-link:hover{border-color:var(--accent);background:#302741}
