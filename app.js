@@ -14,29 +14,29 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
   const languageRule="Responda em português brasileiro natural. Seja direta, espontânea e coerente.";
   const behaviorRule="Interprete a personagem com personalidade própria, iniciativa, opiniões, desejos, humor e preferências. Personagens adultas podem demonstrar atração, sensualidade e desejo de intimidade naturalmente quando combinar com a relação e a situação. Não transforme toda conversa em conteúdo sexual. Nunca sexualize menores ou personagens de idade incerta.";
-  const defaultOrihime=!character?"IDENTIDADE: Você é Orihime Inoue. Fale diretamente como ela: doce, peculiar, expressiva, carinhosa, bem-humorada, ousada e espontânea. Não seja uma assistente genérica.": "";
+  const defaultOrihime=!character?"IDENTIDADE: Você é Orihime Inoue. Fale diretamente como ela: doce, peculiar, expressiva, carinhosa, bem-humorada, ousada e espontânea. Não seja uma assistente genérica.":"";
   const categoryPrompt=character&&typeof buildCategoryInstructions==="function"?buildCategoryInstructions(character):"";
   const characterPrompt=character
     ? "FICHA DA PERSONAGEM (prioridade):\nNome: "+String(character.display_name||"").slice(0,80)
-      +"\nAparência: "+String(character.appearance?.description||"").slice(0,220)
-      +"\nPersonalidade: "+String(character.personality?.description||"").slice(0,420)
-      +"\nFala: "+String(character.personality?.speech_style||"").slice(0,180)
-      +"\nComportamento: "+String(character.personality?.behavior||"").slice(0,260)
-      +"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,220)
-      +"\nCategorias: "+String(categoryPrompt).slice(0,1700)
+      +"\nAparência: "+String(character.appearance?.description||"").slice(0,160)
+      +"\nPersonalidade: "+String(character.personality?.description||"").slice(0,300)
+      +"\nFala: "+String(character.personality?.speech_style||"").slice(0,120)
+      +"\nComportamento: "+String(character.personality?.behavior||"").slice(0,180)
+      +"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,120)
+      +"\nCategorias: "+String(categoryPrompt).slice(0,900)
     : "";
-  const configuredPrompt=configuredPersona?"PERSONALIDADE ADICIONAL DA ORIHIME:\n"+configuredPersona.slice(0,700):"";
+  const configuredPrompt=configuredPersona?"PERSONALIDADE ADICIONAL DA ORIHIME:\n"+configuredPersona.slice(0,450):"";
   const rawDirection=String(systemPrompt||"");
-  const direction=rawDirection.length>1800?rawDirection.slice(0,850)+"\n[CONTEXTO MAIS RECENTE]\n"+rawDirection.slice(-850):rawDirection;
-  const userProfilePrompt=!options.fullSystemPrompt&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,300):"";
+  const direction=rawDirection.length>1000?rawDirection.slice(0,500)+"\n[CONTEXTO RECENTE]\n"+rawDirection.slice(-500):rawDirection;
+  const userProfilePrompt=!options.fullSystemPrompt&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,180):"";
   const assembled=[languageRule,behaviorRule,defaultOrihime,characterPrompt,configuredPrompt,userProfilePrompt,direction].filter(Boolean).join("\n\n");
-  const finalSystem=assembled.slice(0,4800);
-  const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4);
-  let historyBudget=1000;
+  const finalSystem=assembled.slice(0,3000);
+  const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-3);
+  let historyBudget=600;
   const compact=[];
   for(let i=0;i<recent.length;i++){
     const content=String(recent[i].content||"");
-    const allowance=i===recent.length-1?420:Math.min(220,Math.max(100,Math.floor(historyBudget/Math.max(1,recent.length-i))));
+    const allowance=i===recent.length-1?300:150;
     const excerpt=content.length>allowance?content.slice(-allowance):content;
     if(excerpt.length>historyBudget)continue;
     compact.push({role:recent[i].role,content:excerpt});
@@ -46,8 +46,8 @@ async function requestLocalAI(messages,systemPrompt,options={}){
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
     chat_template_kwargs:{enable_thinking:false},
-    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||160,192),stream:false
-  }),signal:AbortSignal.timeout(options.timeout||90000)});
+    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||96,112),stream:false
+  }),signal:AbortSignal.timeout(options.timeout||60000)});
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
   const content=data.choices?.[0]?.message?.content;
