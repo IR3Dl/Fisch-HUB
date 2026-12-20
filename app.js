@@ -31,7 +31,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const rawDirection=String(systemPrompt||"");
   const fullSystem=!!options.fullSystemPrompt;
   const conciseDirection=fullSystem?(rawDirection.length>6200?rawDirection.slice(0,4400)+"\n\n[CONTINUAÇÃO DO CONTEXTO]\n\n"+rawDirection.slice(-1700):rawDirection):rawDirection.slice(0,700);
-  const contextDirection=!fullSystem&&rawDirection.length>700?rawDirection.slice(-1250):"";
+  const contextDirection=!fullSystem&&rawDirection.length>700?rawDirection.slice(-1800):"";
   const userProfilePrompt=!fullSystem&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,500):"";
   const finalSystem=[languageRule,behaviorRule,defaultOrihime,fullSystem?"":characterPrompt,configuredPrompt,userProfilePrompt,conciseDirection,contextDirection].filter(Boolean).join("\n\n");
   const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4).map((m,i,arr)=>({role:m.role,content:String(m.content||"").slice(-(i===arr.length-1?650:330))}));
@@ -107,6 +107,18 @@ function buildConversationIdentity(character){
     ? "Você interpreta a personagem principal definida na ficha desta conversa e as demais personagens controladas pela IA. Mantenha vozes distintas e permaneça dentro da história. Reaja à mensagem real mais recente."
     : "Você é Orihime Inoue, a companheira principal deste chat. Converse diretamente como Orihime, com identidade, voz e personalidade próprias. Não se apresente como narradora distante nem como assistente genérica. Se o usuário iniciar uma história, participe dela naturalmente e interprete as personagens da IA.";
 }
+function buildMemoryPrompt(summary){
+  const value=String(summary||"").trim();
+  if(!value)return "";
+  const excerpt=value.length>1400?value.slice(0,700)+"\n[…continuação…]\n"+value.slice(-700):value;
+  return "\n\nMEMÓRIA CONSOLIDADA DESTA CONVERSA. Preserve fatos, estado físico, ações em andamento, presença de personagens, consequências e pendências. A FICHA ATUAL DA PERSONAGEM, incluindo personalidade, aparência, comportamento e categorias, tem prioridade sobre descrições antigas da memória quando houver divergência; preserve os acontecimentos da história:\n"+excerpt;
+}
+function buildGeneratedContextPrompt(content){
+  const value=String(content||"").trim();
+  if(!value)return "";
+  const excerpt=value.length>1000?value.slice(0,500)+"\n[…continuação…]\n"+value.slice(-500):value;
+  return "\n\nCONTEXTO INICIAL DESTA CONVERSA. Preserve a premissa, o cenário e os fatos já estabelecidos sem contradizer a cena atual:\n"+excerpt;
+}
 async function regenerateResponse(article){
   if(busy)return;const id=article.dataset.messageId;if(!id||!active||!user)return;
   const conversationId=active,userId=user.id;
@@ -125,10 +137,10 @@ async function regenerateResponse(article){
     const messages=(previous.data||[]).reverse().filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
     if(!messages.length)throw Error("Não encontrei a mensagem do usuário que originou esta resposta.");
     const session=await db.auth.getSession(),token=session.data.session?.access_token;if(!token)throw Error("Sessão expirada. Entre novamente.");
-    const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA. Preserve fatos, estado físico, ações em andamento, presença de personagens, consequências e pendências. A FICHA ATUAL DA PERSONAGEM, incluindo personalidade, aparência, comportamento e categorias, tem prioridade sobre descrições antigas da memória quando houver divergência; preserve os acontecimentos da história:\n"+latestMemory:"";
+    const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=buildMemoryPrompt(latestMemory);
 
-    const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=contextMessage?"\n\nCONTEXTO INICIAL DEFINIDO PARA ESTA CONVERSA (preserve e desenvolva sem contradizer):\n"+contextMessage.content:"";
-    const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
+    const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=buildGeneratedContextPrompt(contextMessage?.content);
+    const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n")+memoryPrompt;
     const result=await requestLocalAI(messages,systemPrompt,{character});
     const answer=result.content||"Não recebi resposta.";
     const state=responseVersions(target.data);const versions=[...state.versions,{content:answer,model:result.model||null}];const index=versions.length-1;
@@ -666,10 +678,10 @@ const typing=document.createElement("article");typing.className="message assista
 if(active===conversationId){typing.id="typing";$("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;}
 const hist=await db.from("messages").select("role,content,metadata").eq("conversation_id",conversationId).order("sequence_no",{ascending:false}).limit(40);
 if(hist.error)throw hist.error;
-const history=(hist.data||[]).reverse();const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=contextMessage?"\n\nCONTEXTO INICIAL DEFINIDO PARA ESTA CONVERSA (preserve e desenvolva sem contradizer):\n"+contextMessage.content:"";const msgs=history.filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
+const history=(hist.data||[]).reverse();const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=buildGeneratedContextPrompt(contextMessage?.content);const msgs=history.filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
 const session=await db.auth.getSession(),token=session.data.session?.access_token;
 if(!token)throw Error("Sessão expirada. Entre novamente.");
-const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA. Preserve fatos, estado físico, ações em andamento, presença de personagens, consequências e pendências. A FICHA ATUAL DA PERSONAGEM, incluindo personalidade, aparência, comportamento e categorias, tem prioridade sobre descrições antigas da memória quando houver divergência; preserve os acontecimentos da história:\n"+latestMemory:"";
+const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=buildMemoryPrompt(latestMemory);
 
     const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
 const result=await requestLocalAI(msgs,systemPrompt,{character});
