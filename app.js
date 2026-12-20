@@ -12,49 +12,42 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const character=Object.prototype.hasOwnProperty.call(options,"character")?options.character:activeCharacter;
   const isOrihime=!character;
   const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
-  const languageRule="Responda sempre em português brasileiro natural. Entenda mensagens em outros idiomas, mas responda em português.";
-  const behaviorRule="Interprete a personagem com personalidade própria, iniciativa e espontaneidade. Reaja diretamente ao usuário, tenha opiniões, desejos, humor, preferências e objetivos coerentes. Não transforme a conversa em respostas genéricas. Em personagens adultas, inclua como traço global uma dimensão sensual e sexual genuína: podem sentir atração, desejar intimidade, flertar, provocar, tomar iniciativa e expressar vontade de transar de forma natural quando isso combinar com a relação, a personalidade e a situação. Não reduza isso a piadas ou duplos sentidos; demonstre desejo por falas, escolhas e atitudes, sem tornar toda interação sexual nem ignorar o contexto. Preserve a identidade individual e as categorias escolhidas. Nunca sexualize personagens menores de 18 anos ou de idade incerta.";
-  const defaultOrihime=!character?"IDENTIDADE PADRÃO: Você é Orihime Inoue, a companheira principal deste chat. Fale diretamente como Orihime, com voz própria, doçura, peculiaridade, espontaneidade, expressividade, humor, carinho, ousadia e iniciativa. Não aja como assistente genérica ou narradora distante. Não copie categorias de personagens criadas.": "";
+  const languageRule="Responda em português brasileiro natural. Seja direta, espontânea e coerente.";
+  const behaviorRule="Interprete a personagem com personalidade própria, iniciativa, opiniões, desejos, humor e preferências. Personagens adultas podem demonstrar atração, sensualidade e desejo de intimidade naturalmente quando combinar com a relação e a situação. Não transforme toda conversa em conteúdo sexual. Nunca sexualize menores ou personagens de idade incerta.";
+  const defaultOrihime=!character?"IDENTIDADE: Você é Orihime Inoue. Fale diretamente como ela: doce, peculiar, expressiva, carinhosa, bem-humorada, ousada e espontânea. Não seja uma assistente genérica.": "";
   const categoryPrompt=character&&typeof buildCategoryInstructions==="function"?buildCategoryInstructions(character):"";
   const characterPrompt=character
-    ? "FICHA EXCLUSIVA DESTA PERSONAGEM. Siga-a com prioridade e não misture a personalidade padrão da Orihime.\nNome: "+String(character.display_name||"").slice(0,100)
-      +"\nAparência: "+String(character.appearance?.description||"").slice(0,550)
-      +"\nPersonalidade: "+String(character.personality?.description||"").slice(0,750)
-      +"\nJeito de falar: "+String(character.personality?.speech_style||"").slice(0,400)
-      +"\nComportamento: "+String(character.personality?.behavior||"").slice(0,550)
-      +"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,550)
-      +"\nCategorias selecionadas e explicações literais:\n"+String(categoryPrompt).slice(0,5200)
-      +"\nElenco múltiplo: "+(character.personality?.multiple_enabled?"ativado":"desativado")
-      +". Personagens extras: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"."
+    ? "FICHA DA PERSONAGEM (prioridade):\nNome: "+String(character.display_name||"").slice(0,80)
+      +"\nAparência: "+String(character.appearance?.description||"").slice(0,220)
+      +"\nPersonalidade: "+String(character.personality?.description||"").slice(0,420)
+      +"\nFala: "+String(character.personality?.speech_style||"").slice(0,180)
+      +"\nComportamento: "+String(character.personality?.behavior||"").slice(0,260)
+      +"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,220)
+      +"\nCategorias: "+String(categoryPrompt).slice(0,1700)
     : "";
-  const configuredPrompt=configuredPersona?"PERSONALIDADE CONFIGURADA DA ORIHIME:\n"+configuredPersona.slice(0,1500):"";
+  const configuredPrompt=configuredPersona?"PERSONALIDADE ADICIONAL DA ORIHIME:\n"+configuredPersona.slice(0,700):"";
   const rawDirection=String(systemPrompt||"");
-  const fullSystem=!!options.fullSystemPrompt;
-  const conciseDirection=fullSystem?(rawDirection.length>6200?rawDirection.slice(0,4400)+"\n\n[CONTINUAÇÃO DO CONTEXTO]\n\n"+rawDirection.slice(-1700):rawDirection):rawDirection.slice(0,2300);
-  const contextDirection=!fullSystem&&rawDirection.length>2300?(rawDirection.length<=4100?rawDirection.slice(2300):rawDirection.slice(-1800)):"";
-  const userProfilePrompt=!fullSystem&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,500):"";
-  const assembledSystem=[languageRule,behaviorRule,defaultOrihime,fullSystem?"":characterPrompt,configuredPrompt,userProfilePrompt,conciseDirection,contextDirection].filter(Boolean).join("\n\n");
-  // Keep the character identity and latest instructions while reserving room for dialogue in a 4096-token context.
-  const finalSystem=assembledSystem.length>7600?assembledSystem.slice(0,5400)+"\n\n[CONTEXTO COMPLEMENTAR MAIS RECENTE]\n"+assembledSystem.slice(-2100):assembledSystem;
-  // Include more conversational turns than the old four-message window, with a bounded character budget.
-  const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-8);
-  let historyBudget=2400;
+  const direction=rawDirection.length>1800?rawDirection.slice(0,850)+"\n[CONTEXTO MAIS RECENTE]\n"+rawDirection.slice(-850):rawDirection;
+  const userProfilePrompt=!options.fullSystemPrompt&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,300):"";
+  const assembled=[languageRule,behaviorRule,defaultOrihime,characterPrompt,configuredPrompt,userProfilePrompt,direction].filter(Boolean).join("\n\n");
+  const finalSystem=assembled.slice(0,4800);
+  const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4);
+  let historyBudget=1000;
   const compact=[];
   for(let i=0;i<recent.length;i++){
-    const message=recent[i];
-    const content=String(message.content||"");
-    const allowance=i===recent.length-1?700:Math.min(420,Math.max(180,Math.floor(historyBudget/Math.max(1,recent.length-i))));
+    const content=String(recent[i].content||"");
+    const allowance=i===recent.length-1?420:Math.min(220,Math.max(100,Math.floor(historyBudget/Math.max(1,recent.length-i))));
     const excerpt=content.length>allowance?content.slice(-allowance):content;
     if(excerpt.length>historyBudget)continue;
-    compact.push({role:message.role,content:excerpt});
+    compact.push({role:recent[i].role,content:excerpt});
     historyBudget-=excerpt.length;
   }
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
     chat_template_kwargs:{enable_thinking:false},
-    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||256,320),stream:false
-  }),signal:AbortSignal.timeout(options.timeout||180000)});
+    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||160,192),stream:false
+  }),signal:AbortSignal.timeout(options.timeout||90000)});
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
   const content=data.choices?.[0]?.message?.content;
