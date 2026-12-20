@@ -20,7 +20,7 @@ Aplicação web de conversas com personagens de IA, autenticação, histórico p
 - Supabase Auth e Postgres com Row Level Security.
 - Supabase Edge Functions.
 - OpenRouter, chamado exclusivamente pelo backend.
-- WebLLM para o modo local experimental.
+- `llama.cpp` para geração local via Termux no Android.
 
 ## Publicação
 
