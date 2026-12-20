@@ -61,7 +61,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   while(!finished){
     const part=await reader.read();if(part.done)break;
     buffer+=decoder.decode(part.value,{stream:true});
-    const lines=buffer.split(/\\r?\\n/);buffer=lines.pop()||"";
+    const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";
     for(const line of lines)consumeLine(line);
   }
   buffer+=decoder.decode();if(buffer.trim())consumeLine(buffer.trim());
