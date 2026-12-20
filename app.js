@@ -291,7 +291,14 @@ async function autoFillCharacter(name){
     if(sessionResult.error)throw sessionResult.error;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
 
-    const prompt=`Crie uma ficha COMPLETA e útil para interpretar ${name} nesta conversa. Seja específico, detalhado e direto. Não reduza tudo a frases genéricas nem omita características relevantes por pudor. Se houver informação canônica, use-a; quando algo for criação/AU, deixe isso claro sem apagar o pedido do usuário. Escreva em português brasileiro.
+    const chosenCategories=[...new Set(
+      [...document.querySelectorAll("[data-category]:checked")].map(x=>x.dataset.category)
+        .concat(($("char-custom-categories").value||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean))
+    )];
+    const categoryDirection=chosenCategories.length
+      ? "\n\nCATEGORIAS JÁ ESCOLHIDAS PELO USUÁRIO (PRESERVE TODAS E DESENVOLVA A FICHA DE ACORDO COM ELAS): "+chosenCategories.join(", ")+". Inclua essas categorias na resposta e acrescente outras somente quando combinarem com a personagem."
+      : "";
+    const prompt=`Crie uma ficha COMPLETA e útil para interpretar ${name} nesta conversa.${categoryDirection} Seja específico, detalhado e direto. Não reduza tudo a frases genéricas nem omita características relevantes por pudor. Se houver informação canônica, use-a; quando algo for criação/AU, deixe isso claro sem apagar o pedido do usuário. Escreva em português brasileiro.
 
 Responda SOMENTE com JSON válido, sem markdown, com exatamente estas chaves: appearance, personality, backstory, speech, behavior, categories.
 - appearance: descrição física concreta e extensa: idade somente se confirmada como adulta, altura aproximada se conhecida, tipo/cor/comprimento do cabelo, olhos, pele, corpo, rosto, marcas, roupas, acessórios, postura e presença. Não invente detalhes canônicos; se necessário, proponha detalhes coerentes como versão personalizada.
@@ -311,17 +318,22 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
         systemPrompt:"Você é um assistente de pesquisa de personagens fictícias. Priorize fidelidade canônica, não invente fatos e devolva apenas JSON válido.",
         task:"character_profile"
       }),
-      signal:AbortSignal.timeout(65000)
+      signal:AbortSignal.timeout(115000)
     });
     const responseText=await response.text();
     let result={};try{result=JSON.parse(responseText)}catch(e){result={message:responseText.slice(0,300)}}
-    if(!response.ok)throw Error(result.message||result.error||("Erro HTTP "+response.status+" ao consultar a IA."));
+    if(!response.ok){
+      const detail=typeof result.message==="string"?result.message:(typeof result.error==="string"?result.error:(result.error?.message||""));
+      throw Error(detail||("Erro HTTP "+response.status+" ao consultar a IA."));
+    }
     if(!result.content)throw Error("A IA respondeu sem conteúdo. Tente novamente.");
 
     let raw=String(result.content).trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
     const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
     if(first<0||last<=first)throw Error("A resposta da IA não veio em JSON. Ela respondeu: "+raw.slice(0,180));
-    const profile=JSON.parse(raw.slice(first,last+1));
+    let profile;
+    try{profile=JSON.parse(raw.slice(first,last+1).replace(/,\s*([}\]])/g,"$1"));}
+    catch(parseError){throw Error("A IA retornou uma ficha com JSON inválido. Tente novamente. Detalhe: "+parseError.message);}
     const fields=[
       ["char-appearance","appearance"],
       ["char-personality","personality"],
@@ -343,7 +355,7 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
       field.dispatchEvent(new Event("change",{bubbles:true}));
     });
     if(Array.isArray(profile.categories)){
-      const normalized=profile.categories.map(x=>String(x).trim().toLowerCase()).filter(Boolean);
+      const normalized=[...new Set(chosenCategories.concat(profile.categories.map(x=>String(x).trim().toLowerCase()).filter(Boolean)))];
       const known=[...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category);
       document.querySelectorAll("[data-category]").forEach(x=>x.checked=normalized.includes(x.dataset.category));
       $("char-custom-categories").value=normalized.filter(x=>!known.includes(x)).join(", ");
