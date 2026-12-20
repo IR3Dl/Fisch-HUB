@@ -301,9 +301,9 @@ async function autoFillCharacter(name){
       [...document.querySelectorAll("[data-category]:checked")].map(x=>x.dataset.category)
         .concat(($("char-custom-categories").value||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean))
     )];
-    const categoryDescriptions=chosenCategories.map(tag=>tag+": "+(CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Interprete literalmente conforme o significado informado pelo usuário."))).join("\\n");
+    const categoryDescriptions=chosenCategories.map(tag=>tag+": "+(CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Interprete literalmente conforme o significado informado pelo usuário."))).join("\n");
     const categoryDirection=chosenCategories.length
-      ? "\\n\\nCATEGORIAS ESCOLHIDAS PELO USUÁRIO. ESTAS DEFINIÇÕES SÃO A REFERÊNCIA EXATA PARA A FICHA:\\n"+categoryDescriptions+"\\nMantenha todas as categorias selecionadas. Desenvolva aparência, personalidade, história, fala e comportamento de modo coerente com cada definição. Não troque uma categoria por outra nem omita nenhuma."
+      ? "\n\nCATEGORIAS ESCOLHIDAS PELO USUÁRIO. ESTAS DEFINIÇÕES SÃO A REFERÊNCIA EXATA PARA A FICHA:\n"+categoryDescriptions+"\nMantenha todas as categorias selecionadas. Desenvolva aparência, personalidade, história, fala e comportamento de modo coerente com cada definição. Não troque uma categoria por outra nem omita nenhuma."
       : "";
     const prompt=`Crie uma ficha COMPLETA e útil para interpretar ${name} nesta conversa.${categoryDirection} Seja específico, detalhado e direto. Não reduza tudo a frases genéricas nem omita características relevantes por pudor. Se houver informação canônica, use-a; quando algo for criação/AU, deixe isso claro sem apagar o pedido do usuário. Escreva em português brasileiro.
 
