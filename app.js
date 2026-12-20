@@ -47,6 +47,11 @@ function addMessage(m){
   const content=document.createElement("div");content.className="message-content";
   const bubble=document.createElement("div");bubble.className="bubble";bubble.innerHTML=format(m.content);
   content.appendChild(bubble);
+  if(m.role==="user"&&m.id&&m.metadata?.kind!=="instruction"){
+    const tools=document.createElement("div");tools.className="response-tools";
+    const retry=document.createElement("button");retry.type="button";retry.dataset.retryMessageId=m.id;retry.textContent="↻ Reenviar";retry.title="Enviar esta mensagem novamente";
+    tools.appendChild(retry);content.appendChild(tools);
+  }
   if(m.role==="assistant"&&m.id&&m.metadata?.kind!=="instruction"){
     const state=responseVersions(m);const tools=document.createElement("div");tools.className="response-tools";
     const previous=document.createElement("button");previous.type="button";previous.dataset.responseAction="previous";previous.textContent="‹";previous.title="Resposta anterior";previous.disabled=state.index===0;
