@@ -17,7 +17,7 @@ button{cursor:pointer;font-weight:650}button.primary{background:#8e62c9;border-c
 label{display:block;color:var(--muted);font-size:13px;margin:8px 0 5px}input,textarea{width:100%}textarea{resize:vertical;min-height:72px}
 #status{font-size:13px;color:var(--muted);margin-top:10px;white-space:pre-wrap}.notice{font-size:12px;color:var(--muted);line-height:1.45}
 #messages{display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:var(--user)}.assistant{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}.who{font-size:11px;color:var(--muted);margin-bottom:4px}
-.composer{position:fixed;bottom:0;left:0;right:0;background:#111018ed;border-top:1px solid var(--line);padding:12px max(12px,calc((100vw - 900px)/2));backdrop-filter:blur(12px)}.composer-inner{max-width:900px;margin:auto;display:flex;gap:8px;align-items:end}.composer textarea{min-height:48px;max-height:140px}.composer button{height:48px;min-width:54px}
+.composer{position:fixed;bottom:0;left:0;right:0;background:#111018ed;border-top:1px solid var(--line);padding:12px max(12px,calc((100vw - 900px)/2));backdrop-filter:blur(12px)}.composer-inner{max-width:900px;margin:auto;display:flex;gap:8px;align-items:end}.composer textarea{min-height:48px;max-height:140px}.composer button{height:48px;min-width:54px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;color:var(--text)}
 .back{display:inline-block;margin-top:9px;color:var(--accent);font-size:12px;text-decoration:none}.hidden{display:none!important}
 @media(max-width:600px){main{padding:12px 10px 125px}.panel{padding:12px}.msg{max-width:94%}}
 </style>
@@ -32,6 +32,13 @@ label{display:block;color:var(--muted);font-size:13px;margin:8px 0 5px}input,tex
  <div class="row" style="margin-top:10px"><button id="test" class="primary">Testar conexão</button><button id="save">Salvar configurações</button></div>
  <div id="status" role="status">Abra o Termux e deixe o llama-server funcionando. Depois toque em “Testar conexão”.</div>
  <p class="notice">O Qwen configurado aqui também responde em todas as conversas do chat principal neste aparelho. O Termux precisa permanecer aberto. O histórico desta página experimental continua separado; as conversas principais mantêm seu histórico no banco de dados.</p>
+</section>
+<section class="panel">
+ <b>Contexto recomendado para fichas e memória</b>
+ <p class="notice">O servidor atual com contexto 2048 pode ficar apertado quando a ficha, várias categorias, a memória e o histórico são enviados juntos. Para dar mais espaço ao modelo, pare o servidor no Termux com Ctrl+C e inicie novamente com:</p>
+ <pre><code>cd ~/llama.cpp
+./build/bin/llama-server -m models/qwen.gguf --host 0.0.0.0 --port 8080 -c 4096</code></pre>
+ <p class="notice">Isso aumenta o espaço de contexto, não o tamanho nem a inteligência do modelo. O Termux precisa continuar aberto enquanto você conversa.</p>
 </section>
 <section class="panel">
  <label for="character">Nome da personagem</label><input id="character" maxlength="80" value="Orihime">
