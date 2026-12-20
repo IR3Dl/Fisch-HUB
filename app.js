@@ -30,13 +30,13 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const direction=rawDirection.length>1000?rawDirection.slice(0,500)+"\n[CONTEXTO RECENTE]\n"+rawDirection.slice(-500):rawDirection;
   const userProfilePrompt=!options.fullSystemPrompt&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,180):"";
   const assembled=[languageRule,behaviorRule,defaultOrihime,characterPrompt,configuredPrompt,userProfilePrompt,direction].filter(Boolean).join("\n\n");
-  const finalSystem=assembled.slice(0,3000);
+  const finalSystem=assembled.slice(0,1200);
   const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-3);
-  let historyBudget=600;
+  let historyBudget=320;
   const compact=[];
   for(let i=0;i<recent.length;i++){
     const content=String(recent[i].content||"");
-    const allowance=i===recent.length-1?300:150;
+    const allowance=i===recent.length-1?180:80;
     const excerpt=content.length>allowance?content.slice(-allowance):content;
     if(excerpt.length>historyBudget)continue;
     compact.push({role:recent[i].role,content:excerpt});
@@ -46,10 +46,17 @@ async function requestLocalAI(messages,systemPrompt,options={}){
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
     chat_template_kwargs:{enable_thinking:false},
-    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(Math.max(Number(options.maxTokens)||192,64),384),stream:true
+    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(Math.max(Number(options.maxTokens)||128,64),192),stream:true
   }),signal:AbortSignal.timeout(options.timeout||600000)});}catch(error){if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("O Qwen local não terminou a resposta no prazo de 10 minutos. Confira se o llama-server continua ativo no Termux.");if(error instanceof TypeError)throw Error("O navegador não conseguiu acessar http://127.0.0.1:8080. Verifique a permissão de acesso à rede local do Chrome e o teste POST em Configurar IA local.");throw error;}
   if(!response.ok){const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));}
   if(!response.body)throw Error("O navegador não recebeu o fluxo de resposta do Qwen.");
+  const contentType=response.headers.get("content-type")||"";
+  if(!contentType.includes("text/event-stream")){
+    const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{}
+    const fallback=data.choices?.[0]?.message?.content||data.choices?.[0]?.text||"";
+    if(fallback.trim()){if(typeof options.onToken==="function")options.onToken(fallback,fallback);return {content:fallback.trim(),model:"qwen-local",provider:"llama.cpp"};}
+    throw Error("O Qwen respondeu em formato inesperado ("+contentType+").");
+  }
   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",content="",finished=false;
   const consumeLine=line=>{
     if(!line.startsWith("data:"))return;
