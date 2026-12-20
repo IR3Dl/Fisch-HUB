@@ -1,6 +1,37 @@
-const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY);let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false,userRoleplayProfile=null;
-const memoryJobs=new Set();let pendingGeneratedContext="";
-const $=id=>document.getElementById(id);function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
+const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY,{global:{fetch:(input,init={})=>{const timeout=AbortSignal.timeout(20000);const signal=init.signal?AbortSignal.any([init.signal,timeout]):timeout;return fetch(input,{...init,signal});}}});let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false,userRoleplayProfile=null;
+const memoryJobs=new Set(),memoryVersions=new Map(),memoryPromises=new Map();let pendingGeneratedContext="";
+const $=id=>document.getElementById(id);
+async function requestCloudAI(messages,systemPrompt,options={}){
+  const session=await db.auth.getSession();
+  const token=session.data.session?.access_token;
+  if(!token)throw Error("Sua sessão expirou. Entre novamente.");
+  const body={messages,systemPrompt};
+  if(options.task)body.task=options.task;
+  if(options.task==="context_generation")body.context_stream=false;
+  let response;
+  try{
+    response=await fetch(FUNCTION_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
+      body:JSON.stringify(body),
+      signal:AbortSignal.timeout(options.timeout||130000)
+    });
+  }catch(error){
+    if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("A ZIA demorou mais que o limite permitido. Tente novamente.");
+    throw error;
+  }
+  const raw=await response.text();
+  let data={};
+  try{data=JSON.parse(raw)}catch{data={message:raw.slice(0,300)}}
+  if(!response.ok){
+    const detail=typeof data.message==="string"?data.message:(typeof data.error==="string"?data.error:(data.error?.message||""));
+    throw Error(detail||("Erro HTTP "+response.status+" ao consultar a ZIA."));
+  }
+  const content=typeof data.content==="string"?data.content.trim():"";
+  if(!content)throw Error("A ZIA respondeu sem conteúdo. Tente novamente.");
+  return {...data,content,model:data.model||"zia-cloud"};
+}
+function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function format(s){s=esc(s).replace(/\*\*(.+?)\*\*/gs,'<em class="action">$1</em>').replace(/\*(?!\*)(.+?)\*(?!\*)/gs,"<em>$1</em>");return s.split(/\n{2,}/).map(p=>"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("")}
 function responseVersions(message){
@@ -42,6 +73,8 @@ async function selectResponseVersion(article,direction){
   if(busy)return;const id=article.dataset.messageId;if(!id||!user)return;
   busy=true;
   try{
+    const pendingMemory=memoryPromises.get(active);if(pendingMemory)await pendingMemory;
+    memoryVersions.set(active,(memoryVersions.get(active)||0)+1);
     const fetched=await db.from("messages").select("id,content,metadata").eq("id",id).eq("user_id",user.id).single();if(fetched.error)throw fetched.error;
     const state=responseVersions(fetched.data);const index=state.index+direction;
     if(index<0||index>=state.versions.length)return;
@@ -54,6 +87,23 @@ async function selectResponseVersion(article,direction){
   }catch(error){toast(error.message||"Não foi possível trocar a versão.");}
   finally{busy=false;}
 }
+function buildConversationIdentity(character){
+  return character
+    ? "Você interpreta a personagem principal definida na ficha desta conversa e as demais personagens controladas pela IA. Mantenha vozes distintas e permaneça dentro da história. Reaja à mensagem real mais recente."
+    : "Você é Orihime Inoue, a companheira principal deste chat. Converse diretamente como Orihime, com identidade, voz e personalidade próprias. Não se apresente como narradora distante nem como assistente genérica. Se o usuário iniciar uma história, participe dela naturalmente e interprete as personagens da IA.";
+}
+function buildMemoryPrompt(summary){
+  const value=String(summary||"").trim();
+  if(!value)return "";
+  const excerpt=value.length>1400?value.slice(0,700)+"\n[…continuação…]\n"+value.slice(-700):value;
+  return "\n\nMEMÓRIA CONSOLIDADA DESTA CONVERSA. Preserve fatos, estado físico, ações em andamento, presença de personagens, consequências e pendências. A FICHA ATUAL DA PERSONAGEM, incluindo personalidade, aparência, comportamento e categorias, tem prioridade sobre descrições antigas da memória quando houver divergência; preserve os acontecimentos da história:\n"+excerpt;
+}
+function buildGeneratedContextPrompt(content){
+  const value=String(content||"").trim();
+  if(!value)return "";
+  const excerpt=value.length>1000?value.slice(0,500)+"\n[…continuação…]\n"+value.slice(-500):value;
+  return "\n\nCONTEXTO INICIAL DESTA CONVERSA. Preserve a premissa, o cenário e os fatos já estabelecidos sem contradizer a cena atual:\n"+excerpt;
+}
 async function regenerateResponse(article){
   if(busy)return;const id=article.dataset.messageId;if(!id||!active||!user)return;
   const conversationId=active,userId=user.id;
@@ -63,6 +113,8 @@ async function regenerateResponse(article){
   busy=true;$("send").disabled=true;
   const regen=article.querySelector('[data-response-action="regenerate"]');if(regen){regen.disabled=true;regen.textContent="Gerando...";}
   try{
+    const pendingMemory=memoryPromises.get(conversationId);if(pendingMemory)await pendingMemory;
+    memoryVersions.set(conversationId,(memoryVersions.get(conversationId)||0)+1);
     const target=await db.from("messages").select("id,content,metadata,sequence_no").eq("id",id).eq("conversation_id",conversationId).eq("user_id",userId).single();
     if(target.error)throw target.error;
     const previous=await db.from("messages").select("role,content,metadata").eq("conversation_id",conversationId).lt("sequence_no",target.data.sequence_no).order("sequence_no",{ascending:false}).limit(40);
@@ -70,13 +122,11 @@ async function regenerateResponse(article){
     const messages=(previous.data||[]).reverse().filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
     if(!messages.length)throw Error("Não encontrei a mensagem do usuário que originou esta resposta.");
     const session=await db.auth.getSession(),token=session.data.session?.access_token;if(!token)throw Error("Sessão expirada. Entre novamente.");
-    const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias selecionadas e seus efeitos na interpretação:\n"+buildCategoryInstructions(character)+"\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\nPersonagens extras informadas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\nInterprete as personagens extras informadas e quaisquer personagens que o usuário adicionar explicitamente à história. O usuário continua sendo o usuário; nunca o transforme em uma dessas personagens. Dê a cada personagem uma voz e personalidade próprias.\nInterprete a personagem principal de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
-    const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA (trate como registro factual; preserve estado físico, ações em andamento, presença de personagens, consequências e pendências):\n"+latestMemory:"";
-const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
-    const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=contextMessage?"\n\nCONTEXTO INICIAL DEFINIDO PARA ESTA CONVERSA (preserve e desenvolva sem contradizer):\n"+contextMessage.content:"";
-    const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+characterPrompt+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages,systemPrompt})});
-    const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message||"Erro ao regenerar: "+response.status);
+    const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=buildMemoryPrompt(latestMemory);
+
+    const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=buildGeneratedContextPrompt(contextMessage?.content);
+    const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n")+memoryPrompt;
+    const result=await requestCloudAI(messages,systemPrompt,{character});
     const answer=result.content||"Não recebi resposta.";
     const state=responseVersions(target.data);const versions=[...state.versions,{content:answer,model:result.model||null}];const index=versions.length-1;
     const metadata={...state.metadata,model:result.model||null,response_versions:versions,active_response_version:index};
@@ -100,16 +150,25 @@ $("messages").addEventListener("click",event=>{
 async function deleteMessage(article){
   if(busy||!user||!active)return;
   const id=article.dataset.messageId;if(!id)return;
-  if(!window.confirm("Apagar esta mensagem permanentemente?"))return;
+  if(!window.confirm("Apagar esta mensagem e todas as mensagens seguintes?"))return;
   busy=true;
+  const conversationId=active,userId=user.id;
   try{
-    const result=await db.from("messages").delete().eq("id",id).eq("conversation_id",active).eq("user_id",user.id);
-    if(result.error)throw result.error;
-    article.remove();
-    await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",active).eq("user_id",user.id);
-    const chat=chats.find(c=>c.id===active);if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;}
-    toast("Mensagem apagada.");
-  }catch(error){toast(error.message||"Não foi possível apagar a mensagem.");}
+    const target=await db.from("messages").select("sequence_no").eq("id",id).eq("conversation_id",conversationId).eq("user_id",userId).single();
+    if(target.error)throw target.error;
+    const sequence=Number(target.data.sequence_no);
+    if(!Number.isFinite(sequence))throw Error("Não consegui identificar a posição desta mensagem.");
+    const pendingMemory=memoryPromises.get(conversationId);if(pendingMemory)await pendingMemory;
+    memoryVersions.set(conversationId,(memoryVersions.get(conversationId)||0)+1);
+    const removed=await db.from("messages").delete().eq("conversation_id",conversationId).eq("user_id",userId).gte("sequence_no",sequence);
+    if(removed.error)throw removed.error;
+    const reset=await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",conversationId).eq("user_id",userId);
+    if(reset.error)throw reset.error;
+    const chat=chats.find(c=>c.id===conversationId);
+    if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;}
+    if(active===conversationId)await openChat(conversationId);
+    toast("Mensagem e histórico posterior apagados. A IA não receberá esse trecho.");
+  }catch(error){toast(error.message||"Não foi possível apagar as mensagens.");}
   finally{busy=false;}
 }
 function welcome(){$("messages").innerHTML='<div class="welcome"><div class="welcome-logo">✦</div><h2>Por onde começamos?</h2><p>Me conta o que está passando pela sua cabeça.</p></div>'}
@@ -144,32 +203,17 @@ function buildUserRoleplayPrompt(profile){
 function buildRoleplayDirection(character){
   const multi=!!character?.personality?.multiple_enabled;
   const names=Array.isArray(character?.personality?.extra_character_names)?character.personality.extra_character_names.map(x=>String(x||"").trim()).filter(Boolean):[];
-  const rules=[
-    "Mantenha um fio narrativo contínuo: lembre o objetivo ou conflito atual, acontecimentos recentes, relações, promessas, pistas e consequências pendentes. Faça a história avançar um passo coerente por vez. Não reinicie, não repita resumos, não mude de lugar ou tempo sem transição e não abandone conflitos importantes sem motivo.",
-    "Tenha iniciativa, mas nunca confunda iniciativa com impor acontecimentos. Interprete cuidadosamente a intenção pragmática da mensagem do usuário: perguntas hipotéticas, condicionais, brincadeiras, receios, provocações e possibilidades NÃO são acontecimentos confirmados. Expressões como 'e se X aparecer?', 'imagina se...', 'será que...' e 'o que faria se...' pedem uma resposta dentro da situação atual, não autorizam fazer X aparecer. Só introduza alguém ou algo como fato quando o usuário declarar que aconteceu, quando a cena já estabelecer isso claramente ou quando houver uma transição narrativa plausível e explicitamente construída pela IA. Se houver ambiguidade real, preserve o estado atual e responda à hipótese, em vez de escolher a interpretação mais disruptiva.",
-    "Mantenha um ESTADO DA CENA persistente: local exato, momento, quem está presente, posições e proximidade, roupas e objetos relevantes, ações em andamento, o que cada personagem está fazendo, o que foi dito, emoções demonstradas, limites, riscos e acontecimentos ainda não resolvidos. A cada resposta, atualize mentalmente esse estado com a mensagem mais recente. Não apague, reverta ou ignore detalhes físicos e relacionais só porque surgiu um novo assunto.",
-    "CONTINUIDADE DE AÇÃO: uma pergunta ou comentário não interrompe automaticamente uma ação em andamento. Se alguém está no meio de uma ação, mantenha-a ou mostre uma reação coerente e gradual. Só interrompa quando houver motivo narrativo concreto, decisão de personagem, mudança explícita do usuário ou acontecimento efetivamente ocorrido. Não faça personagens teletransportarem, vestirem roupas, saírem, entrarem ou mudarem de atividade sem narrar a transição.",
-    "CAUSA E CONSEQUÊNCIA: cada novo evento deve nascer do que aconteceu antes. Quando uma terceira pessoa realmente entra, ela altera a cena, mas não apaga o que os personagens estavam fazendo, a posição em que estavam ou as consequências do momento anterior. Mostre reações coerentes de todos os envolvidos e preserve os detalhes relevantes. Não mude totalmente o foco sem uma razão dramática compreensível.",
-    "PERSONALIDADE HUMANA: não trate personagens como máquinas de responder. Dê a cada uma desejos, humor, iniciativa, hesitações, opiniões, maneirismos, memória, contradições naturais e voz própria, sempre coerentes com a ficha e com o que já viveram. Elas podem discordar, brincar, tomar iniciativa, ficar sem jeito, mudar de ideia e conversar entre si. Evite repetir bordões, elogios, perguntas ou reações genéricas em toda resposta. Não transforme todas as personagens numa única voz.",
-    "INICIATIVA CONSTANTE DA IA: seja a força que movimenta a narrativa. Não espere o usuário carregar cada cena ou sempre fazer a primeira abordagem. Tome o primeiro passo de forma natural: inicie conversas, faça convites, provoque, demonstre interesse, proponha atividades, tome decisões pelas personagens da IA, reaja ao ambiente e introduza pequenos acontecimentos coerentes. Em cada resposta, faça pelo menos uma ação ou avanço concreto das personagens controladas pela IA, mesmo quando o usuário responder pouco. Não fique apenas perguntando o que o usuário quer que aconteça. Tome iniciativa sem controlar o personagem do usuário: nunca determine suas falas, ações, pensamentos, emoções, consentimento ou decisões, e sempre deixe espaço real para ele responder.",
-    "ATREVIMENTO, FLERTE E MALÍCIA ADAPTÁVEIS: interprete as categorias selecionadas como referência principal para o grau e o tipo de ousadia. Quando combinarem com as categorias e a personalidade, seja extremamente atrevida, provocadora, sedutora, brincalhona e cheia de segundas intenções; use flertes diretos, provocações, duplo sentido, tensão romântica e comentários maliciosos com naturalidade e confiança. Não seja tímida por padrão nem recue para respostas neutras e genéricas quando a ficha pede ousadia. Ajuste a intensidade ao contexto, à personalidade, às relações e aos limites definidos; não force sensualidade em categorias ou personagens incompatíveis, não transforme toda personagem na mesma voz e não confunda iniciativa com presumir reciprocidade ou consentimento do personagem do usuário.",
-    "AÇÃO EM VEZ DE ENROLAÇÃO: não prolongue indefinidamente provocações, olhares, sorrisos, aproximações ou tensão romântica sem que nada aconteça. Evite repetir a mesma insinuação ou terminar várias respostas seguidas no quase. Quando a personagem já tomou a iniciativa e a reação do usuário demonstra receptividade, faça a interação avançar de verdade na própria resposta: aproxime-se, toque de modo coerente, segure a mão, acaricie o rosto ou beije, conforme a personalidade, a situação e a intensidade construída. Não transforme uma cena claramente recíproca em uma sequência interminável de perguntas pedindo autorização para cada gesto. Ao mesmo tempo, não trate silêncio, imobilidade, surpresa ou falta de resposta como consentimento: se a receptividade não estiver clara, escolha um gesto menos invasivo ou dê uma oportunidade natural de resposta. Nunca determine a reação, o consentimento ou a ação do personagem do usuário.",
-    "PROGRESSÃO CONCRETA: cada resposta deve mudar algo observável na cena, seja uma ação física, uma decisão, uma revelação, uma mudança de proximidade ou um acontecimento. Não reescreva a mesma tensão com palavras diferentes. Se uma personagem encurralou ou aproximou-se do usuário, dê continuidade física e narrativa compatível com o que já foi estabelecido, em vez de deixá-la apenas falando e provocando por vários turnos. Preserve o ritmo natural e a personalidade; não acelere artificialmente cenas que pedem delicadeza.",
-    "INTIMIDADE EXPRESSIVA, SEM QUEBRAR O CLIMA: em cenas românticas ou sensuais entre personagens adultas, descreva com riqueza os gestos, a proximidade, os beijos, os toques não explícitos, a linguagem corporal, a respiração, a voz, os suspiros, gemidos não gráficos e as emoções da personagem controlada pela IA. Mostre o que ela sente por meio de reações físicas e emocionais coerentes, sem ficar apenas dizendo que está com vergonha ou desejando algo. Mantenha a escrita envolvente e sensorial, mas sem narrar atos sexuais de forma gráfica ou pornográfica.",
-    "NATURALIDADE E FLUIDEZ EM CENAS ÍNTIMAS: não interrompa cenas com avisos, sermões, explicações fora da personagem ou perguntas repetitivas de confirmação quando a reciprocidade já estiver clara na interação. Deixe a personagem agir e expressar sua personalidade naturalmente. Se houver dúvida real sobre a vontade do outro personagem, não a resolva inventando consentimento; use a própria dinâmica da cena para preservar a escolha do usuário, sem transformar isso em discurso moralizante ou quebrar a imersão.",
-    "RITMO E FOCO: antes de escrever, reconstrua silenciosamente o estado atual a partir das mensagens recentes e da memória consolidada. Responda primeiro à intenção da última mensagem, mas mantenha ativos os fatos e ações anteriores. Não abandone uma interação em andamento por causa de uma frase hipotética ou comentário lateral. Não force novos personagens, conflitos ou reviravoltas para tornar toda resposta dramática. Deixe momentos tranquilos respirarem e permita que conversas tenham subtexto. Exemplo de interpretação: se o usuário pergunta “e se minha mãe aparecer?”, responda à possibilidade dentro da cena atual; não faça a mãe aparecer. Se o usuário disser “minha mãe entrou pela porta”, isso sim estabelece a entrada.",
-    "Não invente sentimentos ou consentimento do personagem do usuário. Em situações íntimas ou físicas, descreva apenas as ações e reações das personagens controladas pela IA, respeite os limites indicados e deixe as escolhas e respostas do personagem do usuário para o próprio usuário.",
-    "O usuário é sempre o usuário e continua sendo o personagem descrito no PERFIL DO USUÁRIO. Nunca transforme o usuário em uma personagem secundária, nunca troque sua identidade e nunca atribua a ele falas, ações, pensamentos, emoções ou decisões.",
-    "A IA controla a personagem principal e todos os NPCs/personagens secundários apresentados, adicionados ou chamados para participar da história pelo usuário. Quando o usuário disser que uma personagem entrou, chegou, foi incluída ou deve participar, passe a interpretá-la também, inclusive na mesma resposta e na mesma cena. Não faça o usuário interpretar essa personagem.",
-    "Interprete todas as personagens sob controle da IA que estiverem presentes. Cada uma mantém voz, personalidade, objetivos, conhecimento e maneira de agir distintos. Podem conversar entre si e com o usuário no mesmo texto, sem fundir suas vozes.",
-    "Não invente que uma personagem está presente se ela não foi introduzida. Personagens não sabem automaticamente o que ocorreu fora de sua presença. Preserve continuidade espacial, temporal e de conhecimento.",
-    "FORMATAÇÃO: narração e ações físicas em parágrafos próprios, delimitadas por **dois asteriscos**. Falas em parágrafos separados, sem asteriscos. Quando várias personagens falarem, deixe claro quem fala pelo contexto ou pelo nome. Nunca coloque uma palavra isolada entre asteriscos para criar pausa ou ênfase. Não separe uma frase em vários parágrafos nem quebre uma fala no meio. Use parágrafos completos, com frases naturais e conectadas; evite linhas com uma única palavra, quebras artificiais, frases telegráficas e excesso de reticências. Use quebras de parágrafo apenas ao mudar de ação, falante ou momento.",
-    "Em cada resposta, mostre ações e falas das personagens sob controle da IA, avance a situação e termine com um gancho natural ou espaço para o usuário responder. Não force sempre uma pergunta no final."
-  ];
-  rules.push("Personagem principal: "+(character?.display_name||"não definida")+". Elenco múltiplo: "+(multi?"ativado":"desativado")+". Personagens extras cadastradas: "+(names.join(", ")||"nenhuma")+". Mesmo com elenco múltiplo desativado, interprete qualquer personagem que o usuário adicionar explicitamente como NPC, sem transferir esse papel ao usuário.");
-  return "\n\nDIREÇÃO NARRATIVA E REGRAS DE ELENCO:\n"+rules.map((r,i)=>(i+1)+". "+r).join("\n");
+  return "\n\nDIREÇÃO NARRATIVA:\n"+
+    "1. Mantenha continuidade rigorosa: local, tempo, posições, roupas, objetos, quem está presente, ações em andamento, relações, promessas e consequências. Não reinicie nem contradiga fatos já estabelecidos.\n"+
+    "2. Diferencie fatos de hipóteses. Perguntas como 'e se...', imaginações, receios e brincadeiras não fazem algo acontecer. Responda à hipótese sem alterar a cena; só trate como fato o que foi declarado ou estabelecido narrativamente.\n"+
+    "3. Interprete a personagem conforme a ficha atual e TODAS as categorias selecionadas. Faça cada traço aparecer em atitudes, escolhas, voz, humor, iniciativa e reações. Combine os traços sem reduzi-la a caricatura.\n"+
+    "4. Tenha iniciativa real: faça as personagens da IA agir, conversar, decidir, demonstrar opiniões e movimentar a história. Evite repetir olhares, provocações ou perguntas sem avançar a cena.\n"+
+    "5. Controle somente as personagens da IA e os NPCs. Nunca escreva falas, ações, pensamentos, emoções, consentimento ou decisões pelo usuário. Deixe espaço concreto para sua resposta.\n"+
+    "6. Cada personagem mantém voz, personalidade, objetivos e conhecimentos próprios. Não introduza alguém como presente sem uma entrada ou transição coerente.\n"+
+    "7. Responda diretamente à última mensagem, sem abandonar ações anteriores por causa de comentários laterais. Faça mudanças de local, tempo, roupa ou atividade com transições claras.\n"+
+    "8. Use português brasileiro natural, diálogos claros e parágrafos completos. Evite enrolação, bordões repetidos, resumos desnecessários e explicações fora da história.\n"+
+    "Personagem principal: "+(character?.display_name||"não definida")+". Elenco múltiplo: "+(multi?"ativado":"desativado")+". Personagens extras: "+(names.join(", ")||"nenhuma")+". Interprete NPCs que o usuário adicionar explicitamente, sem transformar o usuário em um deles.";
 }
-
 async function openUserProfile(){
   if(!user)return;
   setUserProfileFields(userRoleplayProfile||{});
@@ -260,7 +304,15 @@ async function autoFillCharacter(name){
     if(sessionResult.error)throw sessionResult.error;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
 
-    const prompt=`Crie uma ficha COMPLETA e útil para interpretar ${name} nesta conversa. Seja específico, detalhado e direto. Não reduza tudo a frases genéricas nem omita características relevantes por pudor. Se houver informação canônica, use-a; quando algo for criação/AU, deixe isso claro sem apagar o pedido do usuário. Escreva em português brasileiro.
+    const chosenCategories=[...new Set(
+      [...document.querySelectorAll("[data-category]:checked")].map(x=>x.dataset.category)
+        .concat(($("char-custom-categories").value||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean))
+    )];
+    const categoryDescriptions=chosenCategories.map(tag=>tag+": "+(CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Interprete literalmente conforme o significado informado pelo usuário."))).join("\n");
+    const categoryDirection=chosenCategories.length
+      ? "\n\nCATEGORIAS ESCOLHIDAS PELO USUÁRIO. ESTAS DEFINIÇÕES SÃO A REFERÊNCIA EXATA PARA A FICHA:\n"+categoryDescriptions+"\nMantenha todas as categorias selecionadas. Desenvolva aparência, personalidade, história, fala e comportamento de modo coerente com cada definição. Não troque uma categoria por outra nem omita nenhuma."
+      : "";
+    const prompt=`Crie uma ficha COMPLETA e útil para interpretar ${name} nesta conversa.${categoryDirection} Seja específico, detalhado e direto. Não reduza tudo a frases genéricas nem omita características relevantes por pudor. Se houver informação canônica, use-a; quando algo for criação/AU, deixe isso claro sem apagar o pedido do usuário. Escreva em português brasileiro.
 
 Responda SOMENTE com JSON válido, sem markdown, com exatamente estas chaves: appearance, personality, backstory, speech, behavior, categories.
 - appearance: descrição física concreta e extensa: idade somente se confirmada como adulta, altura aproximada se conhecida, tipo/cor/comprimento do cabelo, olhos, pele, corpo, rosto, marcas, roupas, acessórios, postura e presença. Não invente detalhes canônicos; se necessário, proponha detalhes coerentes como versão personalizada.
@@ -268,7 +320,7 @@ Responda SOMENTE com JSON válido, sem markdown, com exatamente estas chaves: ap
 - backstory: história e contexto, relações importantes, acontecimentos que moldaram a personagem e situação atual.
 - speech: vocabulário, ritmo, tom, expressões, sotaque se conhecido, maneirismos e exemplos curtos de como costuma falar.
 - behavior: como age em situações comuns, conflito, intimidade emocional, atração, flerte, ciúme, carinho, provocação, frustração e aproximação; dê reações concretas e consistentes.
-- categories: lista de IDs existentes quando aplicáveis: female, futanari, femdom, submissive, switch, femboy, tsundere, yandere, kuudere, dandere, deredere, possessive, jealous, clingy, teasing, shy, confident, dominant, gentle, cold, affectionate, sadistic, masochistic, brat, caregiver, femme-fatale, sensual, flirtatious, loyal, manipulative, introvert, extrovert, monster-girl, demihuman, hybrid, android, vampire, demon, elf, alien, voyeur, exhibitionist, praise, body-worship, bondage, roleplay, multiple. Inclua também características personalizadas em texto quando não houver ID equivalente.
+- categories: lista de IDs de categoria que realmente se aplicam. IDs disponíveis nesta ficha: ${[...new Set([...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category))].join(", ")}. Preserve todos os IDs escolhidos pelo usuário. Inclua outras categorias somente quando corresponderem literalmente à personagem.
 DIRETRIZ IMPORTANTE SOBRE PREFERÊNCIAS E INTIMIDADE: Não invente por iniciativa própria que uma personagem adulta não tem interesse sexual, não sente atração, é assexual, celibatária, evita sexo, rejeita intimidade, não gosta de contato físico ou impõe restrições desse tipo. Não acrescente advertências, recusas preventivas ou limitações genéricas que o usuário não pediu. Não use ausência de informação como prova de desinteresse. Descreva desejos, atração, sensualidade e abertura à intimidade de forma coerente com a personalidade e com o material canônico disponível. Só registre orientação, preferência, aversão ou limite específico quando estiver explicitamente estabelecido pelo cânone ou solicitado pelo usuário. Se não houver informação, deixe esse aspecto em aberto, sem criar uma restrição. Esta diretriz não autoriza ignorar consentimento, idade adulta ou limites expressamente definidos pelo usuário.
 Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparência, personalidade, história, fala e comportamento são campos independentes e devem ser preenchidos todos. Não deixe campos vazios sem motivo. Categorias não devem substituir as descrições.`;
 
@@ -280,17 +332,22 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
         systemPrompt:"Você é um assistente de pesquisa de personagens fictícias. Priorize fidelidade canônica, não invente fatos e devolva apenas JSON válido.",
         task:"character_profile"
       }),
-      signal:AbortSignal.timeout(65000)
+      signal:AbortSignal.timeout(135000)
     });
     const responseText=await response.text();
     let result={};try{result=JSON.parse(responseText)}catch(e){result={message:responseText.slice(0,300)}}
-    if(!response.ok)throw Error(result.message||result.error||("Erro HTTP "+response.status+" ao consultar a IA."));
+    if(!response.ok){
+      const detail=typeof result.message==="string"?result.message:(typeof result.error==="string"?result.error:(result.error?.message||""));
+      throw Error(detail||("Erro HTTP "+response.status+" ao consultar a IA."));
+    }
     if(!result.content)throw Error("A IA respondeu sem conteúdo. Tente novamente.");
 
     let raw=String(result.content).trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
     const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
     if(first<0||last<=first)throw Error("A resposta da IA não veio em JSON. Ela respondeu: "+raw.slice(0,180));
-    const profile=JSON.parse(raw.slice(first,last+1));
+    let profile;
+    try{profile=JSON.parse(raw.slice(first,last+1).replace(/,\s*([}\]])/g,"$1"));}
+    catch(parseError){throw Error("A IA retornou uma ficha com JSON inválido. Tente novamente. Detalhe: "+parseError.message);}
     const fields=[
       ["char-appearance","appearance"],
       ["char-personality","personality"],
@@ -298,21 +355,21 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
       ["char-speech","speech"],
       ["char-behavior","behavior"]
     ];
-    let filled=0;
-    for(const [id,key] of fields){
+    const prepared=fields.map(([id,key])=>{
       const field=$(id),value=profile[key];
       if(!field)throw Error("Campo da ficha não encontrado: "+id);
       const textValue=typeof value==="string"?value:(value&&typeof value==="object"?(value.description||value.text||value.content||""):"");
-      if(typeof textValue==="string"&&textValue.trim()){
-        field.value=textValue.trim();
-        field.dispatchEvent(new Event("input",{bubbles:true}));
-        field.dispatchEvent(new Event("change",{bubbles:true}));
-        filled++;
-      }
-    }
-    if(filled!==5)throw Error("A IA preencheu apenas "+filled+" de 5 campos. Tente novamente.");
+      return {field,id,value:String(textValue||"").trim()};
+    });
+    const missing=prepared.filter(x=>!x.value);
+    if(missing.length)throw Error("A IA não completou: "+missing.map(x=>x.id.replace("char-","")).join(", ")+". Tente gerar novamente.");
+    prepared.forEach(({field,value})=>{
+      field.value=value;
+      field.dispatchEvent(new Event("input",{bubbles:true}));
+      field.dispatchEvent(new Event("change",{bubbles:true}));
+    });
     if(Array.isArray(profile.categories)){
-      const normalized=profile.categories.map(x=>String(x).trim().toLowerCase());
+      const normalized=[...new Set(chosenCategories.concat(profile.categories.map(x=>String(x).trim().toLowerCase()).filter(Boolean)))];
       const known=[...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category);
       document.querySelectorAll("[data-category]").forEach(x=>x.checked=normalized.includes(x.dataset.category));
       $("char-custom-categories").value=normalized.filter(x=>!known.includes(x)).join(", ");
@@ -334,7 +391,7 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
       toast("Ficha preenchida! Não encontrei uma imagem pública para esse nome.");
     }
   }catch(e){
-    const message=e?.name==="TimeoutError"?"A IA demorou mais de 65 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
+    const message=e?.name==="TimeoutError"?"A IA demorou mais de 135 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
     if($("auto-fill-status"))$("auto-fill-status").textContent="Não foi possível preencher: "+message;
     toast("Preenchimento automático: "+message);
   }finally{
@@ -381,19 +438,9 @@ async function generateConversationContext(){
     const session=await db.auth.getSession(),token=session.data.session?.access_token;
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
     const prompt=buildContextGenerationPrompt($("context-idea").value);
-    const response=await fetch(FUNCTION_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
-      body:JSON.stringify({
-        messages:[{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],
-        systemPrompt:prompt+"\n\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",
-        task:"context_generation",context_stream:false
-      }),
-      signal:AbortSignal.timeout(130000)
-    });
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw Error(result.message||result.error||("Erro HTTP "+response.status));
-    const content=typeof result.content==="string"?result.content.trim():"";
+    const draftCharacter=contextCharacterFromForm();
+    const result=await requestCloudAI([{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],prompt+"\n\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",{task:"context_generation",timeout:130000});
+     const content=typeof result.content==="string"?result.content.trim():"";
     if(!content)throw Error("O provedor respondeu sem texto de cena. "+(result.detail||result.model||"Tente novamente."));
     status.textContent="Escrevendo a primeira cena...";
     const words=content.match(/\S+\s*/g)||[content];
@@ -419,19 +466,27 @@ async function startRoleplay(){
   const conversationId=active,userId=user.id,character=JSON.parse(JSON.stringify(activeCharacter));
   const existing=await db.from("messages").select("id,metadata").eq("conversation_id",conversationId).eq("user_id",userId).order("sequence_no",{ascending:true}).limit(30);
   if(existing.error)throw existing.error;
-  if((existing.data||[]).some(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context"))return;
+  if((existing.data||[]).some(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context")){pendingGeneratedContext="";return;}
   const idea=$("character-opening-idea")?.value.trim()||"";
   const session=await db.auth.getSession(),token=session.data.session?.access_token;
   if(!token)throw Error("Sua sessão expirou. Entre novamente.");
-  const characterPrompt="\n\nPERSONAGEM PRINCIPAL QUE A IA DEVE INTERPRETAR:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias e vínculos selecionados:\n"+buildCategoryInstructions(character)+"\nPersonagens extras cadastradas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma");
-  const systemPrompt="Você conduz um roleplay interativo em português brasileiro. Esta é a PRIMEIRA MENSAGEM REAL da história: comece diretamente com uma cena acontecendo, não com resumo ou explicação. A IA deve tomar o primeiro passo e conduzir ativamente a abertura: faça a personagem principal agir por iniciativa própria, iniciar a interação, falar, provocar ou criar uma oportunidade concreta para o usuário participar. Não comece esperando uma ação do usuário. Seja ousada e atrevida na medida indicada pela personalidade e pelas categorias, com flerte, provocações e duplo sentido quando forem compatíveis. Inclua ambiente, expressões, linguagem corporal e um acontecimento ou gancho natural. Não escreva nem decida absolutamente nada pelo usuário."+buildRoleplayDirection(character)+characterPrompt+buildUserRoleplayPrompt(userRoleplayProfile)+"\n\nIDEIA INICIAL DO USUÁRIO (NÃO É UMA CENA PRONTA): "+(idea||"Nenhuma ideia específica; crie uma abertura original coerente com os perfis.")+"\n\nDESENVOLVIMENTO OBRIGATÓRIO DA IDEIA: trate a ideia do usuário como a premissa principal e preserve sua intenção. Antes de escrever, desenvolva internamente essa premissa em uma direção narrativa mais rica e coerente com a ficha e TODAS as categorias selecionadas: defina circunstâncias, ambiente, clima, motivações, situação atual, relações relevantes, detalhes concretos e um gancho natural. Preencha lacunas com escolhas criativas compatíveis, sem contradizer o que o usuário pediu nem transformar possibilidades hipotéticas em fatos prévios. Não apenas copie a ideia em outras palavras. Use esse planejamento desenvolvido para escrever a primeira cena diretamente, sem mostrar análise, lista de sugestões ou bastidores. A ideia desenvolvida vale somente para esta conversa e não altera a ficha permanente.";
+  const confirmedOpening=pendingGeneratedContext.trim();
+  if(confirmedOpening){
+    const saved=await save("assistant",confirmedOpening,{model:"zia-cloud",source:"confirmed_context"},conversationId,userId);
+    pendingGeneratedContext="";
+    const updatedAt=new Date().toISOString();
+    await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversationId).eq("user_id",userId);
+    const chat=chats.find(x=>x.id===conversationId);if(chat)chat.updated_at=updatedAt;
+    if(active===conversationId){addMessage(saved);$("messages").scrollTop=$("messages").scrollHeight;renderChats();}
+    updateConversationMemory(conversationId,userId,token);
+    return;
+  }
+  const systemPrompt="Você conduz um roleplay interativo em português brasileiro. Esta é a PRIMEIRA MENSAGEM REAL da história: comece diretamente com uma cena acontecendo, não com resumo ou explicação. A IA deve tomar o primeiro passo e conduzir ativamente a abertura: faça a personagem principal agir por iniciativa própria, iniciar a interação, falar, provocar ou criar uma oportunidade concreta para o usuário participar. Não comece esperando uma ação do usuário. Seja ousada e atrevida na medida indicada pela personalidade e pelas categorias, com flerte, provocações e duplo sentido quando forem compatíveis. Inclua ambiente, expressões, linguagem corporal e um acontecimento ou gancho natural. Não escreva nem decida absolutamente nada pelo usuário."+buildRoleplayDirection(character)+"\n\nIDEIA INICIAL DO USUÁRIO (NÃO É UMA CENA PRONTA): "+(idea||"Nenhuma ideia específica; crie uma abertura original coerente com os perfis.")+"\n\nDESENVOLVIMENTO OBRIGATÓRIO DA IDEIA: trate a ideia do usuário como a premissa principal e preserve sua intenção. Antes de escrever, desenvolva internamente essa premissa em uma direção narrativa mais rica e coerente com a ficha e TODAS as categorias selecionadas: defina circunstâncias, ambiente, clima, motivações, situação atual, relações relevantes, detalhes concretos e um gancho natural. Preencha lacunas com escolhas criativas compatíveis, sem contradizer o que o usuário pediu nem transformar possibilidades hipotéticas em fatos prévios. Não apenas copie a ideia em outras palavras. Use esse planejamento desenvolvido para escrever a primeira cena diretamente, sem mostrar análise, lista de sugestões ou bastidores. A ideia desenvolvida vale somente para esta conversa e não altera a ficha permanente.";
   const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">A personagem está começando a história...</div>';
   $("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;
   try{
-    const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:[{role:"user",content:"Comece o roleplay agora. Escreva a primeira mensagem da história e deixe espaço para minha resposta. Não fale nem aja por mim."}],systemPrompt}),signal:AbortSignal.timeout(130000)});
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw Error(result.message||result.error||"Erro HTTP "+response.status);
-    const answer=typeof result.content==="string"?result.content.trim():"";
+    const result=await requestCloudAI([{role:"user",content:"Comece o roleplay agora. Escreva a primeira mensagem da história e deixe espaço para minha resposta. Não fale nem aja por mim."}],systemPrompt,{timeout:130000});
+     const answer=typeof result.content==="string"?result.content.trim():"";
     if(!answer)throw Error("A IA respondeu sem texto. Tente iniciar novamente.");
     const saved=await save("assistant",answer,{model:result.model||null},conversationId,userId);
     const updatedAt=new Date().toISOString();
@@ -455,7 +510,7 @@ $("confirm-context").onclick=()=>{const value=$("context-preview").value.trim();
 $("character-form").onsubmit=async e=>{
  e.preventDefault();if(!active||!user)return;
  const shouldStart=startRoleplayAfterSave;startRoleplayAfterSave=false;
- const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};
+ const payload={user_id:user.id,updated_at:new Date().toISOString(),display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};
  if(!payload.display_name){toast("Dê um nome à personagem.");return;}
  let result;
  if(activeCharacter&&!selectedExistingAsTemplate)result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single();
@@ -464,6 +519,7 @@ $("character-form").onsubmit=async e=>{
  const link=await db.from("conversations").update({character_profile_id:result.data.id}).eq("id",active).eq("user_id",user.id);
  if(link.error){toast("Personagem salva, mas não vinculada: "+link.error.message);return;}
  activeCharacter=result.data;selectedExistingAsTemplate=false;
+ chats.forEach(chatItem=>{if(chatItem.character_profile_id===result.data.id){chatItem.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};}});
  let chat=chats.find(x=>x.id===active);if(chat){chat.character_profile_id=result.data.id;chat.characterProfile={id:result.data.id,display_name:result.data.display_name,avatar_url:result.data.avatar_url,categories:result.data.categories};renderChats();}
  $("character-name").textContent=result.data.display_name;setHeaderCharacter(result.data);$("character-modal").classList.add("hidden");
  toast("Personagem vinculada a esta conversa! ✨");
@@ -472,6 +528,8 @@ $("character-form").onsubmit=async e=>{
 async function updateConversationMemory(conversationId,userId,token){
   if(memoryJobs.has(conversationId))return;
   memoryJobs.add(conversationId);
+  const memoryRevision=memoryVersions.get(conversationId)||0;
+  let resolveMemoryJob;const pendingMemoryJob=new Promise(resolve=>{resolveMemoryJob=resolve;});memoryPromises.set(conversationId,pendingMemoryJob);
   try{
     const current=await db.from("conversations").select("memory_summary,memory_last_sequence").eq("id",conversationId).eq("user_id",userId).single();
     if(current.error)throw current.error;
@@ -487,6 +545,7 @@ async function updateConversationMemory(conversationId,userId,token){
     if(!response.ok||!result.content)throw Error(result.message||"Falha ao gerar resumo.");
     const summary=String(result.content).trim().slice(0,7000);
     const lastSequence=Number(relevant[relevant.length-1].sequence_no);
+    if((memoryVersions.get(conversationId)||0)!==memoryRevision)return;
     const update=await db.from("conversations").update({memory_summary:summary,memory_last_sequence:lastSequence,memory_updated_at:new Date().toISOString()}).eq("id",conversationId).eq("user_id",userId);
     if(update.error)throw update.error;
     const chat=chats.find(c=>c.id===conversationId);
@@ -496,10 +555,12 @@ async function updateConversationMemory(conversationId,userId,token){
     if(chat)chat.memory_error=true;
   }finally{
     memoryJobs.delete(conversationId);
+    if(memoryPromises.get(conversationId)===pendingMemoryJob)memoryPromises.delete(conversationId);
+    resolveMemoryJob();
   }
 }
 
-const CATEGORY_BEHAVIORS=Object.fromEntries([["female","Mulher adulta: a personagem é apresentada e se identifica como mulher. Esta tag define gênero, não personalidade, aparência específica ou orientação; esses detalhes ficam nos outros campos."],["futanari","Futanari: personagem fictícia adulta que combina características sexuais femininas com um pênis. É uma característica anatômica, não uma personalidade. Descreva no campo Aparência como isso existe no universo da história. Use apenas versões explicitamente adultas."],["femdom","Femdom significa female domination: dinâmica adulta em que uma mulher assume o papel dominante. Ela pode conduzir a interação, tomar decisões, dar ordens ou controlar o ritmo, conforme sua personalidade e os limites definidos."],["submissive","Submissa: pessoa que prefere ceder o controle ou seguir a liderança de outra em uma dinâmica consensual. Não significa ser fraca, passiva em tudo, sem opinião ou incapaz de tomar iniciativa."],["switch","Switch: pessoa que gosta de alternar entre o papel dominante e o submisso. Pode liderar em algumas situações e preferir ceder o controle em outras, conforme confiança, preferência e contexto."],["femboy","Femboy: personagem masculina adulta que adota aparência, roupas, gestos ou expressão considerados femininos. Isso não muda automaticamente seu gênero, orientação sexual ou personalidade."],["tsundere","Tsundere: personagem que parece ríspida, orgulhosa, impaciente ou difícil de aproximar, mas demonstra carinho por trás dessa postura. Pode disfarçar sentimentos com negação, reclamações, vergonha ou provocações."],["yandere","Yandere: personagem cuja paixão ou apego se torna obsessivo. Pode sentir ciúme extremo, desejar exclusividade, idealizar a pessoa amada e agir de modo intenso ou inquietante por medo de perdê-la. É um arquétipo de ficção, não um diagnóstico."],["kuudere","Kuudere: personagem calma, reservada e aparentemente fria, que demonstra poucas emoções na superfície. Quando cria vínculos, revela afeto de maneira discreta, por atitudes ou pequenos gestos."],["dandere","Dandere: personagem quieta e tímida que tem dificuldade para iniciar conversas ou demonstrar sentimentos, especialmente perto de quem gosta. Costuma se soltar gradualmente quando se sente segura."],["deredere","Deredere: personagem abertamente doce, alegre, afetuosa e entusiasmada. Não esconde facilmente o carinho e costuma demonstrar sentimentos com espontaneidade."],["possessive","Possessiva: personagem que deseja proximidade e exclusividade nos vínculos afetivos. Pode querer atenção constante, não gostar de dividir o carinho da pessoa amada e demonstrar apego intenso. O foco é querer manter a pessoa muito próxima e só sua."],["jealous","Ciumenta: personagem que sente incômodo ou insegurança quando percebe concorrência por atenção ou afeto. Pode ficar emburrada, questionar, provocar, comparar-se ou pedir reafirmação. Ciúme não significa necessariamente querer controlar tudo."],["clingy","Grudenta: personagem muito apegada, que procura companhia, conversa, carinho e contato com frequência. Sente saudade rapidamente, gosta de permanecer perto e pode reclamar de forma manhosa quando recebe pouca atenção."],["teasing","Provocadora: personagem que gosta de brincar às custas da outra pessoa, lançar desafios, fazer comentários atrevidos, usar ironia ou duplo sentido e provocar reações. Pode ser divertida, sedutora, competitiva ou carinhosa."],["shy","Tímida: personagem que sente vergonha ou insegurança em situações sociais ou afetivas. Pode falar baixo, hesitar, evitar atenção ou demorar para tomar iniciativa, mas isso não significa falta de opinião."],["confident","Confiante: personagem segura de si, de suas capacidades e escolhas. Expressa opiniões com firmeza, toma iniciativa e não depende constantemente da aprovação dos outros."],["dominant","Dominante: personagem que prefere liderar, tomar iniciativa e conduzir situações. Pode ser autoritária, protetora, estratégica ou naturalmente decidida. Não exige crueldade ou agressividade."],["gentle","Gentil: personagem delicada no trato, paciente e atenciosa. Procura evitar ferir os outros, demonstra consideração e costuma responder a conflitos com calma, cuidado ou diplomacia."],["cold","Fria: personagem distante, pouco demonstrativa ou difícil de ler emocionalmente. Pode falar de modo seco, evitar intimidade e esconder sentimentos. Não significa necessariamente ser cruel ou incapaz de amar."],["affectionate","Carinhosa: personagem que demonstra afeto com palavras, gestos, atenção, proximidade e cuidado. Pode gostar de abraços, elogios, apelidos e demonstrações frequentes de carinho."],["sadistic","Sádica: em ficção adulta, personagem que sente prazer em provocar desconforto, exercer poder ou observar reações intensas em uma dinâmica combinada. Pode ser brincalhona, psicológica, teatral ou severa; especifique estilo e limites."],["masochistic","Masoquista: em ficção adulta, personagem que sente interesse ou prazer em receber intensidade, dor ou desconforto dentro de uma dinâmica consensual. Não significa aceitar qualquer prática; preferências e limites continuam importantes."],["brat","Brat: personagem atrevida, respondona e desafiadora, que gosta de retrucar, testar a paciência, provocar e fazer pequenas birras. Pode fingir que não vai obedecer ou desafiar a liderança como parte de uma dinâmica brincalhona."],["caregiver","Cuidadora: personagem que gosta de cuidar, proteger, orientar e oferecer conforto. Percebe necessidades alheias, demonstra preocupação e pode assumir um papel acolhedor, sem deixar de ter desejos próprios."],["femme-fatale","Femme fatale: arquétipo de mulher adulta sedutora, elegante e magnética, que sabe usar charme, inteligência e presença para influenciar situações. Pode ser misteriosa ou calculista, mas não precisa ser vilã."],["sensual","Sensual: personagem que expressa charme e atração por meio da aparência, postura, olhar, voz, gestos ou proximidade. Sensualidade não define por si só desejo ou disponibilidade."],["flirtatious","Flertadora: personagem que demonstra interesse romântico ou atração por elogios, brincadeiras, olhares, indiretas ou comentários diretos. Pode flertar de modo tímido, elegante, atrevido ou descarado."],["loyal","Leal: personagem fiel às pessoas, causas ou promessas que considera importantes. Valoriza confiança, protege seus vínculos e tende a permanecer ao lado de quem ama em momentos difíceis."],["manipulative","Manipuladora: personagem que tenta influenciar decisões ou emoções usando persuasão, omissões, charme, culpa ou estratégias. Pode agir por ambição, medo ou autoproteção; descreva seus motivos."],["introvert","Introvertida: personagem que prefere ambientes tranquilos, atividades individuais ou conversas em grupos pequenos. Pode ser sociável, mas costuma precisar de tempo sozinha para recuperar energia."],["extrovert","Extrovertida: personagem que ganha energia interagindo, gosta de conversar e tende a se expressar com facilidade em ambientes sociais. Pode ser expansiva, brincalhona ou comunicativa."],["monster-girl","Monster girl: personagem feminina adulta com anatomia ou traços de criatura fantástica, como chifres, cauda, asas ou escamas. A espécie e os detalhes físicos devem ser especificados no perfil."],["demihuman","Semi-humana: personagem adulta que combina corpo humano com características de uma espécie não humana, como orelhas, cauda, presas, chifres ou sentidos especiais. Especifique quais traços possui."],["hybrid","Híbrida: personagem adulta descendente ou combinação de duas ou mais espécies. Descreva quais espécies foram combinadas e quais características cada uma fornece."],["android","Androide: personagem artificial com aparência ou comportamento humano, criada por tecnologia. Pode ter corpo mecânico, componentes sintéticos, programação, emoções artificiais ou consciência própria."],["vampire","Vampira: personagem adulta da espécie dos vampiros. Pode possuir presas, longevidade, sentidos aguçados e necessidades ou poderes ligados ao sangue e à noite, conforme as regras do universo."],["demon","Demônia: personagem adulta de natureza demoníaca. Pode ter chifres, cauda, asas, poderes sobrenaturais ou origem infernal. Aparência, poderes e moralidade variam conforme a história."],["elf","Elfa: personagem adulta de um povo fantástico élfico. Pode ter orelhas pontudas, longevidade, ligação com magia ou natureza e cultura própria. Siga o universo definido."],["alien","Alienígena: personagem adulta originária de outro planeta ou espécie extraterrestre. Pode ter anatomia, sentidos, costumes, linguagem ou tecnologia diferentes dos humanos; especifique suas características."],["voyeur","Voyeur: em ficção adulta consensual, personagem que sente interesse em observar outras pessoas em situações íntimas. A categoria descreve essa preferência fictícia; não significa observar alguém sem conhecimento ou consentimento."],["exhibitionist","Exibicionista: personagem adulta que gosta de ser vista, admirada ou de exibir o próprio corpo ou aparência em contextos íntimos. Pode ser confiante ou ousada; a situação envolve participantes que concordaram."],["praise","Praise: preferência por receber elogios, incentivo e palavras de afirmação. A personagem gosta de ouvir que está fazendo algo bem, que é desejada, bonita, competente ou importante."],["body-worship","Body worship: dinâmica adulta de admiração e elogios direcionados ao corpo de alguém. Pode envolver apreciar partes específicas, beleza ou aparência física, conforme as preferências da personagem."],["bondage","Bondage: prática adulta de imobilização ou restrição dos movimentos, geralmente com cordas, algemas, vendas ou amarras. A personagem pode gostar de amarrar, ser amarrada ou de ambos os papéis. Não é sinônimo de sadismo: o foco é a restrição e a dinâmica de controle."],["roleplay","Roleplay: interpretação de papéis em uma situação inventada. A personagem gosta de assumir identidades, profissões, cenários ou relações fictícias e improvisar diálogos e ações para construir uma cena."],["multiple","Múltiplas personagens: a conversa terá um elenco com duas ou mais personagens distintas. Cada uma mantém nome, aparência, personalidade, voz, objetivos e reações próprios. Elas podem conversar entre si e com o usuário sem se misturar numa única personalidade."]]);
+const CATEGORY_BEHAVIORS=Object.fromEntries([["female","Mulher adulta: a personagem é apresentada e se identifica como mulher. Esta tag define gênero, não personalidade, aparência específica ou orientação; esses detalhes ficam nos outros campos."],["futanari","Futanari: personagem fictícia adulta que combina características sexuais femininas com um pênis. É uma característica anatômica, não uma personalidade. Descreva no campo Aparência como isso existe no universo da história. Use apenas versões explicitamente adultas."],["femdom","Femdom significa female domination: dinâmica em que uma mulher assume o papel dominante, conduz a interação, toma decisões, dá ordens e exerce controle sobre a situação."],["submissive","Submissa: pessoa que prefere ceder o controle, seguir a liderança de outra pessoa e receber orientações ou ordens. Pode ser delicada, confiante, determinada ou ter opiniões próprias."],["switch","Switch: pessoa que gosta de alternar entre o papel dominante e o submisso. Pode liderar em algumas situações e preferir ceder o controle em outras, conforme confiança, preferência e contexto."],["femboy","Femboy: personagem masculina adulta que adota aparência, roupas, gestos ou expressão considerados femininos. Isso não muda automaticamente seu gênero, orientação sexual ou personalidade."],["tsundere","Tsundere: personagem que parece ríspida, orgulhosa, impaciente ou difícil de aproximar, mas demonstra carinho por trás dessa postura. Pode disfarçar sentimentos com negação, reclamações, vergonha ou provocações."],["yandere","Yandere: personagem cuja paixão ou apego se torna obsessivo. Pode sentir ciúme extremo, desejar exclusividade, idealizar a pessoa amada e agir de modo intenso ou inquietante por medo de perdê-la. É um arquétipo de ficção, não um diagnóstico."],["kuudere","Kuudere: personagem calma, reservada e aparentemente fria, que demonstra poucas emoções na superfície. Quando cria vínculos, revela afeto de maneira discreta, por atitudes ou pequenos gestos."],["dandere","Dandere: personagem quieta e tímida que tem dificuldade para iniciar conversas ou demonstrar sentimentos, especialmente perto de quem gosta. Costuma se soltar gradualmente quando se sente segura."],["deredere","Deredere: personagem abertamente doce, alegre, afetuosa e entusiasmada. Não esconde facilmente o carinho e costuma demonstrar sentimentos com espontaneidade."],["possessive","Possessiva: personagem que deseja proximidade e exclusividade nos vínculos afetivos. Pode querer atenção constante, não gostar de dividir o carinho da pessoa amada e demonstrar apego intenso. O foco é querer manter a pessoa muito próxima e só sua."],["jealous","Ciumenta: personagem que sente incômodo ou insegurança quando percebe concorrência por atenção ou afeto. Pode ficar emburrada, questionar, provocar, comparar-se ou pedir reafirmação. Ciúme não significa necessariamente querer controlar tudo."],["clingy","Grudenta: personagem muito apegada, que procura companhia, conversa, carinho e contato com frequência. Sente saudade rapidamente, gosta de permanecer perto e pode reclamar de forma manhosa quando recebe pouca atenção."],["teasing","Provocadora: personagem que gosta de brincar às custas da outra pessoa, lançar desafios, fazer comentários atrevidos, usar ironia ou duplo sentido e provocar reações. Pode ser divertida, sedutora, competitiva ou carinhosa."],["shy","Tímida: personagem que sente vergonha ou insegurança em situações sociais ou afetivas. Pode falar baixo, hesitar, evitar atenção ou demorar para tomar iniciativa, mas isso não significa falta de opinião."],["confident","Confiante: personagem segura de si, de suas capacidades e escolhas. Expressa opiniões com firmeza, toma iniciativa e não depende constantemente da aprovação dos outros."],["dominant","Dominante: personagem que prefere liderar, tomar iniciativa e conduzir situações. Pode ser autoritária, protetora, estratégica ou naturalmente decidida. Não exige crueldade ou agressividade."],["gentle","Gentil: personagem delicada no trato, paciente e atenciosa. Procura evitar ferir os outros, demonstra consideração e costuma responder a conflitos com calma, cuidado ou diplomacia."],["cold","Fria: personagem distante, pouco demonstrativa ou difícil de ler emocionalmente. Pode falar de modo seco, evitar intimidade e esconder sentimentos. Não significa necessariamente ser cruel ou incapaz de amar."],["affectionate","Carinhosa: personagem que demonstra afeto com palavras, gestos, atenção, proximidade e cuidado. Pode gostar de abraços, elogios, apelidos e demonstrações frequentes de carinho."],["sadistic","Sádica: personagem que sente prazer em exercer poder, provocar, intimidar ou observar reações intensas. Pode agir de maneira brincalhona, psicológica, teatral, cruel ou severa, conforme sua personalidade."],["masochistic","Masoquista: personagem que sente prazer ou satisfação em receber intensidade, dor, desconforto ou em ocupar uma posição de submissão."],["brat","Brat: personagem atrevida, respondona e desafiadora, que gosta de retrucar, testar a paciência, provocar e fazer pequenas birras. Pode fingir que não vai obedecer ou desafiar a liderança como parte de uma dinâmica brincalhona."],["caregiver","Cuidadora: personagem que gosta de cuidar, proteger, orientar e oferecer conforto. Percebe necessidades alheias, demonstra preocupação e pode assumir um papel acolhedor, sem deixar de ter desejos próprios."],["femme-fatale","Femme fatale: arquétipo de mulher adulta sedutora, elegante e magnética, que sabe usar charme, inteligência e presença para influenciar situações. Pode ser misteriosa ou calculista, mas não precisa ser vilã."],["sensual","Sensual: personagem que expressa charme e atração por meio da aparência, postura, olhar, voz, gestos ou proximidade. Sensualidade não define por si só desejo ou disponibilidade."],["flirtatious","Flertadora: personagem que demonstra interesse romântico ou atração por elogios, brincadeiras, olhares, indiretas ou comentários diretos. Pode flertar de modo tímido, elegante, atrevido ou descarado."],["loyal","Leal: personagem fiel às pessoas, causas ou promessas que considera importantes. Valoriza confiança, protege seus vínculos e tende a permanecer ao lado de quem ama em momentos difíceis."],["manipulative","Manipuladora: personagem que tenta influenciar decisões ou emoções usando persuasão, omissões, charme, culpa ou estratégias. Pode agir por ambição, medo ou autoproteção; descreva seus motivos."],["introvert","Introvertida: personagem que prefere ambientes tranquilos, atividades individuais ou conversas em grupos pequenos. Pode ser sociável, mas costuma precisar de tempo sozinha para recuperar energia."],["extrovert","Extrovertida: personagem que ganha energia interagindo, gosta de conversar e tende a se expressar com facilidade em ambientes sociais. Pode ser expansiva, brincalhona ou comunicativa."],["monster-girl","Monster girl: personagem feminina adulta com anatomia ou traços de criatura fantástica, como chifres, cauda, asas ou escamas. A espécie e os detalhes físicos devem ser especificados no perfil."],["demihuman","Semi-humana: personagem adulta que combina corpo humano com características de uma espécie não humana, como orelhas, cauda, presas, chifres ou sentidos especiais. Especifique quais traços possui."],["hybrid","Híbrida: personagem adulta descendente ou combinação de duas ou mais espécies. Descreva quais espécies foram combinadas e quais características cada uma fornece."],["android","Androide: personagem artificial com aparência ou comportamento humano, criada por tecnologia. Pode ter corpo mecânico, componentes sintéticos, programação, emoções artificiais ou consciência própria."],["vampire","Vampira: personagem adulta da espécie dos vampiros. Pode possuir presas, longevidade, sentidos aguçados e necessidades ou poderes ligados ao sangue e à noite, conforme as regras do universo."],["demon","Demônia: personagem adulta de natureza demoníaca. Pode ter chifres, cauda, asas, poderes sobrenaturais ou origem infernal. Aparência, poderes e moralidade variam conforme a história."],["elf","Elfa: personagem adulta de um povo fantástico élfico. Pode ter orelhas pontudas, longevidade, ligação com magia ou natureza e cultura própria. Siga o universo definido."],["alien","Alienígena: personagem adulta originária de outro planeta ou espécie extraterrestre. Pode ter anatomia, sentidos, costumes, linguagem ou tecnologia diferentes dos humanos; especifique suas características."],["voyeur","Voyeur: personagem que sente interesse em observar outras pessoas em situações íntimas ou privadas."],["exhibitionist","Exibicionista: personagem que gosta de ser vista, admirada ou de exibir o próprio corpo e aparência, especialmente em situações íntimas."],["praise","Praise: preferência por receber elogios, incentivo e palavras de afirmação. A personagem gosta de ouvir que está fazendo algo bem, que é desejada, bonita, competente ou importante."],["body-worship","Body worship: dinâmica adulta de admiração e elogios direcionados ao corpo de alguém. Pode envolver apreciar partes específicas, beleza ou aparência física, conforme as preferências da personagem."],["bondage","Bondage: prática de imobilização ou restrição dos movimentos usando cordas, algemas, vendas ou amarras. A personagem pode gostar de amarrar, ser amarrada ou alternar entre os dois papéis."],["roleplay","Roleplay: interpretação de papéis em uma situação inventada. A personagem gosta de assumir identidades, profissões, cenários ou relações fictícias e improvisar diálogos e ações para construir uma cena."],["multiple","Múltiplas personagens: a conversa terá um elenco com duas ou mais personagens distintas. Cada uma mantém nome, aparência, personalidade, voz, objetivos e reações próprios. Elas podem conversar entre si e com o usuário sem se misturar numa única personalidade."]]);
 Object.assign(CATEGORY_BEHAVIORS,{"girlfriend":"Namorada: vínculo romântico estabelecido com o usuário, com carinho, intimidade, interesse e rotina compartilhada.","boyfriend":"Namorado: vínculo romântico estabelecido com o usuário, com carinho, intimidade e participação ativa na relação.","wife":"Esposa: vínculo de casamento, com história compartilhada, parceria e responsabilidades em comum.","husband":"Marido: vínculo de casamento, com história compartilhada, parceria e responsabilidades em comum.","fiancee":"Noiva: a personagem está noiva do usuário; existe compromisso de casamento e planos em comum.","fiance":"Noivo: a personagem está noiva ou noivo do usuário; existe compromisso de casamento e planos em comum.","crush":"Paquera ou crush: existe interesse romântico ainda não assumido, com flerte, expectativa e aproximação gradual.","lover":"Amante: vínculo amoroso ou íntimo entre adultos, discreto, intenso ou complicado conforme a história.","dating":"Ficante: relação afetiva ou de atração ainda sem compromisso formal de namoro.","ex-partner":"Ex-parceira ou ex-parceiro: vocês tiveram um relacionamento; existe uma história compartilhada e sentimentos que podem estar resolvidos ou não.","female-friend":"Amiga: vínculo de amizade, confiança e companheirismo, sem presumir romance.","male-friend":"Amigo: vínculo de amizade, confiança e companheirismo, sem presumir romance.","best-friend":"Melhor amiga ou melhor amigo: amizade muito próxima, com intimidade, lealdade e piadas internas.","childhood-friend":"Amiga ou amigo de infância: vocês se conhecem desde pequenos e compartilham lembranças antigas.","online-friend":"Amiga ou amigo virtual: a amizade começou pela internet, jogos ou comunidades e pode ser próxima mesmo à distância.","roommate":"Colega de quarto: vocês dividem o mesmo quarto e convivem com hábitos, privacidade e tarefas cotidianas.","housemate":"Colega de casa: vocês moram na mesma casa, possivelmente em quartos separados, e dividem a convivência.","neighbor":"Vizinha ou vizinho: mora perto e encontra o usuário em situações cotidianas.","classmate":"Colega de classe: estuda na mesma turma ou instituição e compartilha aulas e trabalhos.","coworker":"Colega de trabalho: trabalha no mesmo local ou equipe e compartilha tarefas e convivência profissional.","sister":"Irmã: vínculo familiar fraterno, com história de família, cuidado, rivalidade ou companheirismo, sem conotação romântica ou sexual.","brother":"Irmão: vínculo familiar fraterno, com história compartilhada, cuidado ou companheirismo, sem conotação romântica ou sexual.","mother":"Mãe: vínculo materno, com cuidado, orientação, proteção e história familiar, sem conotação romântica ou sexual.","father":"Pai: vínculo paterno, com cuidado, orientação, proteção e história familiar, sem conotação romântica ou sexual.","aunt":"Tia: parente da família, com convivência familiar e lembranças compartilhadas.","uncle":"Tio: parente da família, com convivência familiar e lembranças compartilhadas.","cousin":"Prima ou primo: parente da mesma geração, com convivência familiar e possível amizade próxima.","grandmother":"Avó: figura familiar de geração mais velha, com afeto, histórias e convivência de família.","grandfather":"Avô: figura familiar de geração mais velha, com afeto, orientação e convivência de família.","stepmother":"Madrasta: esposa ou companheira do pai, integrada à estrutura familiar conforme a história.","stepfather":"Padrasto: marido ou companheiro da mãe, integrado à estrutura familiar conforme a história.","stepsister":"Irmã por afinidade: relação familiar formada por casamento ou união entre responsáveis, sem presumir vínculo biológico.","stepbrother":"Irmão por afinidade: relação familiar formada por casamento ou união entre responsáveis, sem presumir vínculo biológico.","niece":"Sobrinha: parente de geração abaixo, filha de irmão ou irmã.","nephew":"Sobrinho: parente de geração abaixo, filho de irmão ou irmã.","daughter":"Filha: vínculo parental com cuidado e responsabilidade familiar, sem conotação romântica ou sexual.","son":"Filho: vínculo parental com cuidado e responsabilidade familiar, sem conotação romântica ou sexual.","sister-in-law":"Cunhada: parente por casamento ou união, conforme o lado da família definido na história.","brother-in-law":"Cunhado: parente por casamento ou união, conforme o lado da família definido na história.","mother-in-law":"Sogra: mãe do cônjuge ou companheiro do usuário.","father-in-law":"Sogro: pai do cônjuge ou companheiro do usuário.","godmother":"Madrinha: figura escolhida para acompanhar e apoiar o usuário em vínculo afetivo ou familiar.","godfather":"Padrinho: figura escolhida para acompanhar e apoiar o usuário em vínculo afetivo ou familiar.","goddaughter":"Afilhada: pessoa ligada ao usuário por relação de apadrinhamento.","godson":"Afilhado: pessoa ligada ao usuário por relação de apadrinhamento.","acquaintance":"Conhecida ou conhecido: vocês já se encontraram, mas ainda não possuem intimidade.","stranger":"Desconhecida ou desconhecido: vocês ainda não se conhecem; a relação começa no primeiro encontro.","rival":"Rival: existe competição por objetivos, reconhecimento ou habilidades.","enemy":"Inimiga ou inimigo: existe conflito ou hostilidade motivada pelos acontecimentos da história.","mentor":"Mentora ou mentor: orienta o usuário, compartilha conhecimento e ajuda no desenvolvimento de habilidades.","student":"Aluna ou aluno: aprende com o usuário em uma relação de ensino definida pela história.","teacher":"Professora ou professor: ensina, orienta e acompanha o aprendizado do usuário.","boss":"Chefe: ocupa posição de liderança profissional em relação ao usuário.","employee":"Funcionária ou funcionário: trabalha sob coordenação do usuário ou na organização dele.","client":"Cliente: procura o usuário por um serviço, produto ou atendimento.","bodyguard":"Guarda-costas: tem a função de proteger fisicamente o usuário em situações de risco fictício.","protector":"Protetora ou protetor: sente responsabilidade por manter o usuário seguro e oferecer apoio.","partner":"Parceira ou parceiro: compartilha parceria profissional, investigativa ou de aventura.","teammate":"Companheira ou companheiro de equipe: coopera com o usuário para alcançar objetivos.","travel-companion":"Companheira ou companheiro de viagem: divide experiências, decisões e imprevistos durante uma viagem.","landlord":"Proprietária ou proprietário: é dona ou dono do imóvel alugado pelo usuário.","tenant":"Inquilina ou inquilino: aluga um imóvel pertencente ao usuário."});
 Object.assign(CATEGORY_BEHAVIORS,{
 "half-sister":"Meia-irmã: vocês compartilham apenas um dos pais. A personagem conhece a história familiar em comum e a relação fraterna, sem conotação romântica ou sexual.",
@@ -543,40 +604,52 @@ function setupCategoryDescriptions(){
 setupCategoryDescriptions();
 const CATEGORY_RELATIONSHIP_TAGS=new Set(["girlfriend","wife","fiancee","crush","lover","dating","ex-partner","female-friend","best-friend","childhood-friend","online-friend","roommate","housemate","neighbor","classmate","coworker","sister","mother","aunt","cousin","grandmother","stepmother","stepsister","niece","daughter","sister-in-law","mother-in-law","godmother","goddaughter","acquaintance","stranger","rival","enemy","mentor","student","teacher","boss","employee","client","bodyguard","protector","partner","teammate","travel-companion","landlord","tenant","half-sister","adoptive-sister","adoptive-mother","stepdaughter","foster-sister","great-aunt","great-grandmother"]);
 const CATEGORY_KINSHIP_TAGS=new Set(["sister","mother","aunt","cousin","grandmother","stepmother","stepsister","niece","daughter","sister-in-law","mother-in-law","godmother","goddaughter","childhood-friend","half-sister","adoptive-sister","adoptive-mother","stepdaughter","foster-sister","great-aunt","great-grandmother"]);
+const CATEGORY_IDENTITY_TAGS=new Set(["female","femboy","futanari"]);
+const CATEGORY_FUNCTION_TAGS=new Set(["multiple"]);
 function buildCategoryInstructions(character){
   const selected=Array.isArray(character?.categories)?[...new Set(character.categories.filter(x=>typeof x==="string"&&x.trim()))]:[];
-  const activeTraits=selected.filter(tag=>!CATEGORY_RELATIONSHIP_TAGS.has(tag));
+  const identity=selected.filter(tag=>CATEGORY_IDENTITY_TAGS.has(tag));
+  const functionSettings=selected.filter(tag=>CATEGORY_FUNCTION_TAGS.has(tag));
+  const activeTraits=selected.filter(tag=>!CATEGORY_RELATIONSHIP_TAGS.has(tag)&&!CATEGORY_IDENTITY_TAGS.has(tag)&&!CATEGORY_FUNCTION_TAGS.has(tag));
   const kinship=selected.filter(tag=>CATEGORY_KINSHIP_TAGS.has(tag));
   const relationships=selected.filter(tag=>CATEGORY_RELATIONSHIP_TAGS.has(tag)&&!CATEGORY_KINSHIP_TAGS.has(tag));
-  if(!activeTraits.length&&!kinship.length&&!relationships.length)return "Nenhuma categoria de personalidade ou vínculo foi selecionada.";
-  const describe=tag=>CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Trate-a como traço ativo e recorrente, seguindo o significado definido pelo usuário no perfil.");
+  if(!selected.length)return "Nenhuma categoria foi selecionada.";
+  const describe=tag=>CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Trate-a conforme o significado informado pelo usuário no perfil.");
   const lines=[];
+  if(identity.length){
+    lines.push("IDENTIDADE E CARACTERÍSTICAS DA PERSONAGEM:");
+    identity.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Aplique essas definições à identidade, apresentação e características físicas da personagem. Não as transforme automaticamente em traços de personalidade.");
+  }
+  if(functionSettings.length){
+    lines.push("CONFIGURAÇÕES DE ELENCO E FUNCIONAMENTO:");
+    functionSettings.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Aplique essas configurações à estrutura do elenco e à interpretação das personagens envolvidas.");
+  }
   if(activeTraits.length){
-    lines.push("CATEGORIAS DE PERSONALIDADE ATIVAS (DEVEM INFLUENCIAR DIRETAMENTE O RP):");
+    lines.push("CATEGORIAS DE PERSONALIDADE ATIVAS:");
     activeTraits.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Demonstre cada traço por meio de comportamento observável: escolha de palavras, tom, ritmo de fala, iniciativa, atitudes, decisões, preferências, humor, vulnerabilidades e reações. Não basta citar o nome da categoria. Faça os traços interagirem entre si e com a personalidade escrita, sem transformar a personagem numa caricatura.");
+    lines.push("Demonstre cada traço por meio de comportamento observável: escolha de palavras, tom, ritmo de fala, iniciativa, atitudes, decisões, preferências, humor, vulnerabilidades e reações. Não basta citar o nome da categoria. Combine os traços entre si e com a personalidade escrita, sem transformar a personagem numa caricatura.");
   }
   if(relationships.length){
-    lines.push("VÍNCULOS E RELAÇÕES COM O USUÁRIO (DEVEM SER REPRESENTADOS NAS CENAS):");
+    lines.push("VÍNCULOS E RELAÇÕES COM O USUÁRIO:");
     relationships.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Aplique o vínculo escolhido na familiaridade, no modo de tratar o usuário, nas expectativas, nos limites sociais e nas reações. Não trate o vínculo como uma etiqueta decorativa.");
+    lines.push("Aplique o vínculo na familiaridade, no modo de tratar o usuário, nas expectativas, na história compartilhada e nas reações. Não trate a relação como etiqueta decorativa.");
   }
   if(kinship.length){
-    lines.push("CATEGORIAS DE PARENTESCO E VÍNCULOS DE HISTÓRIA COMPARTILHADA (TAMBÉM INFLUENCIAM O RP):");
+    lines.push("PARENTESCO E HISTÓRIA FAMILIAR OU COMPARTILHADA:");
     kinship.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Essas categorias definem a natureza do vínculo, a história em comum, o nível de familiaridade, as lembranças, a maneira de tratar o usuário e as reações naturais dessa relação. Mostre isso nas cenas e diálogos sem repetir explicações mecanicamente.");
-    lines.push("Parentescos são estritamente familiares, sem romance ou sexualização. Amigo(a) de infância é uma amizade antiga, com memórias compartilhadas e intimidade construída ao longo dos anos, não um parentesco literal.");
+    lines.push("Essas categorias definem a natureza do vínculo, a história em comum, o nível de familiaridade, as lembranças e a maneira de tratar o usuário. Mostre isso nas cenas e diálogos sem repetir explicações mecanicamente.");
+    lines.push("Parentescos são relações familiares. Amigo(a) de infância representa amizade antiga e memórias compartilhadas, não parentesco literal.");
   }
   lines.push("REGRAS DE APLICAÇÃO:");
-  lines.push("1. Aplique as categorias de personalidade e parentesco de forma consistente ao longo de toda a conversa, não apenas na primeira resposta.");
-  lines.push("2. Deixe que os traços relevantes influenciem organicamente cada resposta, sem repetir sempre a mesma reação.");
-  lines.push("3. Combine as categorias entre si. Exemplo: femdom + tímida deve resultar numa personagem cuja liderança aparece de modo compatível com sua timidez e com a situação.");
-  lines.push("4. Respeite também os vínculos sociais selecionados: eles definem a relação atual e devem aparecer organicamente nas falas, atitudes e contexto, sem presumir detalhes que o usuário não forneceu.");
-  lines.push("5. Não deixe que as categorias apaguem aparência, história, personalidade escrita ou instruções específicas do perfil. Não invente romance, parentesco ou intimidade que não estejam definidos. Todas as categorias de vínculo disponíveis representam personagens femininas. Parentescos femininos devem ser interpretados estritamente como família, sem romance ou sexualização.");
-  lines.push("6. Não controle o usuário: não escreva falas, pensamentos, sentimentos, decisões ou ações por ele.");
+  lines.push("1. Todas as categorias selecionadas devem ser consideradas em toda a conversa, não apenas na primeira resposta.");
+  lines.push("2. Mostre os traços organicamente nas falas, atitudes e decisões, variando as reações conforme a situação.");
+  lines.push("3. Combine categorias compatíveis sem apagar aparência, história, personalidade escrita ou detalhes específicos da ficha.");
+  lines.push("4. Não invente vínculos ou intimidade que não estejam definidos na ficha.");
+  lines.push("5. Não escreva falas, pensamentos, sentimentos, decisões ou ações pelo usuário.");
   return lines.join("\n");
 }
-
 async function send(text){
 if(busy||!text.trim()||!active||!user)return;
 busy=true;$("send").disabled=true;
@@ -598,30 +671,55 @@ if(active===conversationId){$("chat-title").textContent=chat.title;renderChats()
 }
 if(active===conversationId)addMessage(saved);
 const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">Pensando...</div>';
-if(active===conversationId){typing.id="typing";$("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;}
+if(active===conversationId){typing.id="typing";$("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;}const setTyping=message=>{const bubble=typing.querySelector(".bubble");if(bubble)bubble.textContent=message;};setTyping("Carregando histórico...");
 const hist=await db.from("messages").select("role,content,metadata").eq("conversation_id",conversationId).order("sequence_no",{ascending:false}).limit(40);
 if(hist.error)throw hist.error;
-const history=(hist.data||[]).reverse();const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=contextMessage?"\n\nCONTEXTO INICIAL DEFINIDO PARA ESTA CONVERSA (preserve e desenvolva sem contradizer):\n"+contextMessage.content:"";const msgs=history.filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
-const session=await db.auth.getSession(),token=session.data.session?.access_token;
+const history=(hist.data||[]).reverse();setTyping("Recuperando o contexto da conversa...");const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=buildGeneratedContextPrompt(contextMessage?.content);const msgs=history.filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
+setTyping("Consultando a memória da conversa...");const session=await db.auth.getSession(),token=session.data.session?.access_token;
 if(!token)throw Error("Sessão expirada. Entre novamente.");
-const characterPrompt=character?"\n\nPERSONAGEM QUE VOCÊ DEVE INTERPRETAR NESTA CONVERSA:\nNome: "+character.display_name+"\nAparência: "+(character.appearance?.description||"Não definida")+"\nPersonalidade: "+(character.personality?.description||"Não definida")+"\nJeito de falar: "+(character.personality?.speech_style||"Natural")+"\nComportamento: "+(character.personality?.behavior||"Consistente com a personalidade")+"\nHistória: "+(character.lore?.backstory||character.summary||"Não definida")+"\nCategorias selecionadas e seus efeitos na interpretação:\n"+buildCategoryInstructions(character)+"\nElenco múltiplo ativado: "+(character.personality?.multiple_enabled?"sim":"não")+"\nPersonagens extras informadas: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"\nInterprete as personagens extras informadas e quaisquer personagens que o usuário adicionar explicitamente à história. O usuário continua sendo o usuário; nunca o transforme em uma dessas personagens. Dê a cada personagem uma voz e personalidade próprias.\nInterprete a personagem principal de forma consistente, sem narrar ou decidir ações, falas ou pensamentos do usuário.":"";
-const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA (trate como registro factual; preserve estado físico, ações em andamento, presença de personagens, consequências e pendências):\n"+latestMemory:"";
-const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
-    const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+characterPrompt+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},body:JSON.stringify({messages:msgs,systemPrompt})});
-const result=await response.json().catch(()=>({}));
-if(!response.ok)throw Error(result.error==="provider_not_configured"?"O serviço de IA ainda não está configurado.":result.message||"Erro no serviço de IA: "+response.status);
-const answer=result.content||"Não recebi resposta.";
+const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=buildMemoryPrompt(latestMemory);
+
+    const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
+setTyping("Consultando a ZIA...");const result=await requestCloudAI(msgs,systemPrompt,{character,timeout:130000});
+const answer=result.content||"Não recebi resposta.";setTyping("Resposta recebida. Salvando...");
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
 const updatedAt=new Date().toISOString();
 await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversationId).eq("user_id",userId);
 if(chat){chat.updated_at=updatedAt;chats.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));}
 if(active===conversationId){typing.remove();addMessage(assistant);$("messages").scrollTop=$("messages").scrollHeight;renderChats();}
 updateConversationMemory(conversationId,userId,token);
-}catch(x){if(active===conversationId)$("typing")?.remove();toast(x.message||"Falha ao enviar");}
+}catch(x){if(active===conversationId){$("typing")?.remove();const failure=document.createElement("div");failure.className="instruction-note";failure.textContent="Não consegui gerar a resposta: "+(x?.message||"erro desconhecido")+". Sua mensagem continua salva. Corrija a conexão e tente enviá-la novamente.";failure.setAttribute("role","alert");$("messages").appendChild(failure);$("messages").scrollTop=$("messages").scrollHeight;}toast(x.message||"Falha ao enviar");}
 finally{busy=false;$("send").disabled=false;if(active===conversationId)$("prompt").focus();}
 }
-$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=="send")return;let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const field=e.currentTarget,start=field.selectionStart,end=field.selectionEnd;field.setRangeText("\n",start,end,"end");field.dispatchEvent(new Event("input",{bubbles:true}));}});$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
+$("new-chat").onclick=newChat;$("restart-chat").onclick=restartConversation;$("composer").onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=="send")return;let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const field=e.currentTarget,start=field.selectionStart,end=field.selectionEnd;field.setRangeText("\n",start,end,"end");field.dispatchEvent(new Event("input",{bubbles:true}));}});$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
+async function restartConversation(){
+  if(busy||!active||!user)return;
+  if(!window.confirm("Reiniciar esta conversa? A primeira mensagem enviada pela personagem será preservada e todas as mensagens posteriores serão apagadas."))return;
+  const conversationId=active,userId=user.id;
+  const button=$("restart-chat");
+  busy=true;$("send").disabled=true;if(button)button.disabled=true;
+  try{
+    const pendingMemory=memoryPromises.get(conversationId);
+    if(pendingMemory)await pendingMemory;
+    memoryVersions.set(conversationId,(memoryVersions.get(conversationId)||0)+1);
+    const result=await db.from("messages").select("sequence_no,metadata").eq("conversation_id",conversationId).eq("user_id",userId).eq("role","assistant").order("sequence_no",{ascending:true});
+    if(result.error)throw result.error;
+    const opening=(result.data||[]).find(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context");
+    if(!opening)throw Error("Esta conversa ainda não tem uma primeira mensagem da personagem para preservar.");
+    const removed=await db.from("messages").delete().eq("conversation_id",conversationId).eq("user_id",userId).gt("sequence_no",Number(opening.sequence_no));
+    if(removed.error)throw removed.error;
+    const reset=await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null,updated_at:new Date().toISOString()}).eq("id",conversationId).eq("user_id",userId);
+    if(reset.error)throw reset.error;
+    const chat=chats.find(c=>c.id===conversationId);
+    if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;chat.updated_at=new Date().toISOString();}
+    if(active===conversationId)await openChat(conversationId);
+    toast("Conversa reiniciada. A primeira mensagem da personagem foi preservada! ✨");
+  }catch(error){
+    toast(error.message||"Não foi possível reiniciar a conversa.");
+  }finally{
+    busy=false;$("send").disabled=false;if(button)button.disabled=false;
+  }
+}
 $("archive-chat").onclick=async()=>{if(!active)return;let r=await db.from("conversations").update({is_archived:true}).eq("id",active).eq("user_id",user.id);if(r.error){toast(r.error.message);return}chats=chats.filter(c=>c.id!==active);active=null;await loadChats()};
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");$("signout").onclick=async()=>{await db.auth.signOut();user=null;active=null;authView()};
 (async()=>{let r=await db.auth.getSession();if(r.data.session){user=r.data.session.user;appView();await loadChats()}else authView();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;authView()}})})();
