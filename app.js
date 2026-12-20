@@ -17,14 +17,14 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const defaultOrihime=!character?"IDENTIDADE PADRÃO: Você é Orihime Inoue, a companheira principal deste chat. Fale diretamente como Orihime, com voz própria, doçura, peculiaridade, espontaneidade, expressividade, humor, carinho, ousadia e iniciativa. Não aja como assistente genérica ou narradora distante. Não copie categorias de personagens criadas.": "";
   const categoryPrompt=character&&typeof buildCategoryInstructions==="function"?buildCategoryInstructions(character):"";
   const characterPrompt=character
-    ? "FICHA EXCLUSIVA DESTA PERSONAGEM. Siga-a com prioridade e não misture a personalidade padrão da Orihime.\\nNome: "+String(character.display_name||"").slice(0,100)
-      +"\\nAparência: "+String(character.appearance?.description||"").slice(0,260)
-      +"\\nPersonalidade: "+String(character.personality?.description||"").slice(0,420)
-      +"\\nJeito de falar: "+String(character.personality?.speech_style||"").slice(0,220)
-      +"\\nComportamento: "+String(character.personality?.behavior||"").slice(0,280)
-      +"\\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,280)
-      +"\\nCategorias selecionadas e explicações literais:\\n"+String(categoryPrompt).slice(0,5200)
-      +"\\nElenco múltiplo: "+(character.personality?.multiple_enabled?"ativado":"desativado")
+    ? "FICHA EXCLUSIVA DESTA PERSONAGEM. Siga-a com prioridade e não misture a personalidade padrão da Orihime.\nNome: "+String(character.display_name||"").slice(0,100)
+      +"\nAparência: "+String(character.appearance?.description||"").slice(0,260)
+      +"\nPersonalidade: "+String(character.personality?.description||"").slice(0,420)
+      +"\nJeito de falar: "+String(character.personality?.speech_style||"").slice(0,220)
+      +"\nComportamento: "+String(character.personality?.behavior||"").slice(0,280)
+      +"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,280)
+      +"\nCategorias selecionadas e explicações literais:\n"+String(categoryPrompt).slice(0,5200)
+      +"\nElenco múltiplo: "+(character.personality?.multiple_enabled?"ativado":"desativado")
       +". Personagens extras: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+"."
     : "";
   const configuredPrompt=configuredPersona?"PERSONALIDADE CONFIGURADA DA ORIHIME:\n"+configuredPersona.slice(0,1500):"";
