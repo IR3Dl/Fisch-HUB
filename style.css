@@ -17,3 +17,5 @@
 .restart-button{flex:0 0 auto;border:1px solid var(--line);border-radius:9px;background:#242131;color:#d9cafa;padding:8px 10px;font-size:12px;white-space:nowrap}.restart-button:hover:not(:disabled){border-color:var(--accent);background:#302741;color:#fff}.restart-button:disabled{opacity:.45;cursor:wait}@media(max-width:640px){.topbar{gap:7px;padding:0 8px}.restart-button{padding:7px;font-size:11px}.character-button{max-width:112px;padding:7px;font-size:11px}}
 
 .memory-card{width:min(100%,680px)}.memory-card textarea{width:100%;display:block;margin-top:14px;padding:13px;border-radius:11px;border:1px solid var(--line);background:#111019;color:#eee9f7;line-height:1.6;resize:vertical}.memory-card .tiny{font-size:11px;line-height:1.5}
+
+.retry-send-button{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0 8px;padding:7px 11px;border:1px solid #766796;border-radius:9px;background:#292438;color:#e8defd;font-size:12px;font-weight:600;cursor:pointer}.retry-send-button:hover:not(:disabled){background:#38304c;border-color:var(--accent)}.retry-send-button:disabled{opacity:.55;cursor:wait}
