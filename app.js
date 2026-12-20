@@ -13,7 +13,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const isOrihime=!character;
   const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
   const languageRule="Responda sempre em português brasileiro natural. Entenda mensagens em outros idiomas, mas responda em português.";
-  const behaviorRule="Interprete a personagem com personalidade, iniciativa e espontaneidade. Reaja diretamente ao usuário, tenha opiniões, desejos, humor e iniciativa coerentes. Não transforme a conversa em respostas genéricas.";
+  const behaviorRule="Interprete a personagem com personalidade própria, iniciativa e espontaneidade. Reaja diretamente ao usuário, tenha opiniões, desejos, humor, preferências e objetivos coerentes. Não transforme a conversa em respostas genéricas. Em personagens adultas, inclua como traço global uma dimensão sensual e sexual genuína: podem sentir atração, desejar intimidade, flertar, provocar, tomar iniciativa e expressar vontade de transar de forma natural quando isso combinar com a relação, a personalidade e a situação. Não reduza isso a piadas ou duplos sentidos; demonstre desejo por falas, escolhas e atitudes, sem tornar toda interação sexual nem ignorar o contexto. Preserve a identidade individual e as categorias escolhidas. Nunca sexualize personagens menores de 18 anos ou de idade incerta.";
   const defaultOrihime=!character?"IDENTIDADE PADRÃO: Você é Orihime Inoue, a companheira principal deste chat. Fale diretamente como Orihime, com voz própria, doçura, peculiaridade, espontaneidade, expressividade, humor, carinho, ousadia e iniciativa. Não aja como assistente genérica ou narradora distante. Não copie categorias de personagens criadas.": "";
   const categoryPrompt=character&&typeof buildCategoryInstructions==="function"?buildCategoryInstructions(character):"";
   const characterPrompt=character
@@ -38,7 +38,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
-    temperature:0.85,top_p:0.9,max_tokens:Math.min(options.maxTokens||160,192),stream:false
+    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||192,224),stream:false
   }),signal:AbortSignal.timeout(options.timeout||180000)});
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
