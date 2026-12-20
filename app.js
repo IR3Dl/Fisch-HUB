@@ -46,12 +46,26 @@ async function requestLocalAI(messages,systemPrompt,options={}){
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
     chat_template_kwargs:{enable_thinking:false},
-    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(Math.max(Number(options.maxTokens)||192,64),384),stream:false
-  }),signal:AbortSignal.timeout(options.timeout||180000)});}catch(error){if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("O Qwen local não respondeu em até 3 minutos. Confira se o llama-server continua ativo no Termux e se o celular não suspendeu o processo.");if(error instanceof TypeError)throw Error("O navegador não conseguiu acessar http://127.0.0.1:8080. Verifique a permissão de acesso à rede local do Chrome para este site e faça o teste POST em Configurar IA local. Se /health funcionar mas o POST falhar, a falha é no acesso POST/CORS.");throw error;}
-  const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
-  if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
-  const content=data.choices?.[0]?.message?.content;
-  if(typeof content!=="string"||!content.trim())throw Error("O Qwen local respondeu sem texto. Tente novamente.");
+    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(Math.max(Number(options.maxTokens)||192,64),384),stream:true
+  }),signal:AbortSignal.timeout(options.timeout||600000)});}catch(error){if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("O Qwen local não terminou a resposta no prazo de 10 minutos. Confira se o llama-server continua ativo no Termux.");if(error instanceof TypeError)throw Error("O navegador não conseguiu acessar http://127.0.0.1:8080. Verifique a permissão de acesso à rede local do Chrome e o teste POST em Configurar IA local.");throw error;}
+  if(!response.ok){const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));}
+  if(!response.body)throw Error("O navegador não recebeu o fluxo de resposta do Qwen.");
+  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",content="",finished=false;
+  const consumeLine=line=>{
+    if(!line.startsWith("data:"))return;
+    const payload=line.slice(5).trim();if(!payload||payload==="[DONE]"){if(payload==="[DONE]")finished=true;return;}
+    let packet;try{packet=JSON.parse(payload)}catch{return;}
+    const piece=packet.choices?.[0]?.delta?.content??packet.choices?.[0]?.text??"";
+    if(typeof piece==="string"&&piece){content+=piece;if(typeof options.onToken==="function")options.onToken(piece,content);}
+  };
+  while(!finished){
+    const part=await reader.read();if(part.done)break;
+    buffer+=decoder.decode(part.value,{stream:true});
+    const lines=buffer.split(/\\r?\\n/);buffer=lines.pop()||"";
+    for(const line of lines)consumeLine(line);
+  }
+  buffer+=decoder.decode();if(buffer.trim())consumeLine(buffer.trim());
+  if(!content.trim())throw Error("O Qwen local encerrou o fluxo sem enviar texto. Tente novamente.");
   return {content:content.trim(),model:"qwen-local",provider:"llama.cpp"};
 }
 function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
@@ -703,7 +717,7 @@ if(!token)throw Error("Sessão expirada. Entre novamente.");
 const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=buildMemoryPrompt(latestMemory);
 
     const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-setTyping("Enviando a mensagem ao Qwen no Termux...");const result=await requestLocalAI(msgs,systemPrompt,{character});
+setTyping("Enviando a mensagem ao Qwen no Termux...");const result=await requestLocalAI(msgs,systemPrompt,{character,timeout:600000,onToken:(piece,partial)=>{if(active===conversationId){const bubble=typing.querySelector(".bubble");if(bubble){bubble.classList.remove("typing");bubble.textContent=partial;$("messages").scrollTop=$("messages").scrollHeight;}}}});
 const answer=result.content||"Não recebi resposta.";setTyping("Resposta recebida. Salvando...");
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
 const updatedAt=new Date().toISOString();
