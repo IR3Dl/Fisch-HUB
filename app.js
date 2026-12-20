@@ -1,5 +1,5 @@
 const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY);let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false,userRoleplayProfile=null;
-const memoryJobs=new Set();let pendingGeneratedContext="";
+const memoryJobs=new Set(),memoryVersions=new Map();let pendingGeneratedContext="";
 const $=id=>document.getElementById(id);
 const LOCAL_CONFIG_KEY="companhia-llama-server-v1";
 function getLocalEndpoint(){
@@ -153,6 +153,7 @@ async function deleteMessage(article){
     if(target.error)throw target.error;
     const sequence=Number(target.data.sequence_no);
     if(!Number.isFinite(sequence))throw Error("Não consegui identificar a posição desta mensagem.");
+    memoryVersions.set(conversationId,(memoryVersions.get(conversationId)||0)+1);
     const removed=await db.from("messages").delete().eq("conversation_id",conversationId).eq("user_id",userId).gte("sequence_no",sequence);
     if(removed.error)throw removed.error;
     const reset=await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",conversationId).eq("user_id",userId);
@@ -525,6 +526,7 @@ $("character-form").onsubmit=async e=>{
 async function updateConversationMemory(conversationId,userId,token){
   if(memoryJobs.has(conversationId))return;
   memoryJobs.add(conversationId);
+  const memoryRevision=memoryVersions.get(conversationId)||0;
   try{
     const current=await db.from("conversations").select("memory_summary,memory_last_sequence").eq("id",conversationId).eq("user_id",userId).single();
     if(current.error)throw current.error;
@@ -540,6 +542,7 @@ async function updateConversationMemory(conversationId,userId,token){
     if(!response.ok||!result.content)throw Error(result.message||"Falha ao gerar resumo.");
     const summary=String(result.content).trim().slice(0,7000);
     const lastSequence=Number(relevant[relevant.length-1].sequence_no);
+    if((memoryVersions.get(conversationId)||0)!==memoryRevision)return;
     const update=await db.from("conversations").update({memory_summary:summary,memory_last_sequence:lastSequence,memory_updated_at:new Date().toISOString()}).eq("id",conversationId).eq("user_id",userId);
     if(update.error)throw update.error;
     const chat=chats.find(c=>c.id===conversationId);
