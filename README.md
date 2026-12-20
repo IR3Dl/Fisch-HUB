@@ -5,19 +5,21 @@ Aplicação web de conversas com personagens de IA, autenticação, histórico p
 ## Recursos
 
 - Cadastro, login e logout com Supabase Auth.
-- Conversas independentes, histórico salvo e arquivamento.
-- Perfis de personagens com nome, aparência, personalidade, história, estilo de fala, comportamento, categorias e avatar.
-- Modelos rápidos e possibilidade de usar um perfil salvo como base para criar outro sem sobrescrever o original.
+- Conversas independentes, histórico salvo, arquivamento e memória por conversa.
+- Perfis de personagens com aparência, personalidade, história, jeito de falar, comportamento, categorias e avatar.
+- Reutilização de personagens salvas sem sobrescrever o perfil original.
 - Instruções entre chaves, como `{mude o tom da personagem}`, tratadas como orientações para a conversa.
-- Ações de roleplay entre dois asteriscos exibidas em itálico e cinza.
+- Alternância entre versões de respostas, regeneração e exclusão de mensagens.
 - Interface responsiva para celular e computador.
+- Modo local experimental em `local-ai.html`, com modelo executado no navegador.
 
 ## Tecnologias
 
 - HTML, CSS e JavaScript.
 - Supabase Auth e Postgres com Row Level Security.
 - Supabase Edge Functions.
-- Groq API, chamada somente pelo backend.
+- OpenRouter, chamado exclusivamente pelo backend.
+- WebLLM para o modo local experimental.
 
 ## Publicação
 
@@ -25,20 +27,25 @@ O site é publicado pelo GitHub Actions em GitHub Pages.
 
 1. Em **Settings → Pages**, mantenha **Source: GitHub Actions**.
 2. Envie alterações para a branch `main`.
-3. Acompanhe a publicação na aba **Actions**, no workflow **Deploy Companhia IA to GitHub Pages**.
+3. Acompanhe a aba **Actions**, no workflow **Deploy Companhia IA to GitHub Pages**.
 
 Site: https://ir3dl.github.io/Ia-sem-filtro-/
 
 ## Configuração do Supabase
 
-O navegador utiliza apenas a URL do projeto e a chave pública (publishable key). A chave da Groq deve ficar exclusivamente nos secrets da Edge Function com o nome `GROQ_API_KEY`.
+O navegador utiliza apenas a URL do projeto e a chave pública (publishable key). A chave do OpenRouter deve ficar exclusivamente nos secrets da Edge Function com o nome `OPENROUTER_API_KEY`.
 
-A função `chat-completion` exige JWT válido, valida as mensagens recebidas, limita o tamanho do histórico e aplica timeout à chamada do provedor.
+A função `chat-completion` exige JWT válido, verifica a identidade do usuário, valida as mensagens recebidas, limita o tamanho do histórico e aplica timeout às chamadas do provedor.
 
-## Segurança e limites
+## Modos de IA e limites
 
-- As tabelas de dados pessoais usam Row Level Security e políticas de propriedade por usuário.
-- Nunca coloque `service_role`, chaves secretas do Supabase ou `GROQ_API_KEY` no código público.
+- **Chat principal:** usa modelos gratuitos do OpenRouter por meio da Edge Function. A disponibilidade, a velocidade, os limites e os modelos gratuitos podem mudar. Não há garantia de mensagens ilimitadas.
+- **Modo local:** tenta executar o modelo Qwen2.5 0.5B no navegador com WebGPU. Não usa créditos por mensagem, mas depende de suporte do navegador, memória e capacidade do aparelho. O histórico e a personagem desse modo ficam no armazenamento local do navegador e não sincronizam com o Supabase.
+- O modo local é experimental e pode não funcionar em alguns celulares Android.
+
+## Segurança
+
+- As tabelas de dados pessoais devem manter Row Level Security e políticas de propriedade por usuário.
+- Nunca coloque `service_role`, chaves secretas do Supabase ou `OPENROUTER_API_KEY` no código público.
 - A chave pública do Supabase pode aparecer no navegador; ela não substitui as políticas RLS.
-- O uso depende dos limites, disponibilidade e políticas do provedor de IA. A aplicação não promete uso ilimitado nem remove as regras do modelo.
-- Imagens de perfil são carregadas a partir de URLs HTTP(S) informadas pelo usuário.
+- Imagens de perfil aceitam URLs HTTP(S); prefira HTTPS.
