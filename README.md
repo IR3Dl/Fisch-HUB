@@ -11,7 +11,8 @@ Aplicação web de conversas com personagens de IA, autenticação, histórico p
 - Instruções entre chaves, como `{mude o tom da personagem}`, tratadas como orientações para a conversa.
 - Alternância entre versões de respostas, regeneração e exclusão de mensagens.
 - Interface responsiva para celular e computador.
-- Modo local experimental em `local-ai.html`, com modelo executado no navegador.
+- IA principal executada localmente no aparelho por `llama.cpp` no Termux (Qwen3 4B Q4_K_M), com histórico persistido no Supabase.
+- Página de teste `local-ai.html` para verificar `/health` e a chamada real de geração do servidor local.
 
 ## Tecnologias
 
@@ -39,9 +40,9 @@ A função `chat-completion` exige JWT válido, verifica a identidade do usuári
 
 ## Modos de IA e limites
 
-- **Chat principal:** usa modelos gratuitos do OpenRouter por meio da Edge Function. A disponibilidade, a velocidade, os limites e os modelos gratuitos podem mudar. Não há garantia de mensagens ilimitadas.
-- **Modo local:** tenta executar o modelo Qwen2.5 0.5B no navegador com WebGPU. Não usa créditos por mensagem, mas depende de suporte do navegador, memória e capacidade do aparelho. O histórico e a personagem desse modo ficam no armazenamento local do navegador e não sincronizam com o Supabase.
-- O modo local é experimental e pode não funcionar em alguns celulares Android.
+- **Chat principal:** envia as mensagens ao Qwen3 4B Q4_K_M executado pelo `llama-server` no Termux do próprio aparelho. O servidor local precisa estar aberto para gerar respostas. O histórico, as personagens e as memórias por conversa ficam no Supabase.
+- **Preenchimento automático de fichas e resumo de memória:** usam a Edge Function do Supabase com modelos gratuitos do OpenRouter. A disponibilidade e a velocidade desses modelos podem mudar.
+- **Página `local-ai.html`:** oferece um chat de teste separado, com histórico local no navegador. O botão de conexão verifica tanto `/health` quanto um POST real de geração, para não confundir servidor ativo com geração funcionando.
 
 ## Segurança
 
