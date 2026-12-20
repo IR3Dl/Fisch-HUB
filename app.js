@@ -18,8 +18,12 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const categoryPrompt=character&&typeof buildCategoryInstructions==="function"?buildCategoryInstructions(character):"";
   const characterPrompt=character?"FICHA EXCLUSIVA DESTA PERSONAGEM. Siga-a com prioridade e não misture a personalidade padrão da Orihime.\nNome: "+String(character.display_name||"").slice(0,100)+"\nAparência: "+String(character.appearance?.description||"").slice(0,260)+"\nPersonalidade: "+String(character.personality?.description||"").slice(0,420)+"\nJeito de falar: "+String(character.personality?.speech_style||"").slice(0,220)+"\nComportamento: "+String(character.personality?.behavior||"").slice(0,280)+"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,280)+"\nCategorias e aplicação prática: "+String(categoryPrompt).slice(0,2300)+"\nElenco múltiplo: "+(character.personality?.multiple_enabled?"ativado":"desativado")+". Personagens extras: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+".": "";
   const configuredPrompt=configuredPersona?"PERSONALIDADE CONFIGURADA DA ORIHIME:\n"+configuredPersona.slice(0,1500):"";
-  const conciseDirection=String(systemPrompt||"").slice(0,1050);
-  const finalSystem=[languageRule,behaviorRule,defaultOrihime,characterPrompt,configuredPrompt,conciseDirection].filter(Boolean).join("\n\n");
+  const rawDirection=String(systemPrompt||"");
+  const fullSystem=!!options.fullSystemPrompt;
+  const conciseDirection=fullSystem?rawDirection.slice(0,6200):rawDirection.slice(0,850);
+  const contextDirection=!fullSystem&&rawDirection.length>850?rawDirection.slice(-1450):"";
+  const userProfilePrompt=!fullSystem&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,650):"";
+  const finalSystem=[languageRule,behaviorRule,defaultOrihime,fullSystem?"":characterPrompt,configuredPrompt,userProfilePrompt,conciseDirection,contextDirection].filter(Boolean).join("\n\n");
   const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4).map((m,i,arr)=>({role:m.role,content:String(m.content||"").slice(-(i===arr.length-1?650:330))}));
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
@@ -425,7 +429,7 @@ async function generateConversationContext(){
     if(!token)throw Error("Sua sessão expirou. Entre novamente.");
     const prompt=buildContextGenerationPrompt($("context-idea").value);
     const draftCharacter=contextCharacterFromForm();
-    const result=await requestLocalAI([{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],prompt+"\n\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",{character:draftCharacter,maxTokens:900,timeout:130000});
+    const result=await requestLocalAI([{role:"user",content:"Escreva agora a primeira mensagem da conversa: comece com a cena em andamento, narração, ações e diálogos da personagem e de coadjuvantes. Não narre nem fale pelo usuário."}],prompt+"\n\nVocê é roteirista e narrador de roleplay. Sua saída é a primeira mensagem que aparecerá no chat, não uma descrição de bastidores. Inclua ações e falas naturais da personagem. Nunca controle o usuário.",{character:draftCharacter,maxTokens:900,timeout:130000,fullSystemPrompt:true});
      const content=typeof result.content==="string"?result.content.trim():"";
     if(!content)throw Error("O provedor respondeu sem texto de cena. "+(result.detail||result.model||"Tente novamente."));
     status.textContent="Escrevendo a primeira cena...";
