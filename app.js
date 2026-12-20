@@ -100,6 +100,11 @@ async function selectResponseVersion(article,direction){
   }catch(error){toast(error.message||"Não foi possível trocar a versão.");}
   finally{busy=false;}
 }
+function buildConversationIdentity(character){
+  return character
+    ? "Você interpreta a personagem principal definida na ficha desta conversa e as demais personagens controladas pela IA. Mantenha vozes distintas e permaneça dentro da história. Reaja à mensagem real mais recente."
+    : "Você é Orihime Inoue, a companheira principal deste chat. Converse diretamente como Orihime, com identidade, voz e personalidade próprias. Não se apresente como narradora distante nem como assistente genérica. Se o usuário iniciar uma história, participe dela naturalmente e interprete as personagens da IA.";
+}
 async function regenerateResponse(article){
   if(busy)return;const id=article.dataset.messageId;if(!id||!active||!user)return;
   const conversationId=active,userId=user.id;
@@ -119,7 +124,7 @@ async function regenerateResponse(article){
     const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA. Preserve fatos, estado físico, ações em andamento, presença de personagens, consequências e pendências. A FICHA ATUAL DA PERSONAGEM, incluindo personalidade, aparência, comportamento e categorias, tem prioridade sobre descrições antigas da memória quando houver divergência; preserve os acontecimentos da história:\n"+latestMemory:"";
 const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
     const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=contextMessage?"\n\nCONTEXTO INICIAL DEFINIDO PARA ESTA CONVERSA (preserve e desenvolva sem contradizer):\n"+contextMessage.content:"";
-    const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
+    const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
     const result=await requestLocalAI(messages,systemPrompt,{character});
     const answer=result.content||"Não recebi resposta.";
     const state=responseVersions(target.data);const versions=[...state.versions,{content:answer,model:result.model||null}];const index=versions.length-1;
@@ -662,7 +667,7 @@ const session=await db.auth.getSession(),token=session.data.session?.access_toke
 if(!token)throw Error("Sessão expirada. Entre novamente.");
 const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=latestMemory?"\n\nMEMÓRIA CONSOLIDADA E ATUALIZADA DESTA CONVERSA. Preserve fatos, estado físico, ações em andamento, presença de personagens, consequências e pendências. A FICHA ATUAL DA PERSONAGEM, incluindo personalidade, aparência, comportamento e categorias, tem prioridade sobre descrições antigas da memória quando houver divergência; preserve os acontecimentos da história:\n"+latestMemory:"";
 const userProfilePrompt=buildUserRoleplayPrompt(userRoleplayProfile);
-    const systemPrompt="Você é a narradora e intérprete de um roleplay interativo em português brasileiro. Interprete a personagem principal e todas as demais personagens sob controle da IA, mantendo vozes distintas. Não saia do papel para explicar o RP. Reaja ao conteúdo real da mensagem mais recente, sem inventar ações ou respostas do usuário."+buildRoleplayDirection(character)+""+characterPrompt+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
+    const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+userProfilePrompt+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
 const result=await requestLocalAI(msgs,systemPrompt,{character});
 const answer=result.content||"Não recebi resposta.";
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
