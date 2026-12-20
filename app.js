@@ -38,8 +38,8 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
-    temperature:0.95,top_p:0.92,max_tokens:options.maxTokens||700,stream:false
-  }),signal:AbortSignal.timeout(options.timeout||130000)});
+    temperature:0.85,top_p:0.9,max_tokens:Math.min(options.maxTokens||160,192),stream:false
+  }),signal:AbortSignal.timeout(options.timeout||180000)});
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
   const content=data.choices?.[0]?.message?.content;
