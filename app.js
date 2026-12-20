@@ -1,4 +1,4 @@
-const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY);let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false,userRoleplayProfile=null;
+const URL_SUPA="https://zdbblwqrsunxcslbdabc.supabase.co",PUBLIC_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=URL_SUPA+"/functions/v1/chat-completion";const db=supabase.createClient(URL_SUPA,PUBLIC_KEY,{global:{fetch:(input,init={})=>{const timeout=AbortSignal.timeout(20000);const signal=init.signal?AbortSignal.any([init.signal,timeout]):timeout;return fetch(input,{...init,signal});}}});let user=null,active=null,chats=[],signup=false,busy=false,instructions=[],activeCharacter=null,savedCharacterChoices=[],selectedExistingAsTemplate=false,userRoleplayProfile=null;
 const memoryJobs=new Set(),memoryVersions=new Map(),memoryPromises=new Map();let pendingGeneratedContext="";
 const $=id=>document.getElementById(id);
 const LOCAL_CONFIG_KEY="companhia-llama-server-v1";
@@ -42,12 +42,12 @@ async function requestLocalAI(messages,systemPrompt,options={}){
     compact.push({role:recent[i].role,content:excerpt});
     historyBudget-=excerpt.length;
   }
-  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+  let response;try{response=await fetch(endpoint,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
     chat_template_kwargs:{enable_thinking:false},
     temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||96,112),stream:false
-  }),signal:AbortSignal.timeout(options.timeout||60000)});
+  }),signal:AbortSignal.timeout(options.timeout||60000)});}catch(error){if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("O Qwen local não respondeu dentro do tempo esperado. Confira se o llama-server continua ativo no Termux.");if(error instanceof TypeError)throw Error("O navegador não conseguiu concluir o POST para o Qwen local. Verifique a permissão de rede local/CORS e use Testar conexão na página da IA local.");throw error;}
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
   const content=data.choices?.[0]?.message?.content;
@@ -694,17 +694,17 @@ if(active===conversationId){$("chat-title").textContent=chat.title;renderChats()
 }
 if(active===conversationId)addMessage(saved);
 const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">Pensando...</div>';
-if(active===conversationId){typing.id="typing";$("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;}
+if(active===conversationId){typing.id="typing";$("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;}const setTyping=message=>{const bubble=typing.querySelector(".bubble");if(bubble)bubble.textContent=message;};setTyping("Carregando histórico...");
 const hist=await db.from("messages").select("role,content,metadata").eq("conversation_id",conversationId).order("sequence_no",{ascending:false}).limit(40);
 if(hist.error)throw hist.error;
-const history=(hist.data||[]).reverse();const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=buildGeneratedContextPrompt(contextMessage?.content);const msgs=history.filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
-const session=await db.auth.getSession(),token=session.data.session?.access_token;
+const history=(hist.data||[]).reverse();setTyping("Recuperando o contexto da conversa...");const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=buildGeneratedContextPrompt(contextMessage?.content);const msgs=history.filter(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context").map(m=>({role:m.role,content:m.content}));
+setTyping("Consultando a memória da conversa...");const session=await db.auth.getSession(),token=session.data.session?.access_token;
 if(!token)throw Error("Sessão expirada. Entre novamente.");
 const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=buildMemoryPrompt(latestMemory);
 
     const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-const result=await requestLocalAI(msgs,systemPrompt,{character});
-const answer=result.content||"Não recebi resposta.";
+setTyping("Enviando a mensagem ao Qwen no Termux...");const result=await requestLocalAI(msgs,systemPrompt,{character});
+const answer=result.content||"Não recebi resposta.";setTyping("Resposta recebida. Salvando...");
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
 const updatedAt=new Date().toISOString();
 await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversationId).eq("user_id",userId);
