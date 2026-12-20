@@ -10,7 +10,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const endpoint=getLocalEndpoint();
   let savedConfig={};try{savedConfig=JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY)||"{}")}catch{}
   const character=Object.prototype.hasOwnProperty.call(options,"character")?options.character:activeCharacter;
-  const isOrihime=!character||/orihime/i.test(character.display_name||"");
+  const isOrihime=!character;
   const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
   const languageRule="Responda sempre em português brasileiro natural. Entenda mensagens em outros idiomas, mas responda em português.";
   const behaviorRule="Interprete a personagem com personalidade, iniciativa e espontaneidade. Reaja diretamente ao usuário, tenha opiniões, desejos, humor e iniciativa coerentes. Não transforme a conversa em respostas genéricas.";
