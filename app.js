@@ -11,7 +11,8 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   let savedConfig={};try{savedConfig=JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY)||"{}")}catch{}
   const isOrihime=!!activeCharacter&&/orihime/i.test(activeCharacter.display_name||"");
   const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
-  const finalSystem=[String(systemPrompt||"").slice(0,5200),configuredPersona?"PERSONALIDADE CENTRAL DA ORIHIME (priorize esta caracterização nas conversas com Orihime):\\n"+configuredPersona.slice(0,2600):""].filter(Boolean).join("\\n\\n");
+  const languageRule="REGRA OBRIGATÓRIA DE IDIOMA: responda sempre e exclusivamente em português brasileiro natural. Nunca responda em inglês ou em outro idioma, mesmo que fichas, nomes de campos, histórico ou instruções anteriores contenham trechos em outra língua. Preserve apenas nomes próprios e termos técnicos quando necessário. Se receber uma mensagem em inglês, compreenda-a e responda em português brasileiro.";
+  const finalSystem=[languageRule,String(systemPrompt||"").slice(0,5200),configuredPersona?"PERSONALIDADE CENTRAL DA ORIHIME (priorize esta caracterização nas conversas com Orihime):\\n"+configuredPersona.slice(0,2600):""].filter(Boolean).join("\\n\\n");
   const compact=(messages||[]).slice(-8).map(m=>({role:m.role,content:String(m.content||"").slice(-1600)}));
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
