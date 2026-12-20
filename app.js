@@ -14,7 +14,7 @@ async function requestCloudAI(messages,systemPrompt,options={}){
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":PUBLIC_KEY},
       body:JSON.stringify(body),
-      signal:AbortSignal.timeout(options.timeout||130000)
+      signal:AbortSignal.timeout(options.timeout||60000)
     });
   }catch(error){
     if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("A ZIA demorou mais que o limite permitido. Tente novamente.");
@@ -127,7 +127,7 @@ async function regenerateResponse(article){
 
     const contextResult=await db.from("messages").select("content").eq("conversation_id",conversationId).eq("user_id",userId).eq("metadata->>kind","generated_context").order("sequence_no",{ascending:false}).limit(1).maybeSingle();if(contextResult.error)throw contextResult.error;const contextMessage=contextResult.data;const generatedContextPrompt=buildGeneratedContextPrompt(contextMessage?.content);
     const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n")+memoryPrompt;
-    const result=await requestCloudAI(messages,systemPrompt,{character});
+    const result=await requestCloudAI(messages,systemPrompt,{character,timeout:55000});
     const answer=result.content||"Não recebi resposta.";
     const state=responseVersions(target.data);const versions=[...state.versions,{content:answer,model:result.model||null}];const index=versions.length-1;
     const metadata={...state.metadata,model:result.model||null,response_versions:versions,active_response_version:index};
@@ -676,26 +676,28 @@ function buildCategoryInstructions(character){
   lines.push("5. Não escreva falas, pensamentos, sentimentos, decisões ou ações pelo usuário.");
   return lines.join("\n");
 }
-async function send(text){
+async function send(text,options={}){
 if(busy||!text.trim()||!active||!user)return;
 busy=true;$("send").disabled=true;
 const conversationId=active,userId=user.id,conversationInstructions=[...instructions];
 const character=activeCharacter?JSON.parse(JSON.stringify(activeCharacter)):null;
 const isInstruction=text.trim().startsWith("{")&&text.trim().endsWith("}");
+let savedUserMessageId=options.existingMessage?.id||null;
 try{
-const saved=await save("user",text,isInstruction?{kind:"instruction"}:{},conversationId,userId);
+const saved=options.existingMessage||await save("user",text,isInstruction?{kind:"instruction"}:{},conversationId,userId);
+savedUserMessageId=saved.id||savedUserMessageId;
 if(isInstruction){
 const instruction=text.trim().slice(1,-1).trim();
 if(active===conversationId){instructions.push(instruction);const note=document.createElement("div");note.className="instruction-note";note.textContent="✧ Orientação recebida para esta conversa";$("messages").appendChild(note);$("messages").scrollTop=$("messages").scrollHeight;toast("Entendi. Vou considerar nas próximas respostas.");}
 return;
 }
 const chat=chats.find(c=>c.id===conversationId);
-if(chat&&chat.title==="Nova conversa"){
+if(!options.existingMessage&&chat&&chat.title==="Nova conversa"){
 chat.title=text.replace(/\s+/g," ").slice(0,48);
 await db.from("conversations").update({title:chat.title,updated_at:new Date().toISOString()}).eq("id",conversationId).eq("user_id",userId);
 if(active===conversationId){$("chat-title").textContent=chat.title;renderChats();}
 }
-if(active===conversationId)addMessage(saved);
+if(active===conversationId&&!options.existingMessage)addMessage(saved);
 const typing=document.createElement("article");typing.className="message assistant";typing.innerHTML='<div class="avatar">✦</div><div class="bubble typing">Pensando...</div>';
 if(active===conversationId){typing.id="typing";$("messages").appendChild(typing);$("messages").scrollTop=$("messages").scrollHeight;}const setTyping=message=>{const bubble=typing.querySelector(".bubble");if(bubble)bubble.textContent=message;};setTyping("Carregando histórico...");
 const hist=await db.from("messages").select("role,content,metadata").eq("conversation_id",conversationId).order("sequence_no",{ascending:false}).limit(40);
@@ -706,7 +708,7 @@ if(!token)throw Error("Sessão expirada. Entre novamente.");
 const freshMemoryResult=await db.from("conversations").select("memory_summary").eq("id",conversationId).eq("user_id",userId).maybeSingle();if(freshMemoryResult.error)throw freshMemoryResult.error;const latestMemory=freshMemoryResult.data?.memory_summary||chat?.memory_summary||"";if(chat&&latestMemory)chat.memory_summary=latestMemory;const memoryPrompt=buildMemoryPrompt(latestMemory);
 
     const systemPrompt=buildConversationIdentity(character)+buildRoleplayDirection(character)+memoryPrompt+generatedContextPrompt+"\n\nInstruções adicionais desta conversa: "+conversationInstructions.join("\n");
-setTyping("Consultando a ZIA...");const result=await requestCloudAI(msgs,systemPrompt,{character,timeout:130000});
+setTyping("Consultando a ZIA...");const result=await requestCloudAI(msgs,systemPrompt,{character,timeout:55000});
 const answer=result.content||"Não recebi resposta.";setTyping("Resposta recebida. Salvando...");
 const assistant=await save("assistant",answer,{model:result.model||null},conversationId,userId);
 const updatedAt=new Date().toISOString();
@@ -714,9 +716,10 @@ await db.from("conversations").update({updated_at:updatedAt}).eq("id",conversati
 if(chat){chat.updated_at=updatedAt;chats.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));}
 if(active===conversationId){typing.remove();addMessage(assistant);$("messages").scrollTop=$("messages").scrollHeight;renderChats();}
 updateConversationMemory(conversationId,userId,token);
-}catch(x){if(active===conversationId){$("typing")?.remove();const failure=document.createElement("div");failure.className="instruction-note";failure.textContent="Não consegui gerar a resposta: "+(x?.message||"erro desconhecido")+". Sua mensagem continua salva. Corrija a conexão e tente enviá-la novamente.";failure.setAttribute("role","alert");$("messages").appendChild(failure);$("messages").scrollTop=$("messages").scrollHeight;}toast(x.message||"Falha ao enviar");}
+}catch(x){if(active===conversationId){$("typing")?.remove();const failure=document.createElement("div");failure.className="instruction-note";failure.setAttribute("role","alert");failure.append(document.createTextNode("Não consegui gerar a resposta: "+(x?.message||"erro desconhecido")+". Sua mensagem continua salva. "));if(savedUserMessageId){const retry=document.createElement("button");retry.type="button";retry.className="retry-send-button";retry.dataset.retryMessageId=savedUserMessageId;retry.textContent="↻ Reenviar mensagem";failure.append(retry);} $("messages").appendChild(failure);$("messages").scrollTop=$("messages").scrollHeight;}toast(x.message||"Falha ao enviar");}
 finally{busy=false;$("send").disabled=false;if(active===conversationId)$("prompt").focus();}
 }
+$("messages").addEventListener("click",async event=>{const button=event.target.closest("[data-retry-message-id]");if(!button||busy)return;button.disabled=true;button.textContent="Reenviando...";try{const result=await db.from("messages").select("id,content,metadata").eq("id",button.dataset.retryMessageId).eq("conversation_id",active).eq("user_id",user.id).single();if(result.error)throw result.error;await send(result.data.content,{existingMessage:result.data});}catch(error){button.disabled=false;button.textContent="↻ Reenviar mensagem";toast(error.message||"Não foi possível reenviar.");}});
 $("new-chat").onclick=newChat;$("restart-chat").onclick=restartConversation;$("composer").onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=="send")return;let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const field=e.currentTarget,start=field.selectionStart,end=field.selectionEnd;field.setRangeText("\n",start,end,"end");field.dispatchEvent(new Event("input",{bubbles:true}));}});$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
 async function restartConversation(){
   if(busy||!active||!user)return;
