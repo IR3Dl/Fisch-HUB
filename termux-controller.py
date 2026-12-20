@@ -36,13 +36,13 @@ def start_server():
         _log_handle = open(LOG, "a", buffering=1)
         _process = subprocess.Popen(
             [str(BINARY), "-m", str(MODEL), "--host", "127.0.0.1",
-             "--port", "8080", "-c", "3072", "-np", "1", "-t", "3",
-             "-n", "192", "--jinja"],
+             "--port", "8080", "-c", "1024", "-np", "1", "-t", "4",
+             "-n", "96", "--jinja"],
             cwd=str(LLAMA), stdout=_log_handle, stderr=subprocess.STDOUT,
             start_new_session=True
         )
         pid = _process.pid
-    time.sleep(1.2)
+    time.sleep(2.5)
     if _process.poll() is not None:
         return {"ok": False, "running": False, "error": "O llama-server encerrou ao iniciar. Confira ~/llama.cpp/llama-server.log"}
     return {"ok": True, "running": True, "pid": pid}
