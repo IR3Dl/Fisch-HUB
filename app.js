@@ -381,7 +381,7 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
       toast("Ficha preenchida! Não encontrei uma imagem pública para esse nome.");
     }
   }catch(e){
-    const message=e?.name==="TimeoutError"?"A IA demorou mais de 65 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
+    const message=e?.name==="TimeoutError"?"A IA demorou mais de 115 segundos para responder. Tente novamente.":(e.message||"Falha desconhecida.");
     if($("auto-fill-status"))$("auto-fill-status").textContent="Não foi possível preencher: "+message;
     toast("Preenchimento automático: "+message);
   }finally{
