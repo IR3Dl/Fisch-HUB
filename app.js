@@ -84,6 +84,7 @@ async function selectResponseVersion(article,direction){
     refreshResponseControls(article,metadata,version.content);
     await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",active).eq("user_id",user.id);
     const chat=chats.find(c=>c.id===active);if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;}
+    if(!$("memory-modal").classList.contains("hidden")){$("memory-summary-view").value="";$("memory-status").textContent="O resumo foi invalidado porque o histórico mudou. Será reconstruído somente com as mensagens que continuam salvas.";}
   }catch(error){toast(error.message||"Não foi possível trocar a versão.");}
   finally{busy=false;}
 }
@@ -134,6 +135,7 @@ async function regenerateResponse(article){
     refreshResponseControls(article,metadata,answer);
     await db.from("conversations").update({updated_at:new Date().toISOString(),memory_summary:"",memory_last_sequence:0,memory_updated_at:null}).eq("id",conversationId).eq("user_id",userId);
     if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;chat.updated_at=new Date().toISOString();}
+    if(!$("memory-modal").classList.contains("hidden")){$("memory-summary-view").value="";$("memory-status").textContent="Resumo reiniciado. Será reconstruído somente com as mensagens preservadas.";}
     updateConversationMemory(conversationId,userId,token);
   }catch(error){toast(error.message||"Falha ao regenerar a resposta.");}
   finally{busy=false;$("send").disabled=false;if(regen){regen.disabled=false;regen.textContent="↻ Regenerar";}}
@@ -166,11 +168,25 @@ async function deleteMessage(article){
     if(reset.error)throw reset.error;
     const chat=chats.find(c=>c.id===conversationId);
     if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;}
+    if(!$("memory-modal").classList.contains("hidden")){$("memory-summary-view").value="";$("memory-status").textContent="Resumo apagado. Será reconstruído somente com as mensagens que continuam salvas.";}
     if(active===conversationId)await openChat(conversationId);
     toast("Mensagem e histórico posterior apagados. A IA não receberá esse trecho.");
   }catch(error){toast(error.message||"Não foi possível apagar as mensagens.");}
   finally{busy=false;}
 }
+async function openMemoryViewer(){
+  if(!active||!user)return;
+  const conversationId=active,status=$("memory-status"),view=$("memory-summary-view");
+  view.value="";status.textContent="Carregando o resumo salvo...";
+  $("memory-modal").classList.remove("hidden");
+  const result=await db.from("conversations").select("memory_summary,memory_last_sequence,memory_updated_at").eq("id",conversationId).eq("user_id",user.id).single();
+  if(result.error){status.textContent="Não foi possível carregar a memória: "+result.error.message;return;}
+  const summary=String(result.data.memory_summary||"").trim();view.value=summary;
+  if(summary){const when=result.data.memory_updated_at?new Date(result.data.memory_updated_at).toLocaleString("pt-BR"):"horário não disponível";status.textContent="Resumo salvo automaticamente · atualizado em "+when+" · até a mensagem #"+(result.data.memory_last_sequence||0)+".";}
+  else status.textContent="Ainda não há resumo consolidado. O histórico completo das mensagens continua salvo; o resumo aparece automaticamente conforme a conversa avança.";
+}
+$("show-memory").onclick=openMemoryViewer;
+$("close-memory").onclick=()=>$("memory-modal").classList.add("hidden");
 function welcome(){$("messages").innerHTML='<div class="welcome"><div class="welcome-logo">✦</div><h2>Por onde começamos?</h2><p>Me conta o que está passando pela sua cabeça.</p></div>'}
 function authView(){$("auth").classList.remove("hidden");$("app").classList.add("hidden")}function appView(){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("user-email").textContent=user.email||""}
 $("auth-form").onsubmit=async e=>{e.preventDefault();let b=$("auth-submit");b.disabled=true;try{let r=signup?await db.auth.signUp({email:$("email").value.trim(),password:$("password").value}):await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(signup&&!r.data.session){$("auth-error").textContent="Conta criada! Confirme pelo e-mail.";return}user=r.data.user;appView();await loadChats()}catch(x){$("auth-error").textContent=x.message}finally{b.disabled=false;b.textContent=signup?"Criar conta":"Entrar"}};
@@ -203,7 +219,7 @@ function buildUserRoleplayPrompt(profile){
 function buildRoleplayDirection(character){
   const multi=!!character?.personality?.multiple_enabled;
   const names=Array.isArray(character?.personality?.extra_character_names)?character.personality.extra_character_names.map(x=>String(x||"").trim()).filter(Boolean):[];
-  return "\n\nDIREÇÃO NARRATIVA:\n"+
+  const categoryInstructions=buildCategoryInstructions(character);\n  return "\n\nDIREÇÃO NARRATIVA:\n"+
     "1. Mantenha continuidade rigorosa: local, tempo, posições, roupas, objetos, quem está presente, ações em andamento, relações, promessas e consequências. Não reinicie nem contradiga fatos já estabelecidos.\n"+
     "2. Diferencie fatos de hipóteses. Perguntas como 'e se...', imaginações, receios e brincadeiras não fazem algo acontecer. Responda à hipótese sem alterar a cena; só trate como fato o que foi declarado ou estabelecido narrativamente.\n"+
     "3. Interprete a personagem conforme a ficha atual e TODAS as categorias selecionadas. Faça cada traço aparecer em atitudes, escolhas, voz, humor, iniciativa e reações. Combine os traços sem reduzi-la a caricatura.\n"+
@@ -212,7 +228,7 @@ function buildRoleplayDirection(character){
     "6. Cada personagem mantém voz, personalidade, objetivos e conhecimentos próprios. Não introduza alguém como presente sem uma entrada ou transição coerente.\n"+
     "7. Responda diretamente à última mensagem, sem abandonar ações anteriores por causa de comentários laterais. Faça mudanças de local, tempo, roupa ou atividade com transições claras.\n"+
     "8. Use português brasileiro natural, diálogos claros e parágrafos completos. Evite enrolação, bordões repetidos, resumos desnecessários e explicações fora da história.\n"+
-    "Personagem principal: "+(character?.display_name||"não definida")+". Elenco múltiplo: "+(multi?"ativado":"desativado")+". Personagens extras: "+(names.join(", ")||"nenhuma")+". Interprete NPCs que o usuário adicionar explicitamente, sem transformar o usuário em um deles.";
+    "Personagem principal: "+(character?.display_name||"não definida")+". Elenco múltiplo: "+(multi?"ativado":"desativado")+". Personagens extras: "+(names.join(", ")||"nenhuma")+". Interprete NPCs que o usuário adicionar explicitamente, sem transformar o usuário em um deles."+\n    (categoryInstructions?"\\n\\n"+categoryInstructions:"");
 }
 async function openUserProfile(){
   if(!user)return;
@@ -550,6 +566,7 @@ async function updateConversationMemory(conversationId,userId,token){
     if(update.error)throw update.error;
     const chat=chats.find(c=>c.id===conversationId);
     if(chat){chat.memory_summary=summary;chat.memory_last_sequence=lastSequence;chat.memory_updated_at=new Date().toISOString();}
+    if(!$("memory-modal").classList.contains("hidden")&&active===conversationId)await openMemoryViewer();
   }catch(error){
     const chat=chats.find(c=>c.id===conversationId);
     if(chat)chat.memory_error=true;
