@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111018">
+<title>Companhia IA · Modo local</title>
+<style>
+:root{color-scheme:dark;--bg:#111018;--panel:#1b1924;--panel2:#242130;--line:#373244;--text:#f4f0fa;--muted:#aaa3b7;--accent:#c79cff;--user:#44345f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:2;background:#111018ed;border-bottom:1px solid var(--line);padding:14px max(16px,calc((100vw - 900px)/2));backdrop-filter:blur(12px)}
+.brand{font-weight:750;font-size:17px}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:12px}
+main{max-width:900px;margin:auto;padding:18px 14px 130px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+button,select,input,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+button{cursor:pointer;font-weight:650}button.primary{background:#8e62c9;border-color:#8e62c9;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;color:var(--muted);font-size:13px;margin:8px 0 5px}input,textarea,select{width:100%}textarea{resize:vertical;min-height:72px}
+#status{font-size:13px;color:var(--muted);margin-top:10px;white-space:pre-wrap}.bar{height:7px;background:#332e3d;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#messages{display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:var(--user)}.assistant{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}.who{font-size:11px;color:var(--muted);margin-bottom:4px}
+.composer{position:fixed;bottom:0;left:0;right:0;background:#111018ed;border-top:1px solid var(--line);padding:12px max(12px,calc((100vw - 900px)/2));backdrop-filter:blur(12px)}.composer-inner{max-width:900px;margin:auto;display:flex;gap:8px;align-items:end}.composer textarea{min-height:48px;max-height:140px}.composer button{height:48px;min-width:54px}
+.notice{font-size:12px;color:var(--muted);line-height:1.45}.hidden{display:none!important}
+@media(max-width:600px){main{padding:12px 10px 125px}.panel{padding:12px}.msg{max-width:94%}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ Companhia <span>IA</span> · Modo local</div><div class="sub">Modelo executado no navegador, sem API de terceiros</div></header>
+<main>
+<section class="panel">
+ <div class="row"><div><b>Modelo local</b><div class="sub">Qwen2.5 0.5B · quantizado</div></div><button id="load" class="primary">Carregar IA</button></div>
+ <div id="status" role="status">Aguardando. A primeira carga baixa os arquivos do modelo e pode levar alguns minutos.</div><div class="bar"><i id="progress"></i></div>
+ <p class="notice">A geração acontece no seu aparelho e não usa créditos por mensagem. Requer navegador com WebGPU e memória suficiente. Em alguns celulares Android, o WebGPU pode falhar ou ficar lento. O modelo é pequeno e pode responder pior que modelos grandes. A página não promete uso infinito de recursos do aparelho.</p>
+</section>
+<section class="panel">
+ <label for="character">Nome da personagem (opcional)</label><input id="character" maxlength="80" placeholder="Ex.: Orihime, Yoruichi, personagem original">
+ <label for="persona">Personalidade e instruções da personagem</label><textarea id="persona" maxlength="5000" placeholder="Descreva personalidade, cenário, jeito de falar e regras de continuidade."></textarea>
+ <div class="row"><button id="savePersona">Salvar personagem neste aparelho</button><button id="clear">Limpar conversa</button></div>
+</section>
+<section id="messages" aria-live="polite"><div class="msg assistant"><div class="who">Companhia IA</div>Carregue o modelo para começar. Esta é uma experiência local experimental.</div></section>
+</main>
+<form class="composer" id="form"><div class="composer-inner"><textarea id="prompt" placeholder="Escreva sua mensagem..." maxlength="6000" required></textarea><button id="send" class="primary" disabled>Enviar</button></div></form>
+<script type="module">
+import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm@0.2.89";
+const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+const $=id=>document.getElementById(id);
+let engine=null,busy=false,history=[];
+const KEY="companhia-local-v1";
+function status(s){$("status").textContent=s}
+function add(role,content){const el=document.createElement("div");el.className="msg "+role;const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"Você":($("character").value.trim()||"Companhia IA");const body=document.createElement("div");body.textContent=content;el.append(who,body);$("messages").append(el);el.scrollIntoView({behavior:"smooth",block:"end"});}
+function systemPrompt(){const name=$("character").value.trim();const persona=$("persona").value.trim();return "Você é uma IA de roleplay em português brasileiro. Interprete a personagem de forma consistente, com voz própria, iniciativa narrativa e continuidade. Nunca invente falas, pensamentos ou decisões do usuário. Responda diretamente e evite metaexplicações. "+(name?"Personagem: "+name+". ":"")+(persona?"Instruções da personagem: "+persona:"");}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({character:$("character").value,persona:$("persona").value,history}));}catch{}}
+function restore(){try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");$("character").value=v.character||"";$("persona").value=v.persona||"";history=Array.isArray(v.history)?v.history:[];for(const m of history)add(m.role==="user"?"user":"assistant",m.content);}catch{}}
+$("load").onclick=async()=>{if(engine)return;const b=$("load");b.disabled=true;status("Verificando WebGPU…");try{if(!("gpu" in navigator))throw Error("Este navegador não disponibiliza WebGPU. Tente Chrome atualizado; se não funcionar, este aparelho não consegue executar este modo local.");engine=await CreateMLCEngine(MODEL,{initProgressCallback:r=>{status(r.text||"Preparando modelo…");$("progress").style.width=Math.round((r.progress||0)*100)+"%";}});status("IA carregada! As respostas serão geradas no seu aparelho.");$("send").disabled=false;b.textContent="IA carregada";}catch(e){engine=null;status("Não foi possível carregar: "+(e?.message||String(e)));b.disabled=false;}};
+$("savePersona").onclick=()=>{persist();status("Personagem e conversa salvos neste navegador.");};
+$("clear").onclick=()=>{history=[];$("messages").innerHTML="";persist();add("assistant","Conversa limpa. A personagem continua configurada.");};
+$("form").onsubmit=async e=>{e.preventDefault();const text=$("prompt").value.trim();if(!text||!engine||busy)return;busy=true;$("send").disabled=true;$("prompt").value="";add("user",text);history.push({role:"user",content:text});const pending=document.createElement("div");pending.className="msg assistant";pending.textContent="Pensando…";$("messages").append(pending);try{const messages=[{role:"system",content:systemPrompt()},...history.slice(-18)];const result=await engine.chat.completions.create({messages,temperature:0.85,top_p:0.9,max_tokens:700});const answer=result.choices?.[0]?.message?.content?.trim()||"Não consegui gerar uma resposta.";pending.remove();add("assistant",answer);history.push({role:"assistant",content:answer});persist();}catch(err){pending.remove();add("assistant","Erro ao gerar resposta: "+(err?.message||String(err)));}finally{busy=false;$("send").disabled=!engine;$("prompt").focus();}};
+restore();
+</script>
+</body>
+</html>
