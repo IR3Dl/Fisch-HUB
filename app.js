@@ -8,10 +8,14 @@ function getLocalEndpoint(){
 }
 async function requestLocalAI(messages,systemPrompt,options={}){
   const endpoint=getLocalEndpoint();
-  const compact=(messages||[]).slice(-8).map(m=>({role:m.role,content:String(m.content||"").slice(-2200)}));
+  let savedConfig={};try{savedConfig=JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY)||"{}")}catch{}
+  const isOrihime=!!activeCharacter&&/orihime/i.test(activeCharacter.display_name||"");
+  const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
+  const finalSystem=[String(systemPrompt||"").slice(0,5200),configuredPersona?"PERSONALIDADE CENTRAL DA ORIHIME (priorize esta caracterização nas conversas com Orihime):\\n"+configuredPersona.slice(0,2600):""].filter(Boolean).join("\\n\\n");
+  const compact=(messages||[]).slice(-8).map(m=>({role:m.role,content:String(m.content||"").slice(-1600)}));
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
-    messages:[{role:"system",content:String(systemPrompt||"").slice(0,6500)},...compact],
+    messages:[{role:"system",content:finalSystem},...compact],
     temperature:0.85,top_p:0.9,max_tokens:options.maxTokens||700,stream:false
   }),signal:AbortSignal.timeout(options.timeout||130000)});
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
