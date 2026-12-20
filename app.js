@@ -219,7 +219,8 @@ function buildUserRoleplayPrompt(profile){
 function buildRoleplayDirection(character){
   const multi=!!character?.personality?.multiple_enabled;
   const names=Array.isArray(character?.personality?.extra_character_names)?character.personality.extra_character_names.map(x=>String(x||"").trim()).filter(Boolean):[];
-  const categoryInstructions=buildCategoryInstructions(character);\n  return "\n\nDIREÇÃO NARRATIVA:\n"+
+  const categoryInstructions=buildCategoryInstructions(character);
+  return "\n\nDIREÇÃO NARRATIVA:\n"+
     "1. Mantenha continuidade rigorosa: local, tempo, posições, roupas, objetos, quem está presente, ações em andamento, relações, promessas e consequências. Não reinicie nem contradiga fatos já estabelecidos.\n"+
     "2. Diferencie fatos de hipóteses. Perguntas como 'e se...', imaginações, receios e brincadeiras não fazem algo acontecer. Responda à hipótese sem alterar a cena; só trate como fato o que foi declarado ou estabelecido narrativamente.\n"+
     "3. Interprete a personagem conforme a ficha atual e TODAS as categorias selecionadas. Faça cada traço aparecer em atitudes, escolhas, voz, humor, iniciativa e reações. Combine os traços sem reduzi-la a caricatura.\n"+
@@ -228,7 +229,8 @@ function buildRoleplayDirection(character){
     "6. Cada personagem mantém voz, personalidade, objetivos e conhecimentos próprios. Não introduza alguém como presente sem uma entrada ou transição coerente.\n"+
     "7. Responda diretamente à última mensagem, sem abandonar ações anteriores por causa de comentários laterais. Faça mudanças de local, tempo, roupa ou atividade com transições claras.\n"+
     "8. Use português brasileiro natural, diálogos claros e parágrafos completos. Evite enrolação, bordões repetidos, resumos desnecessários e explicações fora da história.\n"+
-    "Personagem principal: "+(character?.display_name||"não definida")+". Elenco múltiplo: "+(multi?"ativado":"desativado")+". Personagens extras: "+(names.join(", ")||"nenhuma")+". Interprete NPCs que o usuário adicionar explicitamente, sem transformar o usuário em um deles."+\n    (categoryInstructions?"\\n\\n"+categoryInstructions:"");
+    "Personagem principal: "+(character?.display_name||"não definida")+". Elenco múltiplo: "+(multi?"ativado":"desativado")+". Personagens extras: "+(names.join(", ")||"nenhuma")+". Interprete NPCs que o usuário adicionar explicitamente, sem transformar o usuário em um deles."+
+    (categoryInstructions?"\n\n"+categoryInstructions:"");
 }
 async function openUserProfile(){
   if(!user)return;
