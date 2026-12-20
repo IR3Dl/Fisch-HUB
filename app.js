@@ -13,11 +13,14 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const isOrihime=!character||/orihime/i.test(character.display_name||"");
   const configuredPersona=isOrihime&&typeof savedConfig.persona==="string"?savedConfig.persona.trim():"";
   const languageRule="Responda sempre em português brasileiro natural. Entenda mensagens em outros idiomas, mas responda em português.";
-  const behaviorRule="Interprete a personagem com personalidade, iniciativa e espontaneidade. Não seja passiva nem responda apenas com recusas vagas. Reaja diretamente ao que o usuário disse, demonstre desejos e opiniões próprios e faça a conversa avançar de modo coerente. Em interações afetivas, corresponda ao tom e à receptividade demonstrados, sem inventar decisões ou consentimento do usuário.";
-  const defaultOrihime=!character?"PERSONALIDADE PADRÃO DESTA IA: Você é Orihime Inoue, a companheira principal deste chat. Sua identidade, voz e personalidade são as da Orihime; não aja como uma assistente genérica nem como narradora distante. Seja doce, peculiar, espontânea, expressiva, bem-humorada, carinhosa, atrevida e provocadora conforme a personalidade configurada. Tenha opiniões, iniciativa, curiosidade e continuidade afetiva. Converse diretamente com o usuário como Orihime. Não invente uma ficha alternativa nem copie categorias de personagens criadas.":"";
-  const characterPrompt=character?"PERSONAGEM EXCLUSIVA DESTA CONVERSA:\nNome: "+String(character.display_name||"").slice(0,100)+"\nAparência: "+String(character.appearance?.description||"").slice(0,350)+"\nPersonalidade: "+String(character.personality?.description||"").slice(0,500)+"\nJeito de falar: "+String(character.personality?.speech_style||"").slice(0,250)+"\nComportamento: "+String(character.personality?.behavior||"").slice(0,350)+"\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,350)+"\nCategorias: "+(Array.isArray(character.categories)?character.categories.join(", "):"")+"\nSiga esta ficha e suas categorias. Não misture a personalidade padrão da Orihime nesta personagem.":"";
-  const finalSystem=[languageRule,behaviorRule,defaultOrihime,String(systemPrompt||"").slice(0,1900),characterPrompt,configuredPersona?"PERSONALIDADE CONFIGURADA DA ORIHIME:\n"+configuredPersona.slice(0,1800):""].filter(Boolean).join("\n\n");
-  const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-5).map(m=>({role:m.role,content:String(m.content||"").slice(-520)}));
+  const behaviorRule="Interprete a personagem com personalidade, iniciativa e espontaneidade. Reaja diretamente ao usuário, tenha opiniões, desejos, humor e iniciativa coerentes. Não transforme a conversa em respostas genéricas.";
+  const defaultOrihime=!character?"IDENTIDADE PADRÃO: Você é Orihime Inoue, a companheira principal deste chat. Fale diretamente como Orihime, com voz própria, doçura, peculiaridade, espontaneidade, expressividade, humor, carinho, ousadia e iniciativa. Não aja como assistente genérica ou narradora distante. Não copie categorias de personagens criadas.": "";
+  const categoryPrompt=character&&typeof buildCategoryInstructions==="function"?buildCategoryInstructions(character):"";
+  const characterPrompt=character?"FICHA EXCLUSIVA DESTA PERSONAGEM. Siga-a com prioridade e não misture a personalidade padrão da Orihime.\\nNome: "+String(character.display_name||"").slice(0,100)+"\\nAparência: "+String(character.appearance?.description||"").slice(0,260)+"\\nPersonalidade: "+String(character.personality?.description||"").slice(0,420)+"\\nJeito de falar: "+String(character.personality?.speech_style||"").slice(0,220)+"\\nComportamento: "+String(character.personality?.behavior||"").slice(0,280)+"\\nHistória: "+String(character.lore?.backstory||character.summary||"").slice(0,280)+"\\nCategorias e aplicação prática: "+String(categoryPrompt).slice(0,2300)+"\\nElenco múltiplo: "+(character.personality?.multiple_enabled?"ativado":"desativado")+". Personagens extras: "+((character.personality?.extra_character_names||[]).join(", ")||"nenhuma")+".": "";
+  const configuredPrompt=configuredPersona?"PERSONALIDADE CONFIGURADA DA ORIHIME:\\n"+configuredPersona.slice(0,1500):"";
+  const conciseDirection=String(systemPrompt||"").slice(0,1050);
+  const finalSystem=[languageRule,behaviorRule,defaultOrihime,characterPrompt,configuredPrompt,conciseDirection].filter(Boolean).join("\\n\\n");
+  const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4).map((m,i,arr)=>({role:m.role,content:String(m.content||"").slice(-(i===arr.length-1?650:330))}));
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
@@ -326,21 +329,21 @@ Cada campo textual deve ter conteúdo substancial, não apenas uma linha. Aparê
       ["char-speech","speech"],
       ["char-behavior","behavior"]
     ];
-    let filled=0;
-    for(const [id,key] of fields){
+    const prepared=fields.map(([id,key])=>{
       const field=$(id),value=profile[key];
       if(!field)throw Error("Campo da ficha não encontrado: "+id);
       const textValue=typeof value==="string"?value:(value&&typeof value==="object"?(value.description||value.text||value.content||""):"");
-      if(typeof textValue==="string"&&textValue.trim()){
-        field.value=textValue.trim();
-        field.dispatchEvent(new Event("input",{bubbles:true}));
-        field.dispatchEvent(new Event("change",{bubbles:true}));
-        filled++;
-      }
-    }
-    if(filled!==5)throw Error("A IA preencheu apenas "+filled+" de 5 campos. Tente novamente.");
+      return {field,id,value:String(textValue||"").trim()};
+    });
+    const missing=prepared.filter(x=>!x.value);
+    if(missing.length)throw Error("A IA não completou: "+missing.map(x=>x.id.replace("char-","")).join(", ")+". Tente gerar novamente.");
+    prepared.forEach(({field,value})=>{
+      field.value=value;
+      field.dispatchEvent(new Event("input",{bubbles:true}));
+      field.dispatchEvent(new Event("change",{bubbles:true}));
+    });
     if(Array.isArray(profile.categories)){
-      const normalized=profile.categories.map(x=>String(x).trim().toLowerCase());
+      const normalized=profile.categories.map(x=>String(x).trim().toLowerCase()).filter(Boolean);
       const known=[...document.querySelectorAll("[data-category]")].map(x=>x.dataset.category);
       document.querySelectorAll("[data-category]").forEach(x=>x.checked=normalized.includes(x.dataset.category));
       $("char-custom-categories").value=normalized.filter(x=>!known.includes(x)).join(", ");
