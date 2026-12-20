@@ -68,7 +68,7 @@ def stop_server():
     return {"ok": True, "running": False}
 
 class Handler(BaseHTTPRequestHandler):
-    def headers(self):
+    def add_cors_headers(self):
         origin = self.headers.get("Origin", "")
         if origin == ORIGIN:
             self.send_header("Access-Control-Allow-Origin", ORIGIN)
@@ -80,13 +80,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.headers()
+        self.add_cors_headers()
         self.end_headers()
         self.wfile.write(body)
     def do_OPTIONS(self):
         if self.headers.get("Origin", "") != ORIGIN:
             return self.reply({"ok": False, "error": "Origem não autorizada"}, 403)
-        self.send_response(204); self.headers(); self.end_headers()
+        self.send_response(204); self.add_cors_headers(); self.end_headers()
     def do_GET(self):
         if self.path == "/status":
             return self.reply(status())
