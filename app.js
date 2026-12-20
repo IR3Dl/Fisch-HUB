@@ -706,7 +706,35 @@ updateConversationMemory(conversationId,userId,token);
 }catch(x){if(active===conversationId)$("typing")?.remove();toast(x.message||"Falha ao enviar");}
 finally{busy=false;$("send").disabled=false;if(active===conversationId)$("prompt").focus();}
 }
-$("new-chat").onclick=newChat;$("composer").onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=="send")return;let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const field=e.currentTarget,start=field.selectionStart,end=field.selectionEnd;field.setRangeText("\n",start,end,"end");field.dispatchEvent(new Event("input",{bubbles:true}));}});$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
+$("new-chat").onclick=newChat;$("restart-chat").onclick=restartConversation;$("composer").onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=="send")return;let t=$("prompt").value.trim();if(t&&!busy){$("prompt").value="";$("prompt").style.height="auto";send(t)}};$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const field=e.currentTarget,start=field.selectionStart,end=field.selectionEnd;field.setRangeText("\n",start,end,"end");field.dispatchEvent(new Event("input",{bubbles:true}));}});$("prompt").oninput=()=>{const field=$("prompt");field.style.height="auto";field.style.height=Math.min(field.scrollHeight,180)+"px";};
+async function restartConversation(){
+  if(busy||!active||!user)return;
+  if(!window.confirm("Reiniciar esta conversa? A primeira mensagem enviada pela personagem será preservada e todas as mensagens posteriores serão apagadas."))return;
+  const conversationId=active,userId=user.id;
+  const button=$("restart-chat");
+  busy=true;$("send").disabled=true;if(button)button.disabled=true;
+  try{
+    const pendingMemory=memoryPromises.get(conversationId);
+    if(pendingMemory)await pendingMemory;
+    memoryVersions.set(conversationId,(memoryVersions.get(conversationId)||0)+1);
+    const result=await db.from("messages").select("sequence_no,metadata").eq("conversation_id",conversationId).eq("user_id",userId).eq("role","assistant").order("sequence_no",{ascending:true});
+    if(result.error)throw result.error;
+    const opening=(result.data||[]).find(m=>m.metadata?.kind!=="instruction"&&m.metadata?.kind!=="generated_context");
+    if(!opening)throw Error("Esta conversa ainda não tem uma primeira mensagem da personagem para preservar.");
+    const removed=await db.from("messages").delete().eq("conversation_id",conversationId).eq("user_id",userId).gt("sequence_no",Number(opening.sequence_no));
+    if(removed.error)throw removed.error;
+    const reset=await db.from("conversations").update({memory_summary:"",memory_last_sequence:0,memory_updated_at:null,updated_at:new Date().toISOString()}).eq("id",conversationId).eq("user_id",userId);
+    if(reset.error)throw reset.error;
+    const chat=chats.find(c=>c.id===conversationId);
+    if(chat){chat.memory_summary="";chat.memory_last_sequence=0;chat.memory_updated_at=null;chat.updated_at=new Date().toISOString();}
+    if(active===conversationId)await openChat(conversationId);
+    toast("Conversa reiniciada. A primeira mensagem da personagem foi preservada! ✨");
+  }catch(error){
+    toast(error.message||"Não foi possível reiniciar a conversa.");
+  }finally{
+    busy=false;$("send").disabled=false;if(button)button.disabled=false;
+  }
+}
 $("archive-chat").onclick=async()=>{if(!active)return;let r=await db.from("conversations").update({is_archived:true}).eq("id",active).eq("user_id",user.id);if(r.error){toast(r.error.message);return}chats=chats.filter(c=>c.id!==active);active=null;await loadChats()};
 $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");$("signout").onclick=async()=>{await db.auth.signOut();user=null;active=null;authView()};
 (async()=>{let r=await db.auth.getSession();if(r.data.session){user=r.data.session.user;appView();await loadChats()}else authView();db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;authView()}})})();
