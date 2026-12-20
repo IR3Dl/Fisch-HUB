@@ -33,12 +33,27 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const conciseDirection=fullSystem?(rawDirection.length>6200?rawDirection.slice(0,4400)+"\n\n[CONTINUAÇÃO DO CONTEXTO]\n\n"+rawDirection.slice(-1700):rawDirection):rawDirection.slice(0,2300);
   const contextDirection=!fullSystem&&rawDirection.length>2300?(rawDirection.length<=4100?rawDirection.slice(2300):rawDirection.slice(-1800)):"";
   const userProfilePrompt=!fullSystem&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,500):"";
-  const finalSystem=[languageRule,behaviorRule,defaultOrihime,fullSystem?"":characterPrompt,configuredPrompt,userProfilePrompt,conciseDirection,contextDirection].filter(Boolean).join("\n\n");
-  const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4).map((m,i,arr)=>({role:m.role,content:String(m.content||"").slice(-(i===arr.length-1?650:330))}));
+  const assembledSystem=[languageRule,behaviorRule,defaultOrihime,fullSystem?"":characterPrompt,configuredPrompt,userProfilePrompt,conciseDirection,contextDirection].filter(Boolean).join("\n\n");
+  // Keep the character identity and latest instructions while reserving room for dialogue in a 4096-token context.
+  const finalSystem=assembledSystem.length>7600?assembledSystem.slice(0,5400)+"\n\n[CONTEXTO COMPLEMENTAR MAIS RECENTE]\n"+assembledSystem.slice(-2100):assembledSystem;
+  // Include more conversational turns than the old four-message window, with a bounded character budget.
+  const recent=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-8);
+  let historyBudget=2400;
+  const compact=[];
+  for(let i=0;i<recent.length;i++){
+    const message=recent[i];
+    const content=String(message.content||"");
+    const allowance=i===recent.length-1?700:Math.min(420,Math.max(180,Math.floor(historyBudget/Math.max(1,recent.length-i))));
+    const excerpt=content.length>allowance?content.slice(-allowance):content;
+    if(excerpt.length>historyBudget)continue;
+    compact.push({role:message.role,content:excerpt});
+    historyBudget-=excerpt.length;
+  }
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     model:"qwen-local",
     messages:[{role:"system",content:finalSystem},...compact],
-    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||192,224),stream:false
+    chat_template_kwargs:{enable_thinking:false},
+    temperature:0.78,top_p:0.88,repeat_penalty:1.12,frequency_penalty:0.15,max_tokens:Math.min(options.maxTokens||256,320),stream:false
   }),signal:AbortSignal.timeout(options.timeout||180000)});
   const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw.slice(0,300)}}}
   if(!response.ok)throw Error(data.error?.message||data.message||("Servidor local respondeu HTTP "+response.status));
