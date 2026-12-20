@@ -50,3 +50,8 @@ A função `chat-completion` exige JWT válido, verifica a identidade do usuári
 - Nunca coloque `service_role`, chaves secretas do Supabase ou `OPENROUTER_API_KEY` no código público.
 - A chave pública do Supabase pode aparecer no navegador; ela não substitui as políticas RLS.
 - Imagens de perfil aceitam URLs HTTP(S); prefira HTTPS.
+
+
+## Servidor local sob demanda
+
+O Qwen pode ser iniciado e encerrado pelo painel `local-ai.html` usando `termux-controller.py`. Consulte a seção “Configuração inicial no Termux” nessa página para instalar o controlador.
