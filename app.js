@@ -31,7 +31,7 @@ async function requestLocalAI(messages,systemPrompt,options={}){
   const rawDirection=String(systemPrompt||"");
   const fullSystem=!!options.fullSystemPrompt;
   const conciseDirection=fullSystem?rawDirection.slice(0,6200):rawDirection.slice(0,700);
-  const contextDirection=!fullSystem&&rawDirection.length>850?rawDirection.slice(-1250):"";
+  const contextDirection=!fullSystem&&rawDirection.length>700?rawDirection.slice(-1250):"";
   const userProfilePrompt=!fullSystem&&typeof buildUserRoleplayPrompt==="function"?buildUserRoleplayPrompt(userRoleplayProfile).slice(0,500):"";
   const finalSystem=[languageRule,behaviorRule,defaultOrihime,fullSystem?"":characterPrompt,configuredPrompt,userProfilePrompt,conciseDirection,contextDirection].filter(Boolean).join("\n\n");
   const compact=(messages||[]).filter(m=>m&&["user","assistant"].includes(m.role)).slice(-4).map((m,i,arr)=>({role:m.role,content:String(m.content||"").slice(-(i===arr.length-1?650:330))}));
@@ -493,7 +493,7 @@ $("confirm-context").onclick=()=>{const value=$("context-preview").value.trim();
 $("character-form").onsubmit=async e=>{
  e.preventDefault();if(!active||!user)return;
  const shouldStart=startRoleplayAfterSave;startRoleplayAfterSave=false;
- const payload={user_id:user.id,display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};
+ const payload={user_id:user.id,updated_at:new Date().toISOString(),display_name:$("char-name").value.trim(),summary:$("char-backstory").value.trim(),appearance:{description:$("char-appearance").value.trim()},personality:{description:$("char-personality").value.trim(),speech_style:$("char-speech").value.trim(),behavior:$("char-behavior").value.trim(),multiple_enabled:[...document.querySelectorAll("[data-category]:checked")].some(x=>x.dataset.category==="multiple"),extra_character_names:$("extra-character-names").value.split("\\n").map(x=>x.trim()).filter(Boolean)},lore:{backstory:$("char-backstory").value.trim()},categories:[...new Set([...document.querySelectorAll("[data-category]:checked")].map(el=>el.dataset.category).concat($("char-custom-categories").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))],avatar_url:safeImageUrl($("char-avatar-url").value)||null};
  if(!payload.display_name){toast("Dê um nome à personagem.");return;}
  let result;
  if(activeCharacter&&!selectedExistingAsTemplate)result=await db.from("character_profiles").update(payload).eq("id",activeCharacter.id).eq("user_id",user.id).select("*").single();
@@ -587,40 +587,52 @@ function setupCategoryDescriptions(){
 setupCategoryDescriptions();
 const CATEGORY_RELATIONSHIP_TAGS=new Set(["girlfriend","wife","fiancee","crush","lover","dating","ex-partner","female-friend","best-friend","childhood-friend","online-friend","roommate","housemate","neighbor","classmate","coworker","sister","mother","aunt","cousin","grandmother","stepmother","stepsister","niece","daughter","sister-in-law","mother-in-law","godmother","goddaughter","acquaintance","stranger","rival","enemy","mentor","student","teacher","boss","employee","client","bodyguard","protector","partner","teammate","travel-companion","landlord","tenant","half-sister","adoptive-sister","adoptive-mother","stepdaughter","foster-sister","great-aunt","great-grandmother"]);
 const CATEGORY_KINSHIP_TAGS=new Set(["sister","mother","aunt","cousin","grandmother","stepmother","stepsister","niece","daughter","sister-in-law","mother-in-law","godmother","goddaughter","childhood-friend","half-sister","adoptive-sister","adoptive-mother","stepdaughter","foster-sister","great-aunt","great-grandmother"]);
+const CATEGORY_IDENTITY_TAGS=new Set(["female","femboy","futanari"]);
+const CATEGORY_FUNCTION_TAGS=new Set(["multiple"]);
 function buildCategoryInstructions(character){
   const selected=Array.isArray(character?.categories)?[...new Set(character.categories.filter(x=>typeof x==="string"&&x.trim()))]:[];
-  const activeTraits=selected.filter(tag=>!CATEGORY_RELATIONSHIP_TAGS.has(tag));
+  const identity=selected.filter(tag=>CATEGORY_IDENTITY_TAGS.has(tag));
+  const functionSettings=selected.filter(tag=>CATEGORY_FUNCTION_TAGS.has(tag));
+  const activeTraits=selected.filter(tag=>!CATEGORY_RELATIONSHIP_TAGS.has(tag)&&!CATEGORY_IDENTITY_TAGS.has(tag)&&!CATEGORY_FUNCTION_TAGS.has(tag));
   const kinship=selected.filter(tag=>CATEGORY_KINSHIP_TAGS.has(tag));
   const relationships=selected.filter(tag=>CATEGORY_RELATIONSHIP_TAGS.has(tag)&&!CATEGORY_KINSHIP_TAGS.has(tag));
-  if(!activeTraits.length&&!kinship.length&&!relationships.length)return "Nenhuma categoria de personalidade ou vínculo foi selecionada.";
-  const describe=tag=>CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Trate-a como traço ativo e recorrente, seguindo o significado definido pelo usuário no perfil.");
+  if(!selected.length)return "Nenhuma categoria foi selecionada.";
+  const describe=tag=>CATEGORY_BEHAVIORS[tag]||("Característica personalizada: "+tag+". Trate-a conforme o significado informado pelo usuário no perfil.");
   const lines=[];
+  if(identity.length){
+    lines.push("IDENTIDADE E CARACTERÍSTICAS DA PERSONAGEM:");
+    identity.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Aplique essas definições à identidade, apresentação e características físicas da personagem. Não as transforme automaticamente em traços de personalidade.");
+  }
+  if(functionSettings.length){
+    lines.push("CONFIGURAÇÕES DE ELENCO E FUNCIONAMENTO:");
+    functionSettings.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
+    lines.push("Aplique essas configurações à estrutura do elenco e à interpretação das personagens envolvidas.");
+  }
   if(activeTraits.length){
-    lines.push("CATEGORIAS DE PERSONALIDADE ATIVAS (DEVEM INFLUENCIAR DIRETAMENTE O RP):");
+    lines.push("CATEGORIAS DE PERSONALIDADE ATIVAS:");
     activeTraits.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Demonstre cada traço por meio de comportamento observável: escolha de palavras, tom, ritmo de fala, iniciativa, atitudes, decisões, preferências, humor, vulnerabilidades e reações. Não basta citar o nome da categoria. Faça os traços interagirem entre si e com a personalidade escrita, sem transformar a personagem numa caricatura.");
+    lines.push("Demonstre cada traço por meio de comportamento observável: escolha de palavras, tom, ritmo de fala, iniciativa, atitudes, decisões, preferências, humor, vulnerabilidades e reações. Não basta citar o nome da categoria. Combine os traços entre si e com a personalidade escrita, sem transformar a personagem numa caricatura.");
   }
   if(relationships.length){
-    lines.push("VÍNCULOS E RELAÇÕES COM O USUÁRIO (DEVEM SER REPRESENTADOS NAS CENAS):");
+    lines.push("VÍNCULOS E RELAÇÕES COM O USUÁRIO:");
     relationships.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Aplique o vínculo escolhido na familiaridade, no modo de tratar o usuário, nas expectativas, nos limites sociais e nas reações. Não trate o vínculo como uma etiqueta decorativa.");
+    lines.push("Aplique o vínculo na familiaridade, no modo de tratar o usuário, nas expectativas, na história compartilhada e nas reações. Não trate a relação como etiqueta decorativa.");
   }
   if(kinship.length){
-    lines.push("CATEGORIAS DE PARENTESCO E VÍNCULOS DE HISTÓRIA COMPARTILHADA (TAMBÉM INFLUENCIAM O RP):");
+    lines.push("PARENTESCO E HISTÓRIA FAMILIAR OU COMPARTILHADA:");
     kinship.forEach(tag=>lines.push("• "+tag+": "+describe(tag)));
-    lines.push("Essas categorias definem a natureza do vínculo, a história em comum, o nível de familiaridade, as lembranças, a maneira de tratar o usuário e as reações naturais dessa relação. Mostre isso nas cenas e diálogos sem repetir explicações mecanicamente.");
-    lines.push("Parentescos são estritamente familiares, sem romance ou sexualização. Amigo(a) de infância é uma amizade antiga, com memórias compartilhadas e intimidade construída ao longo dos anos, não um parentesco literal.");
+    lines.push("Essas categorias definem a natureza do vínculo, a história em comum, o nível de familiaridade, as lembranças e a maneira de tratar o usuário. Mostre isso nas cenas e diálogos sem repetir explicações mecanicamente.");
+    lines.push("Parentescos são relações familiares. Amigo(a) de infância representa amizade antiga e memórias compartilhadas, não parentesco literal.");
   }
   lines.push("REGRAS DE APLICAÇÃO:");
-  lines.push("1. Aplique as categorias de personalidade e parentesco de forma consistente ao longo de toda a conversa, não apenas na primeira resposta.");
-  lines.push("2. Deixe que os traços relevantes influenciem organicamente cada resposta, sem repetir sempre a mesma reação.");
-  lines.push("3. Combine as categorias entre si. Exemplo: femdom + tímida deve resultar numa personagem cuja liderança aparece de modo compatível com sua timidez e com a situação.");
-  lines.push("4. Respeite também os vínculos sociais selecionados: eles definem a relação atual e devem aparecer organicamente nas falas, atitudes e contexto, sem presumir detalhes que o usuário não forneceu.");
-  lines.push("5. Não deixe que as categorias apaguem aparência, história, personalidade escrita ou instruções específicas do perfil. Não invente romance, parentesco ou intimidade que não estejam definidos. Todas as categorias de vínculo disponíveis representam personagens femininas. Parentescos femininos devem ser interpretados estritamente como família, sem romance ou sexualização.");
-  lines.push("6. Não controle o usuário: não escreva falas, pensamentos, sentimentos, decisões ou ações por ele.");
+  lines.push("1. Todas as categorias selecionadas devem ser consideradas em toda a conversa, não apenas na primeira resposta.");
+  lines.push("2. Mostre os traços organicamente nas falas, atitudes e decisões, variando as reações conforme a situação.");
+  lines.push("3. Combine categorias compatíveis sem apagar aparência, história, personalidade escrita ou detalhes específicos da ficha.");
+  lines.push("4. Não invente vínculos ou intimidade que não estejam definidos na ficha.");
+  lines.push("5. Não escreva falas, pensamentos, sentimentos, decisões ou ações pelo usuário.");
   return lines.join("\n");
 }
-
 async function send(text){
 if(busy||!text.trim()||!active||!user)return;
 busy=true;$("send").disabled=true;
