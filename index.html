@@ -1639,9 +1639,9 @@ async function searchHubSite(query){
  const add=option=>{const score=scoreHubOption(q,option);if(score>0)options.push({...option,score});};
  const addPage=(id,name,category,description,aliases=[])=>add({type:"page",id,name,category,description,aliases,url:"https://ir3dl.github.io/Fisch-HUB/#"+id});
  if(/update|atualiza|novidade|patch|vers[aã]o|fischmas|frozen furnace|c[oó]digo|codes/.test(n))
-  addPage("novidades","Nova atualização","Atualizações","Atualização Fischmas 3 v2.15: Frozen Furnace, novas varas, peixes e iscas; códigos ImFreezing, SaintNick, MerryFischmas3 e CARBON.",["update","updates","patch","patch notes","news","fischmas","frozen furnace","codes","códigos"]);
+  addPage("novidades","Nova atualização","Atualizações","Atualização Fischmas 3 v2.15, publicada em 19/12/2026: nova área Frozen Furnace dentro da Northern Expedition, acesso por Dr. Isbert, varas Fallen Divinity, Rod of The Nevermoor e Gemstone Rod, novos peixes e iscas. Códigos listados: ImFreezing, SaintNick, MerryFischmas3 e CARBON.",["update","updates","patch","patch notes","news","fischmas","frozen furnace","codes","códigos"]);
  if(/compar|versus|\bvs\b|diferen[cç]a|melhor entre|qual ganha/.test(n))
-  addPage("comparador","Comparador","Ferramenta","Compare varas, barcos, iscas e outros equipamentos.",["compare","comparison"]);
+  addPage("comparador","Comparador","Ferramenta","Compare varas, barcos, iscas e outros equipamentos.",["compare","comparison","comparator","comparador"]);
  if(/besti[aá]rio|peixe|peixes|fish|fishes|captur|catch/.test(n))
   addPage("bestiario","Bestiário","Peixes","Peixes, variantes, locais, raridades e condições.",["bestiary"]);
  if(/vara|varas|rod|rods|pesca|fishing rod/.test(n))
@@ -1783,7 +1783,6 @@ $("askForm").addEventListener("submit",async e=>{
  a.className="answer show";a.textContent="Procurando primeiro em todos os catálogos e ferramentas do Fisch HUB...";
  try{
   const siteOptions=await searchHubSite(rawQuestion);
-  const wikiByType={fish:"Bestiary",location:"Bestiary",rod:"Fishing_Rods",gear:({boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",harpoons:"Harpoon_Guns",spears:"Spear_Fishing",crabcages:"Tools",lanterns:"Lantern_Keeper",tools:"Tools",gliders:"Gliders",boots:"Boots",clothing:"Clothing",gauntlets:"Gauntlets",accessories:"Accessories"}),mutation:"Mutations"};
   const siteResults=siteOptions.filter(x=>x.type!=="wiki").slice(0,24).map(x=>({
    title:x.name,category:x.category||"",kind:x.type,
    description:String(x.description||"").slice(0,900),
