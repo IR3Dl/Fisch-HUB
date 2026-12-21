@@ -1499,7 +1499,26 @@ window.addEventListener("scroll",()=>{$("fishDetail").hidden=true;},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("fishDetail").hidden=true;});
 function normalizeSearchText(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
 function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const temp=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=temp;}}return row[b.length];}
-function bestSearchMatch(query,names){const q=normalizeSearchText(query);if(!q)return null;const unique=[...new Set(names.filter(Boolean))];let exact=unique.find(n=>normalizeSearchText(n)===q);if(exact)return {value:exact,exact:true};let partial=unique.find(n=>normalizeSearchText(n).includes(q)||q.includes(normalizeSearchText(n)));if(partial)return {value:partial,exact:false};const ranked=unique.map(value=>({value,distance:editDistance(q,normalizeSearchText(value))})).sort((a,b)=>a.distance-b.distance||a.value.localeCompare(b.value));const max=Math.max(2,Math.floor(q.length*.24));return ranked[0]&&ranked[0].distance<=max?{value:ranked[0].value,exact:false}:null;}
+function bestSearchMatch(query,names){
+ const q=normalizeSearchText(query);if(!q)return null;
+ // Nomes compostos apenas por emojis/símbolos não podem participar do fuzzy search.
+ const unique=[...new Set(names.filter(Boolean))].filter(name=>normalizeSearchText(name).length>0);
+ const exact=unique.find(name=>normalizeSearchText(name)===q);if(exact)return {value:exact,exact:true};
+ // Correspondência parcial só quando o termo digitado aparece dentro do nome, nunca o inverso.
+ const partial=unique.find(name=>normalizeSearchText(name).includes(q));if(partial)return {value:partial,exact:false};
+ // Sugestões por erro de digitação exigem proximidade alta. Evita trocar uma busca válida por outro peixe aleatório.
+ if(q.length<5)return null;
+ const ranked=unique.map(value=>({value,distance:editDistance(q,normalizeSearchText(value))})).sort((a,b)=>a.distance-b.distance||a.value.localeCompare(b.value));
+ const max=Math.min(2,Math.floor(q.length*.15));
+ return ranked[0]&&ranked[0].distance<=max?{value:ranked[0].value,exact:false}:null;
+}
+function showWikiSearchFallback(query,message){
+ const box=$("searchSuggestion");
+ const safe=escapeBookText(query);
+ const url="https://fisch.wiki/wiki/Special:Search?search="+encodeURIComponent(query);
+ box.hidden=false;
+ box.innerHTML='<span>'+escapeBookText(message||("Não encontrei “"+query+"” nos dados disponíveis do Fisch HUB."))+'</span><br><a class="search-suggestion-yes" href="'+escapeBookText(url)+'" target="_blank" rel="noopener noreferrer">Pesquisar “'+safe+'” na Fisch Wiki ↗</a>';
+}
 function showSearchSuggestion(label,value){const box=$("searchSuggestion");box.hidden=false;box.innerHTML='<span>Você quis dizer <strong>'+escapeBookText(label)+'</strong>?</span> <button type="button" class="search-suggestion-yes" data-search-choice="'+escapeBookText(value)+'">Sim, abrir</button><button type="button" class="search-suggestion-no" id="dismissSearchSuggestion" aria-label="Fechar">×</button>';}
 async function openBestiarySearchResult(query){
  const book=$("bestiaryBook");book.hidden=false;
@@ -1543,8 +1562,10 @@ async function executeBestiarySearch(query){
   const suggestion=loc&&fish?(editDistance(normalizeSearchText(q),normalizeSearchText(loc.value))<=editDistance(normalizeSearchText(q),normalizeSearchText(fish.value))?loc:fish):(loc||fish);
   if(suggestion){showSearchSuggestion(suggestion.value,suggestion.value);return;}
   $("bestiaryBook").hidden=false;$("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
-  $("searchSuggestion").hidden=false;$("searchSuggestion").textContent="Não encontrei “"+q+"” no Bestiário. Tente pesquisar pelo nome de uma ilha ou peixe.";
- }catch(error){$("searchSuggestion").hidden=false;$("searchSuggestion").textContent="Não consegui consultar o Bestiário agora. Tente novamente em instantes.";}
+  showWikiSearchFallback(q,"Não encontrei “"+q+"” nos dados locais do Fisch HUB. Você pode continuar a pesquisa diretamente na Fisch Wiki.");
+ }catch(error){
+  showWikiSearchFallback(q,"Não consegui consultar os dados locais do Fisch HUB agora. Você ainda pode pesquisar esse nome diretamente na Fisch Wiki.");
+ }
 }
 $("wikiSearch").addEventListener("submit",e=>{e.preventDefault();executeBestiarySearch($("globalSearch").value);});
 $("searchSuggestion").addEventListener("click",e=>{const choice=e.target.closest("[data-search-choice]");if(choice){$("globalSearch").value=choice.dataset.searchChoice;executeBestiarySearch(choice.dataset.searchChoice);}if(e.target.id==="dismissSearchSuggestion")$("searchSuggestion").hidden=true;});
