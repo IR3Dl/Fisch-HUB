@@ -1599,6 +1599,8 @@ async function openBestiarySearchResult(query){
   const fish=all.find(f=>normalizeSearchText(f.name)===normalizeSearchText(fishMatch.value));
   let tab=locations.find(loc=>locationMatches(fish,loc));
   if(!tab)tab="All";
+  fishMode=fish.isLimited||fish.rarity==="Limited"?"limited":"permanent";
+  document.querySelectorAll(".fish-mode").forEach(button=>button.classList.toggle("active",button.dataset.mode===fishMode));
   $("fishFilter").value=fish.name;
   await setBestiaryLocation(tab);
   renderBestiaryFish();
