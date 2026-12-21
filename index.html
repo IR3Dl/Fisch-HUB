@@ -75,7 +75,7 @@ body{background:var(--bg);color:var(--ink)}header{border-color:var(--line)}.sear
 .fish-detail dl{display:grid;grid-template-columns:100px 1fr;gap:5px 10px;margin:10px 0 0;font-size:.78rem}
 .fish-detail dt{color:#c6a15b;font-weight:750}.fish-detail dd{margin:0;color:#d0ddd5}
 @media(max-width:650px){.update-grid{grid-template-columns:1fr}.book-side{max-height:650px}}
-</style>
+.fish-detail dt{color:#c6a15b}.fish-detail dd{line-height:1.45}.fish-detail dl{grid-template-columns:125px 1fr}@media(max-width:480px){.fish-detail dl{grid-template-columns:1fr;gap:2px}.fish-detail dd{margin-bottom:8px}}</style>
 </head>
 <body><div class="wrap">
 <header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario">Bestiários</a><a href="#varas">Varas</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav></header>
@@ -187,7 +187,7 @@ async function fetchFullBestiary(){
    const ni=headers.findIndex(x=>/^(name|fish name)$/.test(x));
    const li=headers.findIndex(x=>x==="location"||x==="locations");
    if(ni<0||li<0)return;
-   const bi=headers.findIndex(x=>x==="bait"||x==="obtainment"),pi=headers.findIndex(x=>/preference|condition/.test(x)),di=headers.findIndex(x=>/description/.test(x)),ai=headers.findIndex(x=>/appearance/.test(x));
+   const bi=headers.findIndex(x=>x==="bait"||x==="obtainment"),pi=headers.findIndex(x=>/preference|condition/.test(x)),di=headers.findIndex(x=>/description/.test(x)),ai=headers.findIndex(x=>/appearance/.test(x)),ti=headers.findIndex(x=>/catchable tools?|obtainable tools?|tools/.test(x));
    const rarity=rarityForTable(table,root);
    trs.slice(1).forEach(tr=>{
     const cells=[...tr.querySelectorAll("td")];if(cells.length<=Math.max(ni,li))return;
@@ -196,7 +196,7 @@ async function fetchFullBestiary(){
     const imgEl=ai>=0?cells[ai]?.querySelector("img"):tr.querySelector("img");
     let image=imgEl?.getAttribute("data-src")||imgEl?.getAttribute("src")||"";
     if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
-    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image});
+    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):""});
    });
   });
   if(!rows.length)throw Error("A Wiki mudou a estrutura do Bestiário; não vou substituir por resultados aproximados.");
@@ -233,11 +233,56 @@ function renderBestiaryFish(){
  $("bookCount").textContent=items.length+" peixes • dados da página oficial";
  $("bookCompletion").textContent="Ordenado por raridade e nome";
 }
+async function resolveCatchTools(f){
+ if(f.catchTools)return f.catchTools;
+ if(f.catchToolsResolved)return f.catchToolsResolved;
+ try{
+  const url=new URL(BESTIARY_WIKI+"/api.php");
+  url.search=new URLSearchParams({action:"parse",page:f.name,prop:"text",format:"json",origin:"*"}).toString();
+  const res=await fetch(url);if(!res.ok)throw Error("wiki");
+  const data=await res.json(),html=data?.parse?.text?.["*"]||"";
+  if(!html)throw Error("wiki");
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  let method="";
+  for(const table of doc.querySelectorAll("table")){
+   const rows=[...table.querySelectorAll("tr")];
+   for(let i=0;i<rows.length;i++){
+    const cells=[...rows[i].querySelectorAll("th,td")];
+    if(cells.some(c=>/catchable tools?|obtainable tools?/i.test(plainCell(c)))){
+     const next=rows[i+1];if(next)method=[...next.querySelectorAll("th,td")].map(plainCell).join(" ");break;
+    }
+   }
+   if(method)break;
+  }
+  const txt=(doc.body?.textContent||"").replace(/\\s+/g," ");
+  const crabOnly=/only (?:be )?caught with crab cages|only obtainable (?:with|from) crab cages|crab cage exclusive/i.test(txt);
+  const rodOnly=/only (?:be )?caught with fishing rods|only obtainable (?:with|from) fishing rods/i.test(txt);
+  const cageMention=/crab cage/i.test(method),rodMention=/fishing rods?/i.test(method);
+  if(!method){
+   if(crabOnly)method="Crab Cage";
+   else if(rodOnly)method="Fishing Rods";
+   else if(cageMention&&rodMention)method="Fishing Rods + Crab Cage";
+   else if(cageMention)method="Crab Cage";
+   else if(rodMention)method="Fishing Rods";
+  }
+  f.catchToolsResolved=method||"Not specified by the Wiki";
+  return f.catchToolsResolved;
+ }catch(e){f.catchToolsResolved="Could not verify";return f.catchToolsResolved;}
+}
+function catchToolLabel(value){
+ const v=(value||"").toLowerCase();
+ if(/both|\+|and/.test(v)&&/rod|cage/.test(v))return "🎣🦀 Ambos";
+ if(/crab cage|crab cages/.test(v))return "🦀 Caixa de caranguejo";
+ if(/fishing rod|fishing rods/.test(v))return "🎣 Vara de pesca";
+ if(/not specified|unknown/.test(v))return "Método não informado pela Wiki";
+ return value||"Verificando método...";
+}
 function showFishDetail(f){
  const detail=$("fishDetail");detail.hidden=false;
  const img=f.image?'<img src="'+escapeBookText(f.image)+'" alt="'+escapeBookText(f.name)+'" style="width:100%;max-width:190px;max-height:160px;object-fit:contain;display:block;margin:0 auto 12px">':"";
- const rows=[["Raridade",f.rarity],["Localização",f.location],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"A Wiki não forneceu uma descrição para esta entrada."]];
- detail.innerHTML=img+"<h4>"+escapeBookText(f.name)+"</h4><dl>"+rows.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v||"Não informado")+"</dd>").join("")+"</dl><a href='"+BESTIARY_WIKI+"/wiki/Bestiary/' target='_blank' rel='noopener'>Consultar Bestiário completo na Wiki ↗</a>";
+ const rows=[["Raridade",f.rarity],["Localização",f.location],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"A Wiki não forneceu uma descrição para esta entrada."]];
+ detail.innerHTML=img+"<h4>"+escapeBookText(f.name)+"</h4><dl>"+rows.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v||"Não informado")+"</dd>").join("")+"</dl><a href='"+BESTIARY_WIKI+"/wiki/"+encodeURIComponent(f.name.replace(/ /g,"_"))+"' target='_blank' rel='noopener'>Ver método e ficha na Fisch Wiki ↗</a>";
+ resolveCatchTools(f).then(value=>{if(detail.hidden)return;const dd=[...detail.querySelectorAll("dd")];const dt=[...detail.querySelectorAll("dt")];const idx=dt.findIndex(x=>x.textContent==="Método de captura");if(idx>=0&&dd[idx])dd[idx].textContent=catchToolLabel(value);});
 }
 $("bookSide").addEventListener("click",e=>{
  const loc=e.target.closest("[data-location]");if(loc){setBestiaryLocation(loc.dataset.location);return}
