@@ -1652,6 +1652,8 @@ async function searchHubSite(query){
   addPage("mutacoes","Mutações","Mutações","Efeitos e multiplicadores das mutações.",["mutations"]);
  if(/assistente|pesquisa com ia|intelig[eê]ncia artificial/.test(n))
   addPage("assistente","Pesquisa com IA","Assistente","Pesquisa orientada sobre Fisch.",["ai","assistant"]);
+ if(/admin abuse|admin event|admin events|evento administrativo/.test(n))
+  addPage("bestiario","Admin Events","Eventos","Eventos administrativos e peixes associados, disponíveis no índice do Bestiário.",["admin abuse","admin event","admin events"]);
 
  const tasks=[];
  tasks.push((async()=>{
@@ -1797,7 +1799,7 @@ $("askForm").addEventListener("submit",async e=>{
   const siteResults=siteOptions.filter(x=>x.type!=="wiki").slice(0,24).map(x=>({
    title:x.name,category:x.category||"",kind:x.type,
    description:String(x.description||"").slice(0,900),
-   url:x.url||("https://ir3dl.github.io/Fisch-HUB/#"+(x.type==="fish"||x.type==="location"?"bestiario":x.type==="rod"?"varas":x.type==="gear"?"equipamentos":x.type==="mutation"?"mutacoes":x.type==="page"?x.id:"inicio"))
+   url:x.url||("https://ir3dl.github.io/Fisch-HUB/#"+(x.type==="fish"||x.type==="location"?"bestiario":x.type==="rod"?"varas":x.type==="gear"?"equipamentos":x.type==="mutation"?"mutacoes":x.type==="adminEvent"||x.type==="adminFish"?"bestiario":x.type==="page"?x.id:"inicio"))
   }));
   const {data}=await db.auth.getSession();
   const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":SUPA_KEY},body:JSON.stringify({task:"research",messages:[...researchConversation,{role:"user",content:q}].slice(-8),siteResults})});
