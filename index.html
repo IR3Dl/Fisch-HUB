@@ -2058,7 +2058,7 @@ async function fetchRodCatalog(){
   ["Splitbranch Twig","Everturn Forest","C$25,000; Thalor Virewood’s second quest","Permanent rod. Complete Thalor Virewood’s second quest in Everturn Forest, then purchase it for C$25,000.",85,100,-0.1,45,"10,000",false]
  ];
  for(const [name,location,price,ability,lure,luck,control,resilience,maxkg,limited] of currentRods){
-  if(rods.some(r=>r.name.toLowerCase()===name.toLowerCase()))continue;
+  if(rods.some(r=>normalizeSearchText(r.name)===normalizeSearchText(name)))continue;
   rods.push({name,location,image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price,requirements:price,lure:lure==null?"":lure+"%",luck:luck==null?"":luck+"%",control:control==null?"":String(control),resilience:resilience==null?"":resilience+"%",maxkg,ability,limited});
  }
  // A ficha individual atual da Black Fairy prevalece sobre tabelas-resumo antigas.
