@@ -2736,32 +2736,53 @@ chooseGear("boats");
   return translated.join("");
  }
  function extractRodPassiveText(html,rod){
-  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
-  const clean=t=>String(t||"").replace(/\[edit\]/gi,"").replace(/\s+/g," ").trim();
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  const root=doc.querySelector(".mw-parser-output")||doc.body;
+  root.querySelectorAll("script,style,noscript,template,pre,code,svg,math,.mw-editsection,.reference,.mw-references-wrap,.navbox,.metadata,.toc,.gallery,.ambox,.hatnote").forEach(el=>el.remove());
+  const clean=t=>String(t||"").replace(/\\[edit\\]/gi,"").replace(/\\[\\d+\\]/g,"").replace(/\\s+/g," ").replace(/\\u00a0/g," ").trim();
+  const usefulTableText=table=>{
+   const rows=[];
+   for(const tr of table.querySelectorAll("tr")){
+    const cells=[...tr.querySelectorAll("th,td")].map(c=>clean(c.textContent)).filter(Boolean);
+    if(cells.length>1&&/(ability|passive|effect|mutation|progress|soul|habilidade|passiva|efeito)/i.test(cells[0]))rows.push(cells[0]+": "+cells.slice(1).join(" · "));
+   }
+   return rows.join(" ");
+  };
   const sections=[];
   for(const heading of root.querySelectorAll("h2,h3,h4")){
    const title=clean(heading.textContent);
-   if(!/(ability|passive|special effect|soul judgement|soul judgment|mutation chance|progress speed passive)/i.test(title))continue;
+   if(!/(ability|passive|special effect|soul judgement|soul judgment|mutation chance|progress speed passive|habilidade|passiva)/i.test(title))continue;
    const level=Number(heading.tagName.slice(1)),parts=[];
    for(let el=heading.nextElementSibling;el;el=el.nextElementSibling){
     if(/^H[1-6]$/.test(el.tagName)&&Number(el.tagName.slice(1))<=level)break;
-    if(/^(P|UL|OL|TABLE|DL)$/.test(el.tagName)){
+    if(/^(P|UL|OL|DL)$/.test(el.tagName)){
      const value=clean(el.innerText||el.textContent);
      if(value&&value.length>2)parts.push(value);
+    }else if(el.tagName==="TABLE"){
+     const value=usefulTableText(el);
+     if(value)parts.push(value);
     }
    }
    if(parts.length)sections.push(title+": "+parts.join(" "));
   }
-  if(sections.length)return [...new Set(sections)].join("\n\n").slice(0,9000);
-  const rows=[];
-  for(const tr of root.querySelectorAll("table tr")){
-   const cells=[...tr.querySelectorAll("th,td")].map(x=>clean(x.textContent));
-   if(cells.length>1&&/(ability|passive|effect|mutation|progress|soul)/i.test(cells[0]))rows.push(cells[0]+": "+cells.slice(1).join(" · "));
+  let result=sections.length?[...new Set(sections)].join("\\n\\n"):"";
+  if(!result){
+   const rows=[];
+   for(const table of root.querySelectorAll("table")){
+    const value=usefulTableText(table);
+    if(value)rows.push(value);
+   }
+   result=[...new Set(rows)].join("\\n");
   }
-  if(rows.length)return rows.join("\n").slice(0,9000);
-  const summary=clean(rod.ability||"");
-  if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))return "Resumo da habilidade na tabela geral da Fischipedia (a ficha individual não apresentou uma seção detalhada): "+summary;
-  return "A ficha individual consultada não apresenta uma descrição de passiva identificável. Não vou inventar efeitos para esta vara.";
+  if(!result){
+   const summary=clean(rod.ability||"");
+   if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))result="Resumo da habilidade na tabela geral da Fischipedia: "+summary;
+  }
+  result=clean(result).slice(0,9000);
+  // Evita exibir payloads, identificadores ou trechos de código como se fossem a explicação da vara.
+  const codeLike=result.length>80&&((result.match(/[{};=<>]/g)||[]).length/result.length>.075||/(function\\s*\\(|const\\s+\\w+\\s*=|\\b0x[0-9a-f]{6,}\\b|\\b[A-Za-z0-9_-]{28,}\\b)/i.test(result));
+  if(!result||codeLike)return "A Fischipedia não apresentou uma descrição de passiva em texto legível para esta vara. Consulte a ficha original para confirmar o efeito.";
+  return result;
  }
  async function getRodPassiveDetails(rod){
   if(rodPassiveCache.has(rod.name))return rodPassiveCache.get(rod.name);
