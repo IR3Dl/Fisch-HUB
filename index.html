@@ -151,6 +151,7 @@ $("fishGrid").addEventListener("click",async e=>{
 setBestiaryLocation("All");
 \nconst SUPA_URL="https://zdbblwqrsunxcslbdabc.supabase.co",SUPA_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=SUPA_URL+"/functions/v1/chat-completion",db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
 let currentUser=null;const $=id=>document.getElementById(id),wiki="https://fisch.wiki";
+setBestiaryLocation("All");
 function searchWiki(q){q=q.trim();if(q)window.open(wiki+"/wiki/Special:Search?search="+encodeURIComponent(q),"_blank");}
 $("wikiSearch").addEventListener("submit",e=>{e.preventDefault();searchWiki($("globalSearch").value)});
 $("fishSearch").addEventListener("submit",e=>{e.preventDefault();searchWiki($("fishName").value)});
