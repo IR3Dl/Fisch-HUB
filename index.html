@@ -1566,16 +1566,17 @@ async function fetchFishEntryByTitle(query){
   if(!key||!value)continue;
   if(/rarity/.test(key))fields.rarity=value;
   else if(/^(location|locations|area|areas)$/.test(key))fields.location=value;
-  else if(/^(bait|preferred bait|obtainment)$/.test(key))fields.bait=value;
+  else if(/^(bait|preferred bait)$/.test(key))fields.bait=value;
   else if(/condition|weather|season|time/.test(key))fields.conditions=value;
   else if(/weight|average kg|max kg/.test(key))fields.weight=value;
   else if(/value|c\$/.test(key))fields.value=value;
   else if(/^xp|experience/.test(key))fields.xp=value;
   else if(/description|about/.test(key))fields.description=value;
  }
- const evidence=[fields.rarity,fields.location,fields.bait,fields.conditions,fields.weight,fields.value,fields.xp].filter(Boolean).length;
- const fishSignature=!!fields.rarity&&!!(fields.location||fields.bait||fields.weight||fields.value||fields.xp||fields.conditions);
- if(!fishSignature&&evidence<3)return null;
+ // Uma ficha de peixe precisa declarar localização e raridade. "Obtainment" sozinho
+ // não é isca nem prova que a página representa um peixe (ex.: Minnow (Bait)).
+ const fishSignature=!!fields.rarity&&!!fields.location;
+ if(!fishSignature)return null;
  let image=root.querySelector("img");
  let imageUrl=image?.getAttribute("data-src")||image?.getAttribute("src")||"";
  if(imageUrl.startsWith("//"))imageUrl="https:"+imageUrl;
@@ -1723,7 +1724,10 @@ async function searchHubSite(query){
  }
  const dedup=new Map();
  for(const item of options){const id=[item.type,item.cat||"",hubSearchNormalize(item.name)].join("|");const previous=dedup.get(id);if(!previous||item.score>previous.score)dedup.set(id,item);}
- return [...dedup.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,"en",{sensitivity:"base"})).slice(0,24);
+ const ranked=[...dedup.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
+  // Sempre oferece pesquisa externa para não esconder entidades que o catálogo local não indexou.
+  const wikiOption={type:"wiki",name:"Pesquisar “"+q+"” na Fischipedia",category:"Busca complementar · Fischipedia",description:"Confira outras entidades e páginas com este mesmo nome.",url:BESTIARY_WIKI+"/wiki/Special:Search?search="+encodeURIComponent(q),score:-1};
+  return [...ranked.slice(0,23),wikiOption];
 }
 function renderHubSearchOptions(container,options,title="Opções encontradas no Fisch HUB"){
  if(!container||!options?.length)return;
@@ -1776,17 +1780,19 @@ async function executeBestiarySearch(query){
  $("searchSuggestion").textContent="Procurando em todos os catálogos e ferramentas do Fisch HUB...";
  try{
   let options=await searchHubSite(q);
-  if(!options.length){
-   try{
-    const fish=await fetchFishEntryByTitle(q);
-    if(fish){
-     if(!bestiaryCache){try{bestiaryCache=await fetchFullBestiary();}catch{bestiaryCache=[];}}
-     const key=hubSearchNormalize(fish.name);
-     if(!bestiaryCache.some(x=>hubSearchNormalize(x.name)===key))bestiaryCache.push(fish);
-     options=[{type:"fish",name:fish.name,category:"Peixe · "+(fish.location||"Local não especificado"),description:[fish.rarity,fish.location,fish.bait].filter(Boolean).join(" · "),item:fish,score:1000}];
+  // Consulta a ficha exata de peixe mesmo quando outro catálogo encontra
+  // um item homônimo, como Minnow na categoria de iscas.
+  try{
+   const fish=await fetchFishEntryByTitle(q);
+   if(fish){
+    if(!bestiaryCache){try{bestiaryCache=await fetchFullBestiary();}catch{bestiaryCache=[];}}
+    const key=hubSearchNormalize(fish.name),locationKey=hubSearchNormalize(fish.location);
+    if(!bestiaryCache.some(x=>hubSearchNormalize(x.name)===key&&hubSearchNormalize(x.location)===locationKey))bestiaryCache.push(fish);
+    if(!options.some(x=>x.type==="fish"&&hubSearchNormalize(x.name)===key&&hubSearchNormalize(x.category).includes(locationKey))){
+     options.push({type:"fish",name:fish.name,category:"Peixe · "+(fish.location||"Local não especificado"),description:[fish.rarity,fish.location,fish.bait].filter(Boolean).join(" · "),item:fish,score:1300});
     }
-   }catch(error){console.warn("Busca global: consulta de ficha individual não confirmou uma entidade",error);}
-  }
+   }
+  }catch(error){console.warn("Busca global: ficha exata não confirmou um peixe; mantendo resultados das outras categorias",error);}
   $("searchSuggestion").replaceChildren();
   if(options.length)renderHubSearchOptions($("searchSuggestion"),options);
   else showWikiSearchFallback(q,"Não encontrei correspondências nos catálogos e ferramentas do Fisch HUB. A Fischipedia fica como próxima opção.");
