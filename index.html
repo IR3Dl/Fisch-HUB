@@ -2739,7 +2739,7 @@ chooseGear("boats");
   const doc=new DOMParser().parseFromString(html,"text/html");
   const root=doc.querySelector(".mw-parser-output")||doc.body;
   root.querySelectorAll("script,style,noscript,template,pre,code,svg,math,.mw-editsection,.reference,.mw-references-wrap,.navbox,.metadata,.toc,.gallery,.ambox,.hatnote").forEach(el=>el.remove());
-  const clean=t=>String(t||"").replace(/\\[edit\\]/gi,"").replace(/\\[\\d+\\]/g,"").replace(/\\s+/g," ").replace(/\\u00a0/g," ").trim();
+  const clean=t=>String(t||"").replace(/\[edit\]/gi,"").replace(/\[\d+\]/g,"").replace(/\s+/g," ").replace(/\u00a0/g," ").trim();
   const usefulTableText=table=>{
    const rows=[];
    for(const tr of table.querySelectorAll("tr")){
@@ -2765,22 +2765,21 @@ chooseGear("boats");
    }
    if(parts.length)sections.push(title+": "+parts.join(" "));
   }
-  let result=sections.length?[...new Set(sections)].join("\\n\\n"):"";
+  let result=sections.length?[...new Set(sections)].join("\n\n"):"";
   if(!result){
    const rows=[];
    for(const table of root.querySelectorAll("table")){
     const value=usefulTableText(table);
     if(value)rows.push(value);
    }
-   result=[...new Set(rows)].join("\\n");
+   result=[...new Set(rows)].join("\n");
   }
   if(!result){
    const summary=clean(rod.ability||"");
    if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))result="Resumo da habilidade na tabela geral da Fischipedia: "+summary;
   }
   result=clean(result).slice(0,9000);
-  // Evita exibir payloads, identificadores ou trechos de código como se fossem a explicação da vara.
-  const codeLike=result.length>80&&((result.match(/[{};=<>]/g)||[]).length/result.length>.075||/(function\\s*\\(|const\\s+\\w+\\s*=|\\b0x[0-9a-f]{6,}\\b|\\b[A-Za-z0-9_-]{28,}\\b)/i.test(result));
+  const codeLike=result.length>80&&((result.match(/[{};=<>]/g)||[]).length/result.length>.075||/(function\s*\(|const\s+\w+\s*=|\b0x[0-9a-f]{6,}\b|\b[A-Za-z0-9_-]{28,}\b)/i.test(result));
   if(!result||codeLike)return "A Fischipedia não apresentou uma descrição de passiva em texto legível para esta vara. Consulte a ficha original para confirmar o efeito.";
   return result;
  }
