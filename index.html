@@ -121,7 +121,7 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
  --rar-trash:#a8b0b5;--rar-common:#e8eee9;--rar-uncommon:#65d58a;--rar-unusual:#c087c6;
  --rar-rare:#776cb5;--rar-legendary:#ffc247;--rar-mythical:#ff4fa3;--rar-exotic:#ffffff;
  --rar-secret:#f2f2f5;--rar-relic:#55e0cf;--rar-fragment:#ff3f05;--rar-gemstone:#ac39ff;
- --rar-extinct:#e05a45;--rar-seed:#a5dc63;--rar-limited:#36499f;--rar-apex:#ff303b;
+ --rar-extinct:#e05a45;--rar-seed:#91ff4f;--rar-limited:#36499f;--rar-apex:#ff303b;
  --rar-nuclear:#b9ff52;--rar-special:#ffdf69;--rar-divine:#c9b5ff;--rar-cataclysmic:#ff465b;
 }
 #bestiaryBook .fish-card{background:rgba(20,36,28,.94)!important;border:1px solid #506653!important}
@@ -146,18 +146,22 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 #bestiaryBook [data-rarity="Apex"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Apex"]{color:var(--rar-apex)!important}
 #bestiaryBook [data-rarity="Nuclear"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Nuclear"]{color:var(--rar-nuclear)!important}
 #bestiaryBook [data-rarity="Special"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Special"]{color:var(--rar-special)!important}
-#bestiaryBook [data-rarity="Divine Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Divine Secret"]{background:linear-gradient(100deg,#a98bff,#eee7ff,#68d9a8,#c8b8ff,#ffffff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 3.8s ease-in-out infinite alternate}
-#bestiaryBook [data-rarity="Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Secret"]{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 4s linear infinite}
-#bestiaryBook [data-rarity="Apex"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Apex"]{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 3s linear infinite}
-#bestiaryBook [data-rarity="Exotic"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Exotic"]{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:260% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3.2s linear infinite}
+#bestiaryBook [data-rarity="Divine Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Divine Secret"]{background:linear-gradient(100deg,#a98bff,#eee7ff,#68d9a8,#c8b8ff,#ffffff);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 7.5s linear infinite}
+#bestiaryBook [data-rarity="Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Secret"]{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 7s linear infinite}
+#bestiaryBook [data-rarity="Apex"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Apex"]{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 6.5s linear infinite}
+#bestiaryBook [data-rarity="Exotic"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Exotic"]{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 8s linear infinite}
 #bestiaryBook [data-rarity="Cataclysmic"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Cataclysmic"]{color:var(--rar-cataclysmic)!important}
-@keyframes rarity-rainbow{to{background-position:260% center}}
+@keyframes rarity-rainbow{from{background-position:0% 50%}to{background-position:200% 50%}}
+@keyframes rarity-secret{from{background-position:0% 50%}to{background-position:200% 50%}}
+@keyframes rarity-apex{from{background-position:0% 50%}to{background-position:200% 50%}}
+@keyframes rarity-divine{from{background-position:0% 50%}to{background-position:200% 50%}}
 @keyframes rarity-secret{to{background-position:220% center}}@keyframes rarity-apex{to{background-position:220% center}}@keyframes rarity-divine{to{background-position:220% center}}
-.gear-card .rarity[data-rarity="Divine Secret"],.gear-detail [data-rarity="Divine Secret"]{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 3.8s ease-in-out infinite alternate}
-.gear-card .rarity[data-rarity="Secret"],.gear-detail [data-rarity="Secret"]{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 4s linear infinite}
-.gear-card .rarity[data-rarity="Apex"],.gear-detail [data-rarity="Apex"]{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 3s linear infinite}
-.gear-card .rarity[data-rarity="Exotic"],.gear-detail [data-rarity="Exotic"]{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:260% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3.2s linear infinite}
-#bestiaryBook .fish-card[data-rarity="Special"] strong,#bestiaryBook .fish-card[data-rarity="Divine Secret"] strong{background:linear-gradient(90deg,#ff6464,#ffcf5c,#7be28b,#67caff,#bd83ff,#ff6464);background-size:260% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3.2s linear infinite}
+.gear-card .rarity[data-rarity="Divine Secret"],.gear-detail [data-rarity="Divine Secret"]{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 7.5s linear infinite}
+.gear-card .rarity[data-rarity="Secret"],.gear-detail [data-rarity="Secret"]{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 7s linear infinite}
+.gear-card .rarity[data-rarity="Apex"],.gear-detail [data-rarity="Apex"]{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 6.5s linear infinite}
+.gear-card .rarity[data-rarity="Exotic"],.gear-detail [data-rarity="Exotic"]{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 8s linear infinite}
+#bestiaryBook .fish-card[data-rarity="Special"] strong{color:var(--rar-special)!important}
+#bestiaryBook .fish-card[data-rarity="Divine Secret"] strong{background:linear-gradient(100deg,#a98bff,#eee7ff,#68d9a8,#c8b8ff,#fff);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 7.5s linear infinite}
 /* A mesma paleta vale para raridades encontradas no Arsenal, inclusive iscas */
 .gear-card .rarity[data-rarity="Trash"]{color:var(--rar-trash)!important}.gear-card .rarity[data-rarity="Common"]{color:var(--rar-common)!important}
 .gear-card .rarity[data-rarity="Uncommon"]{color:var(--rar-uncommon)!important}.gear-card .rarity[data-rarity="Unusual"]{color:var(--rar-unusual)!important}
@@ -186,12 +190,12 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 /* O nome do peixe recebe a cor da raridade, mas mantém contraste */
 #bestiaryBook .fish-card[data-rarity="Legendary"] strong{color:#ffd16a!important}
 #bestiaryBook .fish-card[data-rarity="Mythical"] strong{color:#ff79b8!important}
-#bestiaryBook .fish-card[data-rarity="Exotic"] strong{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:260% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3.2s linear infinite}
+#bestiaryBook .fish-card[data-rarity="Exotic"] strong{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 8s linear infinite}
 #bestiaryBook .fish-card[data-rarity="Secret"] strong{color:#f0f0fa!important}
-#bestiaryBook .fish-card[data-rarity="Apex"] strong{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 3s linear infinite}
+#bestiaryBook .fish-card[data-rarity="Apex"] strong{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 6.5s linear infinite}
 #bestiaryBook .fish-card[data-rarity="Special"] strong{color:#ffdf69!important}
-#bestiaryBook .fish-card[data-rarity="Divine Secret"] strong{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 3.8s ease-in-out infinite alternate}
-#bestiaryBook .fish-card[data-rarity="Secret"] strong{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 4s linear infinite}
+#bestiaryBook .fish-card[data-rarity="Divine Secret"] strong{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 7.5s linear infinite}
+#bestiaryBook .fish-card[data-rarity="Secret"] strong{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 7s linear infinite}
 .gear-card .rarity{font-size:.68rem;font-weight:900;text-shadow:0 1px 3px #000}
 .gear-card [data-rarity="Legendary"],.gear-detail [data-rarity="Legendary"]{color:var(--rar-legendary)!important}
 .gear-card [data-rarity="Mythical"],.gear-detail [data-rarity="Mythical"]{color:var(--rar-mythical)!important}
@@ -462,10 +466,10 @@ header nav .nav-button:active{transform:translateY(1px)}
 #bestiaryBook .fish-card:hover,#bestiaryBook .fish-card.selected{background:#3c5b46!important}
 #bestiaryBook .fish-detail{background:#304638!important}
 /* Aplicação universal da paleta em todo item que exponha data-rarity */
-.gear-card:has(.rarity[data-rarity="Exotic"]) strong{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:260% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3.2s linear infinite}
-.gear-card:has(.rarity[data-rarity="Secret"]) strong{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 4s linear infinite}
-.gear-card:has(.rarity[data-rarity="Apex"]) strong{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 3s linear infinite}
-.gear-card:has(.rarity[data-rarity="Divine Secret"]) strong{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 3.8s ease-in-out infinite alternate}
+.gear-card:has(.rarity[data-rarity="Exotic"]) strong{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 8s linear infinite}
+.gear-card:has(.rarity[data-rarity="Secret"]) strong{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 7s linear infinite}
+.gear-card:has(.rarity[data-rarity="Apex"]) strong{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 6.5s linear infinite}
+.gear-card:has(.rarity[data-rarity="Divine Secret"]) strong{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 7.5s linear infinite}
 .gear-card:has(.rarity[data-rarity="Limited"]) strong{color:#78baff!important}
 .gear-card:has(.rarity[data-rarity="Mythical"]) strong{color:var(--rar-mythical)!important}
 .gear-card:has(.rarity[data-rarity="Legendary"]) strong{color:var(--rar-legendary)!important}
@@ -486,12 +490,13 @@ header nav .nav-button:active{transform:translateY(1px)}
 [data-rarity="Nuclear"] .rarity,[data-rarity="Nuclear"].rarity{color:var(--rar-nuclear)!important}
 [data-rarity="Special"] .rarity,[data-rarity="Special"].rarity{color:var(--rar-special)!important}
 [data-rarity="Cataclysmic"] .rarity,[data-rarity="Cataclysmic"].rarity{color:var(--rar-cataclysmic)!important}
-[data-rarity="Exotic"] .rarity,[data-rarity="Exotic"].rarity{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:260% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3.2s linear infinite}
-[data-rarity="Secret"] .rarity,[data-rarity="Secret"].rarity{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 4s linear infinite}
-[data-rarity="Apex"] .rarity,[data-rarity="Apex"].rarity{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 3s linear infinite}
-[data-rarity="Divine Secret"] .rarity,[data-rarity="Divine Secret"].rarity{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 3.8s ease-in-out infinite alternate}
+[data-rarity="Exotic"] .rarity,[data-rarity="Exotic"].rarity{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 8s linear infinite}
+[data-rarity="Secret"] .rarity,[data-rarity="Secret"].rarity{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 7s linear infinite}
+[data-rarity="Apex"] .rarity,[data-rarity="Apex"].rarity{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 6.5s linear infinite}
+[data-rarity="Divine Secret"] .rarity,[data-rarity="Divine Secret"].rarity{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#fff);background-size:200% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 7.5s linear infinite}
 @media(prefers-reduced-motion:reduce){[data-rarity="Exotic"] .rarity,[data-rarity="Exotic"].rarity,[data-rarity="Secret"] .rarity,[data-rarity="Secret"].rarity,[data-rarity="Apex"] .rarity,[data-rarity="Apex"].rarity,[data-rarity="Divine Secret"] .rarity,[data-rarity="Divine Secret"].rarity{animation:none}}
 
+.location-info{margin:0 0 14px;padding:13px 15px;border:1px solid rgba(126,177,151,.35);border-radius:13px;background:linear-gradient(135deg,rgba(19,44,35,.88),rgba(27,37,49,.82));color:#e8f1ec}.location-info[hidden]{display:none}.location-info h4{margin:0 0 7px;color:#bce9d0;font-size:1rem}.location-info p{margin:5px 0;color:#d8e5dd;font-size:.83rem;line-height:1.5}.location-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-top:9px}.location-info-item{padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.055);font-size:.78rem;line-height:1.4}.location-info-item b{display:block;color:#a8d9bd;font-size:.7rem;margin-bottom:2px}.location-info-loading{font-size:.8rem;color:#aebfb4}.location-info a{color:#a7d9ff;text-decoration:underline}
 </style>
 <style>
 .gear-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
@@ -665,6 +670,7 @@ body{color:#173b3c}
 <div class="book-main">
 <div class="book-top"><button class="fish-mode active" data-mode="permanent">Bestiário normal</button><button class="fish-mode" data-mode="limited">Bestiário limitado</button><button type="button" class="book-close" id="closeBestiary" aria-label="Fechar Bestiário">✕ Fechar</button></div>
 <div class="book-heading"><div><h3 id="bookTitle">Bestiário [Todas as áreas]</h3><p id="bookSubtitle">Escolha uma ilha nos marca-páginas.</p></div></div>
+<div class="location-info" id="locationInfo"><div class="location-info-loading">Selecione uma ilha para consultar informações da Fisch Wiki.</div></div>
 <input class="book-search" id="fishFilter" placeholder="Buscar peixe nesta página..." aria-label="Buscar peixe">
 <div class="fish-grid" id="fishGrid"><div class="book-loading">Escolha uma ilha para abrir seu bestiário.</div></div>
 <div class="book-status"><span id="bookCount">Fisch Wiki • dados consultados ao vivo</span><span id="bookCompletion"></span></div>
@@ -883,7 +889,43 @@ async function fetchFullBestiary(){
  const aliases=LOCATION_ALIASES[loc]||[loc];
  return aliases.some(a=>{const n=normalize(a);return actual===n||actual.includes(n)||n.includes(actual)&&actual.length>3;});
 }
+const locationInfoCache={};
+function locationWikiSlug(name){return name.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+async function loadLocationInfo(location){
+ const panel=$("locationInfo");if(!panel)return;
+ if(["All","Regionless","Limited","Admin Event"].includes(location)){panel.innerHTML='<div class="location-info-loading">Escolha uma ilha ou subárea para ver seus detalhes.</div>';return;}
+ if(locationInfoCache[location]){panel.innerHTML=locationInfoCache[location];return;}
+ panel.innerHTML='<div class="location-info-loading">Consultando informações de '+escapeBookText(location)+' na Fisch Wiki…</div>';
+ try{
+  const data=await fetchWikiPage(location),doc=new DOMParser().parseFromString(data.html||"","text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
+  if(!root||!data.html)throw Error("Página sem conteúdo");
+  const clean=x=>(x?.textContent||"").replace(/\[edit\]/gi,"").replace(/\s+/g," ").trim();
+  const rows=[...root.querySelectorAll("table tr")],fields=[],seen=new Set();
+  for(const tr of rows){
+   const cells=[...tr.querySelectorAll("th,td")];if(cells.length<2)continue;
+   const key=clean(cells[0]),value=clean(cells.slice(1).map(clean).join(" · "));
+   if(!key||!value||seen.has(key.toLowerCase()))continue;
+   if(/^(information|info|image|map)$/i.test(key))continue;
+   seen.add(key.toLowerCase());fields.push([key,value]);
+  }
+  const sections=[];let active="";
+  for(const node of [...root.querySelectorAll("h2,h3,h4,p,ul,ol")]){
+   if(/^H[234]$/.test(node.tagName)){active=clean(node).replace(/\s*\[edit\].*$/i,"");continue;}
+   if(!active||!/(overview|entry|access|how to|wyvern hunt|notes|inhabitants|location)/i.test(active))continue;
+   const value=clean(node);if(value&&value.length>25&&!sections.some(x=>x.text===value))sections.push({title:active,text:value});
+  }
+  const important=fields.slice(0,10).map(([k,v])=>'<div class="location-info-item"><b>'+escapeBookText(k)+'</b>'+escapeBookText(v)+'</div>').join("");
+  const intro=sections.slice(0,5).map(x=>'<p><b>'+escapeBookText(x.title)+':</b> '+escapeBookText(x.text.slice(0,650))+'</p>').join("");
+  const wikiUrl=BESTIARY_WIKI+"/wiki/"+locationWikiSlug(location)+"/";
+  const html='<h4>📍 '+escapeBookText(location)+'</h4>'+(important?'<div class="location-info-grid">'+important+'</div>':'')+intro+'<p><a href="'+escapeBookText(wikiUrl)+'" target="_blank" rel="noopener">Abrir página completa na Fisch Wiki ↗</a></p>';
+  locationInfoCache[location]=html;panel.innerHTML=html;
+ }catch(e){
+  const wikiUrl=BESTIARY_WIKI+"/wiki/"+locationWikiSlug(location)+"/";
+  panel.innerHTML='<h4>📍 '+escapeBookText(location)+'</h4><p>Não consegui ler todos os detalhes desta página agora.</p><p><a href="'+escapeBookText(wikiUrl)+'" target="_blank" rel="noopener">Consultar '+escapeBookText(location)+' na Fisch Wiki ↗</a></p>';
+ }
+}
 async function loadBestiaryFish(){
+ loadLocationInfo(selectedBestiary);
  $("fishGrid").innerHTML='<div class="book-loading">Abrindo o Bestiário e organizando as páginas…</div>';
  try{
   const all=await fetchFullBestiary();
