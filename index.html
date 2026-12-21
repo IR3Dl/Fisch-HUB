@@ -1381,7 +1381,18 @@ async function fetchRodCatalog(){
   ["Nutcracker Caster","Moosewood / Advent Calendar","Advent Calendar, day 5","Seasonal Advent Calendar reward",60,100,0.1,15,"75,000",true],
   ["Fallen Divinity","Frozen Furnace","Sno's trials","Switches between Angel and Devil modes; detailed stats not confirmed",null,null,null,null,"",false],
   ["Gemstone Rod","Frozen Furnace","Crafted at Frost-Born Smith","Requires gemstone materials; detailed stats not confirmed",null,null,null,null,"",false],
-  ["Rod of The Nevermoor","Frozen Furnace / Nevermoor","Yorick's riddles","Quest reward; detailed stats not confirmed",null,null,null,null,"",false]
+  ["Rod of The Nevermoor","Frozen Furnace / Nevermoor","Yorick's riddles","Quest reward; detailed stats not confirmed",null,null,null,null,"",false],
+  ["Turkey-Leg Line","Fischgiving 3","Pilgrim quest","Seasonal Fischgiving 3 reward; event ended",126,288,0.126,26,"100,000",true],
+  ["Birthday Candle Rod","Moosewood / 2nd Anniversary","Light all 11 birthday candles","Limited 2nd Anniversary reward; event ended",60,105,0,35,"500,000",true],
+  ["Soulseamed Felina","Underground Music Venue","Felina quest","Limited Venue Encore quest reward",333,275,0,50,"inf",true],
+  ["Fangsplitter Rod","Underground Music Venue","Echo quest","Limited Venue Pt. 2 quest reward; no longer obtainable",222,222,0.22,22,"inf",true],
+  ["Hammyshork","Shark Sanctuary","Hammi quest","Permanent shark quest reward",70,170,0.15,15,"inf",false],
+  ["Xorcist","Underground Music Venue","Ken Carson questline","Limited Venue Encore quest reward",75,200,0.08,25,"inf",true],
+  ["Black Fairy Rod","Underground Music Venue","Draven questline","Limited Venue Encore quest reward; no longer obtainable",108,288,0.1,28,"inf",true],
+  ["D.R.E.D-7","Underground Music Venue","Dr. Anton questline","Limited Venue Encore quest reward; no longer obtainable",145,255,0.22,35,"inf",true],
+  ["Record Breaker","Underground Music Venue","Tryce questline","Limited Venue Encore quest reward; no longer obtainable",70,227,0.22,27,"inf",true],
+  ["Oppressor Rod","Underground Music Venue","Tormentor questline","Limited Venue Encore quest reward; no longer obtainable",300,310,0.1,35,"inf",true],
+  ["Chasm-Stalker","Obsidian Trench","Vaelor questline, Trench Bestiary and 5,000,000 C$","Permanent quest and purchase reward",135,278,0.3,80,"inf",false]
  ];
  for(const [name,location,price,ability,lure,luck,control,resilience,maxkg,limited] of currentRods){
   if(rods.some(r=>r.name.toLowerCase()===name.toLowerCase()))continue;
