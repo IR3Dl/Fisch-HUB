@@ -368,7 +368,7 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 <path d="M0 276q110-15 220 0t220 0 220 0 220 0 220 0 220 0 220 0 220 0v244H0Z" fill="url(#sceneSea)"/>
 <path d="M0 279q90-9 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0" fill="none" stroke="#d1f4ed" stroke-width="5" opacity=".65"/>
 <g class="scene-water"><path d="M0 319q70-10 140 0t140 0 140 0 140 0 140 0 140 0 140 0 140 0 140 0 140 0 140 0" fill="none" stroke="#a5e5e7" stroke-width="3" opacity=".32"/><path d="M0 385q90-12 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0" fill="none" stroke="#8dd5df" stroke-width="2" opacity=".25"/></g>
-<g id="fishingBoat">
+<g id="fishingBoat" transform="translate(-370 0)">
  <path d="M824 239q135 24 278 0l-36 58q-102 27-204 0z" fill="url(#sceneBoat)" stroke="#f7dfb4" stroke-width="5"/>
  <path d="M855 241h220" stroke="#6e482f" stroke-width="5"/>
  <path d="M916 238v-96" stroke="#6b523d" stroke-width="8" stroke-linecap="round"/>
@@ -380,9 +380,9 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
  <path d="M997 193q28-21 52-9" fill="none" stroke="#77553a" stroke-width="8" stroke-linecap="round"/>
  <g id="fishingRod" class="fishing-rod"><path d="M995 190Q1055 112 1103 121" fill="none" stroke="#795b3c" stroke-width="7" stroke-linecap="round"/><path d="M1103 121q26 2 43 10" fill="none" stroke="#d8c49d" stroke-width="3" stroke-linecap="round"/></g>
 </g>
-<path id="fishingLine" d="M1146 131Q1153 210 1150 286" fill="none" stroke="#f4f6e9" stroke-width="2" stroke-dasharray="4 3"/>
-<g id="fishingFloat"><ellipse cx="1150" cy="289" rx="7" ry="10" fill="#f6a75d" stroke="#fff1d4" stroke-width="2"/><path d="M1150 279v-9" stroke="#fff1d4" stroke-width="2"/></g>
-<g id="caughtFish" opacity="0" transform="translate(1150 330) scale(1)">
+<path id="fishingLine" d="M776 131Q783 210 780 286" fill="none" stroke="#f4f6e9" stroke-width="2" stroke-dasharray="4 3"/>
+<g id="fishingFloat"><ellipse cx="780" cy="289" rx="7" ry="10" fill="#f6a75d" stroke="#fff1d4" stroke-width="2"/><path d="M780 279v-9" stroke="#fff1d4" stroke-width="2"/></g>
+<g id="caughtFish" opacity="0" transform="translate(780 330) scale(1)">
  <path d="M-34 0-52-18-50 0-52 18-34 0Q-8-24 24-8q15 8 20 8-5 9-20 9Q-8 24-34 0Z" fill="url(#sceneFish)" stroke="#fff0c4" stroke-width="2"/>
  <path d="M-8-13q-8 13 0 26" fill="none" stroke="#fff1d5" stroke-width="5"/>
  <circle cx="28" cy="-5" r="3" fill="#143c4b"/>
@@ -967,7 +967,7 @@ chooseGear("boats");
  const scene=document.getElementById("fishingScene"),status=document.getElementById("fishingStatus"),line=document.getElementById("fishingLine"),float=document.getElementById("fishingFloat"),fish=document.getElementById("caughtFish"),rod=document.getElementById("fishingRod");
  if(!scene||!status||!line||!float||!fish||!rod)return;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const startX=1146,startY=131,waterY=282;
+ const startX=776,startY=131,waterY=282;
  const setLine=(depth)=>{line.setAttribute("d","M"+startX+" "+startY+" Q"+(startX+20)+" "+(startY+depth*.48)+" "+(startX+4)+" "+(waterY+depth));float.setAttribute("transform","translate(0 "+depth+")");};
  const setFish=(x,y,scale,opacity)=>{fish.setAttribute("transform","translate("+x+" "+y+") scale("+scale+")");fish.setAttribute("opacity",opacity);};
  const loop=async()=>{
@@ -995,7 +995,7 @@ chooseGear("boats");
     if(!scene.isConnected)return;
     const t=i/frames,ease=1-Math.pow(1-t,2);
     const y=startFishY-(startFishY-218)*ease;
-    const x=startX+4-(startX+4-1005)*ease;
+    const x=startX+4-(startX+4-635)*ease;
     setFish(x,y,size*(1-.16*ease),"1");
     line.setAttribute("d","M"+startX+" "+startY+" Q"+(startX+20)+" "+(startY+(y-startY)*.52)+" "+x+" "+(y-4));
     float.setAttribute("transform","translate(0 "+(y-waterY)+")");
@@ -1003,7 +1003,7 @@ chooseGear("boats");
    }
    status.textContent="Peixe a bordo! O pescador já vai lançar de novo.";
    await wait(600);
-   setFish(980,245,size,"0");
+   setFish(610,245,size,"0");
    scene.classList.remove("reeling");
    line.setAttribute("d","M"+startX+" "+startY+" Q"+(startX+12)+" 185 "+(startX+4)+" "+waterY);
    float.setAttribute("transform","translate(0 0)");
