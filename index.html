@@ -2229,7 +2229,13 @@ async function fetchWikiItemImage(name){
   const doc=new DOMParser().parseFromString(data.html,"text/html");
   const root=doc.querySelector(".mw-parser-output")||doc.body;
   const box=root.querySelector(".infobox,table.infobox,.portable-infobox,.item-infobox");
-  const image=imgFrom(box);
+  let image=imgFrom(box);
+  if(!image){
+   const target=normalizeSearchText(name);
+   const candidates=[...root.querySelectorAll("figure img,.thumb img,img.mw-file-element")];
+   const match=candidates.find(img=>normalizeSearchText([img.alt||"",img.title||"",img.getAttribute("data-image-name")||"",img.getAttribute("src")||""].join(" ")).includes(target));
+   if(match)image=imgFrom(match.parentElement||match);
+  }
   if(!image)return "";
   const parsed=new URL(image,BESTIARY_WIKI);
   const host=parsed.hostname.toLowerCase();
