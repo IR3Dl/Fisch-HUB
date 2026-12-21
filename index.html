@@ -544,6 +544,24 @@ header nav{display:none!important}
 @media(max-width:600px){.hub-menu-trigger{top:82px;left:10px;width:42px;height:42px}.hero{min-height:320px;padding:68px 20px 36px!important;margin-top:8px!important}.wrap{width:calc(100% - 24px)}}
 @media(prefers-reduced-motion:reduce){.pda-rail.hub-drawer{transition:none}}
 
+
+/* ===== Home essencial: menu superior e ferramentas sob demanda ===== */
+header{display:flex!important;justify-content:flex-start!important;gap:14px!important;padding:0 4px}
+.hub-menu-trigger{position:static!important;flex:0 0 42px;width:42px;height:42px;padding:9px;border:1px solid rgba(164,222,242,.32);border-radius:10px;background:rgba(3,17,28,.46);box-shadow:none;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer}
+.hub-menu-trigger span{display:block;width:19px;height:2px;border-radius:2px;background:#eafaff;transform:none!important}
+header .brand{margin-right:auto}.hub-drawer .hub-menu-caption{padding:17px 12px 5px;color:#7f9bab;font-size:.64rem;font-weight:850;letter-spacing:.16em}
+.hub-drawer a.active{background:rgba(70,166,194,.19)!important;color:#fff!important}.hub-home-hidden{display:none!important}
+body.hub-tool-view #novidades,body.hub-tool-view #assistente{display:none!important}
+body:not(.hub-tool-view) #bestiario,body:not(.hub-tool-view) #varas,body:not(.hub-tool-view) #equipamentos,body:not(.hub-tool-view) #comparador,body:not(.hub-tool-view) #mutacoes{display:none!important}
+body.hub-tool-view #bestiario:not(.hub-tool-active),body.hub-tool-view #varas:not(.hub-tool-active),body.hub-tool-view #equipamentos:not(.hub-tool-active),body.hub-tool-view #comparador:not(.hub-tool-active),body.hub-tool-view #mutacoes:not(.hub-tool-active){display:none!important}
+.hero{margin:18px 0 8px!important;min-height:0!important;padding:clamp(25px,5vw,48px)!important;border:0!important;border-radius:18px!important;background:linear-gradient(110deg,rgba(3,15,26,.42),rgba(3,15,26,.12))!important;box-shadow:none!important;backdrop-filter:none!important}
+#novidades{padding:14px 0 8px!important}#novidades .head{margin-bottom:9px}#novidades .update-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#novidades .update-card{background:rgba(5,20,31,.52)!important;border:1px solid rgba(160,211,231,.19)!important;box-shadow:none!important;backdrop-filter:blur(4px);padding:14px 16px!important}#novidades .update-card ul{margin:8px 0;padding-left:18px}
+#assistente{padding:12px 0 34px!important}#assistente .head{margin-bottom:9px}#assistente .layout{display:block!important}
+#assistente .ask{background:rgba(5,20,31,.52)!important;border:1px solid rgba(160,211,231,.2)!important;box-shadow:none!important;backdrop-filter:blur(4px);padding:17px!important}
+#assistente .auth{margin-top:10px;background:rgba(5,20,31,.4)!important;box-shadow:none!important}#assistente .head p{display:none}#assistente .ask p{max-width:760px}
+.hub-tool-active{display:block!important;scroll-margin-top:18px}#mutacoes.hub-tool-active{display:block!important}
+@media(max-width:650px){header{gap:10px!important}.hub-menu-trigger{flex-basis:38px;width:38px;height:38px}.brand{font-size:.92rem}#novidades .update-grid{grid-template-columns:1fr}#novidades .update-card{padding:12px!important}.hero{padding:24px 14px!important}}
 </style>
 <style>
 .gear-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
@@ -810,19 +828,19 @@ main{display:block}
 <div class="fishing-status" id="fishingStatus">O pescador está procurando um bom lugar...</div>
 </svg>
 </div></div><div class="wrap">
-<header><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
+<header><button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span></span><span></span><span></span></button><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
-<button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span>⋮</span></button><div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
+<div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
 <section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
  <aside class="pda-rail hub-drawer" id="hubDrawer" aria-label="Menu principal" aria-hidden="true">
   <div class="hub-drawer-top"><div class="pda-rail-label">FISCH HUB <span>MENU</span></div><button class="hub-menu-close" id="hubMenuClose" type="button" aria-label="Fechar menu">×</button></div>
-  <a href="#novidades"><span>⌂</span> Central</a>
-  <a href="#bestiario"><span>▤</span> Bestiário</a>
-  <a href="#varas"><span>⚓</span> Arsenal de varas</a>
-  <a href="#equipamentos"><span>◇</span> Equipamentos</a>
-  <a href="#comparador"><span>⇄</span> Comparador</a>
-  <a href="#mutacoes"><span>✧</span> Mutações</a>
-  <a href="#assistente"><span>⌕</span> Assistente IA</a>
+  <a href="#inicio" data-hub-view="home"><span>⌂</span> Início</a>
+  <div class="hub-menu-caption">FERRAMENTAS</div>
+  <a href="#bestiario" data-hub-view="bestiario"><span>▤</span> Bestiário</a>
+  <a href="#varas" data-hub-view="varas"><span>⚓</span> Varas</a>
+  <a href="#equipamentos" data-hub-view="equipamentos"><span>🚤</span> Barcos e equipamentos</a>
+  <a href="#comparador" data-hub-view="comparador"><span>⇄</span> Comparador</a>
+  <a href="#mutacoes" data-hub-view="mutacoes"><span>✧</span> Mutações</a>
   <div class="pda-rail-note">Explore os recursos do Fisch Hub.</div>
  </aside>
  <div class="pda-content">
@@ -845,6 +863,10 @@ main{display:block}
 </article>
 </div>
 </section>
+<section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Wiki como fonte principal, complementada por pesquisas recentes na web, TikTok e YouTube.</p></div><div class="layout">
+<div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fisch Wiki e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fisch Wiki + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
+<aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><input id="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
+</div></section>
 <section class="section" id="bestiario">
 <div class="head"><button type="button" id="openBestiary" class="btn bestiary-open-btn" aria-expanded="false" aria-controls="bestiaryBook">Bestiário</button><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
 <div class="recent-strip" id="recentIslands" aria-label="Ilhas recentes" hidden></div>
@@ -900,10 +922,7 @@ main{display:block}
   <a class="extra-source" href="https://fisch.wiki/wiki/Mutations" target="_blank" rel="noopener">Consultar a página de mutações na Fisch Wiki ↗</a>
  </div>
 </details>
-<section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Wiki como fonte principal, complementada por pesquisas recentes na web, TikTok e YouTube.</p></div><div class="layout">
-<div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fisch Wiki e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fisch Wiki + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
-<aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><input id="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
-</div></section>
+
 </div>
 </div></main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fisch.wiki/" target="_blank" rel="noopener">Fisch Wiki ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
 </div>
@@ -921,7 +940,7 @@ async function fetchWikiPage(page){
  return data;
 }
 let currentUser=null,selectedBestiary="All",fishMode="permanent",lastFishResults=[];
-let researchConversation=[];
+let researchConversation=[];let selectedHubContext="geral";
 const slugifyWiki=s=>s.trim().replace(/ /g,"_");
 function escapeBookText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setBestiaryLocation(loc){
@@ -1479,7 +1498,7 @@ async function runAuth(button,action,successMessage){const email=$("email"),pass
 $("loginBtn").onclick=()=>runAuth($("loginBtn"),()=>db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value}),()=>"Login realizado com sucesso.");
 $("signupBtn").onclick=()=>runAuth($("signupBtn"),()=>db.auth.signUp({email:$("email").value.trim(),password:$("password").value}),data=>data?.session?"Conta criada e conectada.":"Conta criada. Confirme o e-mail, se solicitado.");
 $("logoutBtn").onclick=async()=>{const button=$("logoutBtn");button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;currentUser=null;authUI()}catch(error){$("authStatus").textContent=error?.message||"Não foi possível sair da conta."}finally{button.disabled=false}};
-$("askForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("question").value.trim();if(!q)return;if(!currentUser){$("authStatus").textContent="Entre na sua conta para pesquisar.";return}const b=$("askButton"),a=$("answer");b.disabled=true;b.textContent="Pesquisando...";a.className="answer show";a.textContent="Consultando a Fisch Wiki e procurando fontes recentes na web, TikTok e YouTube...";
+$("askForm").addEventListener("submit",async e=>{e.preventDefault();const rawQuestion=$("question").value.trim();if(!rawQuestion)return;const q=selectedHubContext==="geral"?rawQuestion:"[Contexto selecionado no Fisch HUB: "+selectedHubContext+". Priorize dados e informações desta categoria. Consulte a fonte correspondente e não invente informações.]\\n"+rawQuestion;if(!currentUser){$("authStatus").textContent="Entre na sua conta para pesquisar.";return}const b=$("askButton"),a=$("answer");b.disabled=true;b.textContent="Pesquisando...";a.className="answer show";a.textContent="Consultando a Fisch Wiki e procurando fontes recentes na web, TikTok e YouTube...";
 try{const {data}=await db.auth.getSession();const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":SUPA_KEY},body:JSON.stringify({task:"research",messages:[...researchConversation,{role:"user",content:q}].slice(-8)})});const result=await r.json();if(!r.ok)throw new Error(result.message||"Não foi possível concluir a pesquisa.");a.textContent=(result.content||"Não encontrei informações confirmadas.")+"\n\nModelo: "+(result.model||"IA")+" · Pesquisa: "+(result.provider||"fontes externas");researchConversation.push({role:"user",content:q},{role:"assistant",content:result.content||""});researchConversation=researchConversation.slice(-8);if(result.sources?.length){const links=document.createElement("div");links.className="sources";result.sources.forEach(s=>{const item=document.createElement("div");item.className="source-item";const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener";link.textContent=(s.source?s.source+" · ":"")+s.title+" ↗";item.appendChild(link);if(s.date){const date=document.createElement("small");date.textContent=" · "+s.date;item.appendChild(date)}if(s.snippet&&!s.snippet.startsWith("Busca direta")){const note=document.createElement("small");note.className="source-snippet";note.textContent=s.snippet;item.appendChild(note)}links.appendChild(item)});a.appendChild(links)}}catch(err){a.textContent=err.message||"Falha na pesquisa."}finally{b.disabled=false;b.textContent="Pesquisar"}});
 db.auth.onAuthStateChange((_e,s)=>{currentUser=s?.user||null;authUI()});
 
@@ -2223,9 +2242,23 @@ chooseGear("boats");
 </script>
 
 <script>
-(()=>{const menu=document.getElementById('hubDrawer'),toggle=document.getElementById('hubMenuToggle'),close=document.getElementById('hubMenuClose'),backdrop=document.getElementById('hubMenuBackdrop');if(!menu||!toggle||!close||!backdrop)return;
-const setOpen=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;document.body.style.overflow=open?'hidden':'';if(open)close.focus();else toggle.focus()};
-toggle.addEventListener('click',()=>setOpen(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setOpen(false));backdrop.addEventListener('click',()=>setOpen(false));menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setOpen(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('is-open'))setOpen(false)});
+(()=> {
+ const menu=document.getElementById('hubDrawer'),toggle=document.getElementById('hubMenuToggle'),close=document.getElementById('hubMenuClose'),backdrop=document.getElementById('hubMenuBackdrop');
+ if(!menu||!toggle||!close||!backdrop)return;
+ const homeIds=['novidades','assistente'],toolIds=['bestiario','varas','equipamentos','comparador','mutacoes'];
+ const setOpen=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;document.body.style.overflow=open?'hidden':'';if(open)close.focus();};
+ const showView=(view,link)=>{
+  document.body.classList.toggle('hub-tool-view',view!=='home');
+  document.querySelectorAll('.hub-tool-active').forEach(el=>el.classList.remove('hub-tool-active'));
+  const hero=document.querySelector('.hero');
+  if(view==='home'){hero?.classList.remove('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.remove('hub-home-hidden'));selectedHubContext='geral';history.replaceState(null,'','#inicio');window.scrollTo({top:0,behavior:'smooth'});}
+  else{hero?.classList.add('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.add('hub-home-hidden'));const target=document.getElementById(view);if(target){target.classList.add('hub-tool-active');if(view==='bestiario'){const opener=document.getElementById('openBestiary');if(opener&&opener.getAttribute('aria-expanded')!=='true')opener.click();}}const names={bestiario:'Bestiário',varas:'Varas',equipamentos:'Barcos e equipamentos',comparador:'Comparador',mutacoes:'Mutações'};selectedHubContext=names[view]||'geral';history.replaceState(null,'','#'+view);target?.scrollIntoView({behavior:'smooth',block:'start'});}
+  menu.querySelectorAll('a').forEach(x=>x.classList.toggle('active',x===link));setOpen(false);
+ };
+ toggle.addEventListener('click',()=>setOpen(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setOpen(false));backdrop.addEventListener('click',()=>setOpen(false));
+ menu.querySelectorAll('a[data-hub-view]').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();showView(x.dataset.hubView,x)}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('is-open'))setOpen(false)});
+ hero?.setAttribute('id','inicio');
 })();
 </script>
 
