@@ -1407,6 +1407,7 @@ async function fetchRodCatalog(){
  // Lista cruzada de varas indisponíveis/limitadas, conferida com o catálogo atualizado em 20/12/2026.
  // A disponibilidade da tabela de etapas nunca pode transformar uma recompensa expirada em permanente.
  const confirmedLimitedNames=[
+  "Cookie Caster","Snowman Rod","Krampus-Kutter","Northstar Line","Candy Cane-Clobber","Milk Rod","Santa's Wishkeeper","Nutcracker Caster","Gift Rod","Rose Rend","Scarlet Ravager","Frostbane Rod","Sanguine Spire","Original No-Life Rod","NilCaster","Pen Rod","Soulseamed Felina",
   "Antler Rod","North-Star Rod","Candy Cane Rod","Krampus's Rod",
   "Christmas Tree Rod","Jinglestar Rod","Gingerbread Rod","Peppermint Rod","North Pole","Maelstrom","Santa's Miracle Rod",
   "Haunted Rod","Bat Whisperer Rod","Dusekkar Rod","Jack-o-Blazer","Necrotic Rod","Spooky Rod",
@@ -1425,7 +1426,7 @@ async function fetchRodCatalog(){
   "Bone Blade","Crimsonwrath","Electric Guitar","Katana Rod","Sword of Darkness","Sword of Light","Upside-Down Rod",
   "Clickbait Caster","Fish Photographer","Sovereign Doombringer","View Smasher","Paintbrush"
  ];
- const normalizeRodName=n=>String(n||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/rod$/,"");
+ const normalizeRodName=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/rod$/,"");
  for(const name of confirmedLimitedNames){
   const key=normalizeRodName(name);
   const existing=rods.find(r=>normalizeRodName(r.name)===key);
