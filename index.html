@@ -1394,14 +1394,14 @@ async function fetchRodCatalog(){
   ["Record Breaker","Underground Music Venue","Tryce questline","Limited Venue Encore quest reward; no longer obtainable",70,227,0.22,27,"inf",true],
   ["Oppressor Rod","Underground Music Venue","Tormentor questline","Limited Venue Encore quest reward; no longer obtainable",300,310,0.1,35,"inf",true],
   ["Chasm-Stalker","Obsidian Trench","Vaelor questline, Trench Bestiary and 5,000,000 C$","Permanent quest and purchase reward",135,278,0.3,80,"inf",false],
-  ["Maelstrom","Fischmas 2025","Cryoshock Serpent quest during Fischmas 2025","Seasonal Fischmas 2025 rod; event ended and no longer obtainable",80,85,0.15,35,"inf",true]
+  ["Maelstrom Rod","Fischmas 2025","Cryoshock Serpent quest during Fischmas 2025","Seasonal Fischmas 2025 rod; event ended and no longer obtainable",80,85,0.15,35,"inf",true]
  ];
  for(const [name,location,price,ability,lure,luck,control,resilience,maxkg,limited] of currentRods){
   if(rods.some(r=>r.name.toLowerCase()===name.toLowerCase()))continue;
   rods.push({name,location,image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price,requirements:price,lure:lure==null?"":lure+"%",luck:luck==null?"":luck+"%",control:control==null?"":String(control),resilience:resilience==null?"":resilience+"%",maxkg,ability,limited});
  }
- // Correções confirmadas por disponibilidade real: Simon foi removido; Lullaby e Maelstrom não podem mais ser obtidas.
- for(const rod of rods){if(rod.name.toLowerCase()==="lullaby")rod.limited=true;}
+ // Correções confirmadas por disponibilidade real: Simon foi removido; Lullaby e Maelstrom Rod não podem mais ser obtidas.
+ for(const rod of rods){if(["lullaby","maelstrom","maelstrom rod","maelstorm","maelstorm rod"].includes(rod.name.toLowerCase()))rod.limited=true;}
  if(!rods.length)throw Error("Não consegui reconhecer as tabelas de varas. Consulte o catálogo oficial.");
  rodCache=rods.sort((a,b)=>a.name.localeCompare(b.name));return rodCache;
 }
