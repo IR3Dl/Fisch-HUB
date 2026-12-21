@@ -508,6 +508,42 @@ header nav .nav-button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){[data-rarity="Exotic"] .rarity,[data-rarity="Exotic"].rarity,[data-rarity="Secret"] .rarity,[data-rarity="Secret"].rarity,[data-rarity="Apex"] .rarity,[data-rarity="Apex"].rarity,[data-rarity="Divine Secret"] .rarity,[data-rarity="Divine Secret"].rarity{animation:none}}
 
 .location-info{margin:0 0 14px;padding:13px 15px;border:1px solid rgba(126,177,151,.35);border-radius:13px;background:linear-gradient(135deg,rgba(19,44,35,.88),rgba(27,37,49,.82));color:#e8f1ec}.location-info[hidden]{display:none}.location-info h4{margin:0 0 7px;color:#bce9d0;font-size:1rem}.location-info p{margin:5px 0;color:#d8e5dd;font-size:.83rem;line-height:1.5}.location-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-top:9px}.location-info-item{padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.055);font-size:.78rem;line-height:1.4}.location-info-item b{display:block;color:#a8d9bd;font-size:.7rem;margin-bottom:2px}.location-info-loading{font-size:.8rem;color:#aebfb4}.location-info a{color:#a7d9ff;text-decoration:underline}
+
+/* ===== Home limpa + menu lateral recolhível ===== */
+html,body{min-height:100%;background:#06111b}
+body:before{background:linear-gradient(180deg,rgba(2,10,17,.08) 0%,rgba(2,10,17,.12) 48%,rgba(2,10,17,.24) 100%),url("https://progameguides.com/wp-content/uploads/2025/09/Featured-All-8-Fishes-in-Crystal-Cove-100-Bestiary-%E2%80%93-Fisch.jpg?fit=1200%2C675") center center/cover fixed no-repeat}
+body:after{background:linear-gradient(90deg,rgba(2,10,17,.06),transparent 50%,rgba(2,10,17,.08))}
+.wrap{width:min(1220px,calc(100% - 34px))}
+header{background:rgba(3,14,23,.36)!important;border-bottom:1px solid rgba(180,225,245,.13);backdrop-filter:blur(7px)}
+header nav{display:none!important}
+.pda-layout{display:block!important;margin:0 0 38px!important}
+.pda-rail.hub-drawer{position:fixed!important;z-index:30;left:0;top:0;bottom:0;width:min(310px,84vw);height:100dvh;overflow-y:auto;display:flex!important;flex-direction:column;gap:8px;padding:22px 16px;background:rgba(3,17,28,.94)!important;border:0;border-right:1px solid rgba(151,215,238,.24)!important;border-radius:0 18px 18px 0!important;box-shadow:18px 0 55px rgba(0,0,0,.4)!important;backdrop-filter:blur(18px);transform:translateX(-105%);visibility:hidden;transition:transform .24s ease,visibility .24s}
+.pda-rail.hub-drawer.is-open{transform:translateX(0);visibility:visible}
+.hub-drawer-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px 18px;border-bottom:1px solid rgba(151,215,238,.18);margin-bottom:8px}
+.hub-drawer-top .pda-rail-label{padding:0;color:#e8f8ff;font-size:.82rem;letter-spacing:.13em}
+.hub-drawer-top .pda-rail-label span{display:block;color:#7fd9ef;font-size:.62rem;margin-top:4px}
+.hub-menu-close{width:36px;height:36px;border:1px solid rgba(155,216,239,.25);border-radius:50%;background:rgba(255,255,255,.06);color:#eafaff;font-size:1.5rem;line-height:1;cursor:pointer}
+.pda-rail.hub-drawer a{padding:13px 12px;border-radius:10px;background:transparent;color:#d9eaf2;font-size:.94rem}
+.pda-rail.hub-drawer a:hover{background:rgba(70,166,194,.16);border-color:rgba(126,216,237,.2)}
+.pda-rail.hub-drawer a span{color:#8de5f4}
+.pda-rail.hub-drawer .pda-rail-note{margin-top:auto;padding:15px 8px 4px;border-top:1px solid rgba(151,202,226,.16);color:#8faebc}
+.hub-menu-trigger{position:fixed;z-index:29;left:14px;top:88px;width:46px;height:46px;border:1px solid rgba(164,222,242,.35);border-radius:13px;background:rgba(3,17,28,.58);color:#eafaff;font-size:1.8rem;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.24);backdrop-filter:blur(10px);cursor:pointer}
+.hub-menu-trigger span{display:block;transform:translateY(-2px)}
+.hub-menu-trigger:hover{background:rgba(22,75,99,.78)}
+.hub-menu-backdrop{position:fixed;z-index:28;inset:0;background:rgba(0,8,14,.48);backdrop-filter:blur(2px)}
+.hero{min-height:350px;margin:18px 0 30px!important;padding:clamp(34px,7vw,86px)!important;border:0!important;border-radius:0 0 22px 22px!important;background:linear-gradient(90deg,rgba(2,14,24,.45),rgba(2,14,24,.08) 78%),linear-gradient(0deg,rgba(2,14,24,.18),transparent)!important;box-shadow:none!important;backdrop-filter:none!important}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);text-shadow:0 3px 24px rgba(0,0,0,.65)}
+.hero p{max-width:650px;color:#f2fbff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.pda-content{display:block!important}
+.pda-content>.section:first-child{padding-top:0!important}
+.pda-content .section,.pda-content .extra-tools{background:transparent!important}
+.pda-content .head{background:transparent!important}
+.pda-content .paper,.pda-content .extra-panel,.pda-content .update-card,.pda-content .rod-book,.pda-content .gear-book{background:rgba(4,18,29,.48)!important;backdrop-filter:blur(5px);box-shadow:0 10px 28px rgba(0,0,0,.14)!important;border-color:rgba(169,218,238,.18)!important}
+.pda-content .book-shell,.pda-content .fish-card,.pda-content .rod-card,.pda-content .gear-card{background:rgba(4,18,29,.38)!important}
+.pda-content .extra-tools{padding:0!important}
+@media(max-width:600px){.hub-menu-trigger{top:82px;left:10px;width:42px;height:42px}.hero{min-height:320px;padding:68px 20px 36px!important;margin-top:8px!important}.wrap{width:calc(100% - 24px)}}
+@media(prefers-reduced-motion:reduce){.pda-rail.hub-drawer{transition:none}}
+
 </style>
 <style>
 .gear-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
@@ -776,9 +812,10 @@ main{display:block}
 </div></div><div class="wrap">
 <header><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
+<button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span>⋮</span></button><div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
 <section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
- <aside class="pda-rail" aria-label="Navegação de exploração">
-  <div class="pda-rail-label">PDA · Fisch Hub</div>
+ <aside class="pda-rail hub-drawer" id="hubDrawer" aria-label="Menu principal" aria-hidden="true">
+  <div class="hub-drawer-top"><div class="pda-rail-label">FISCH HUB <span>MENU</span></div><button class="hub-menu-close" id="hubMenuClose" type="button" aria-label="Fechar menu">×</button></div>
   <a href="#novidades"><span>⌂</span> Central</a>
   <a href="#bestiario"><span>▤</span> Bestiário</a>
   <a href="#varas"><span>⚓</span> Arsenal de varas</a>
@@ -786,7 +823,7 @@ main{display:block}
   <a href="#comparador"><span>⇄</span> Comparador</a>
   <a href="#mutacoes"><span>✧</span> Mutações</a>
   <a href="#assistente"><span>⌕</span> Assistente IA</a>
-  <div class="pda-rail-note">REGISTRO DE EXPLORAÇÃO<br>Catálogos, locais e descobertas reunidos em um só painel.</div>
+  <div class="pda-rail-note">Explore os recursos do Fisch Hub.</div>
  </aside>
  <div class="pda-content">
 
@@ -2184,4 +2221,12 @@ chooseGear("boats");
  loadExtraCompare();loadExtraMutations();
 })();
 </script>
+
+<script>
+(()=>{const menu=document.getElementById('hubDrawer'),toggle=document.getElementById('hubMenuToggle'),close=document.getElementById('hubMenuClose'),backdrop=document.getElementById('hubMenuBackdrop');if(!menu||!toggle||!close||!backdrop)return;
+const setOpen=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;document.body.style.overflow=open?'hidden':'';if(open)close.focus();else toggle.focus()};
+toggle.addEventListener('click',()=>setOpen(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setOpen(false));backdrop.addEventListener('click',()=>setOpen(false));menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setOpen(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('is-open'))setOpen(false)});
+})();
+</script>
+
 </body></html>
