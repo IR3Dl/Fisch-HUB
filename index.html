@@ -1155,7 +1155,8 @@ async function fetchRodCatalog(){
    else if(h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    else if(/exclusive rods?|creator rods?/.test(h)){eventMode=false;exclusiveMode=true;sectionLimited=true;}
    else if(/^(second sea|admin event|code)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
-   else if(/^(robux|leveling|black market)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(/^(robux|black market)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
+   else if(/^leveling$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
