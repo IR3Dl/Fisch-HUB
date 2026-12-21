@@ -1592,6 +1592,16 @@ async function executeBestiarySearch(query){
    const item=exact(catalog.items);
    if(item){await routeGear(catalog.cat,item);return;}
   }
+  const mutationCards=[...document.querySelectorAll("#extraMutationList .mutation-entry")];
+  const mutations=mutationCards.map(card=>({name:card.querySelector("h4")?.textContent?.trim()||"",card})).filter(x=>x.name);
+  const mutation=exact(mutations);
+  if(mutation){
+   openView("mutacoes");
+   $("extraMutationSearch").value=mutation.name;
+   $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
+   $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
+   return;
+  }
   const all=await fetchFullBestiary();
   const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
   const exactLocation=locations.find(x=>normalizeSearchText(x)===normalized);
@@ -1601,6 +1611,7 @@ async function executeBestiarySearch(query){
   const candidates=[
    ...rods.map(x=>({name:x.name,type:"rod",item:x})),
    ...gearCatalogs.flatMap(c=>c.items.map(x=>({name:x.name,type:"gear",item:x,cat:c.cat}))),
+   ...mutations.map(x=>({name:x.name,type:"mutation",item:x})),
    ...all.map(x=>({name:x.name,type:"fish",item:x})),
    ...locations.map(x=>({name:x,type:"location",item:x}))
   ];
@@ -1609,6 +1620,13 @@ async function executeBestiarySearch(query){
    const candidate=candidates.find(x=>x.name===match.value);
    if(candidate.type==="rod"){await routeRod(candidate.item);return;}
    if(candidate.type==="gear"){await routeGear(candidate.cat,candidate.item);return;}
+   if(candidate.type==="mutation"){
+    openView("mutacoes");
+    $("extraMutationSearch").value=candidate.name;
+    $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
+    $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+   }
    if(candidate.type==="fish"||candidate.type==="location"){await openBestiarySearchResult(candidate.name);return;}
   }
   $("bestiaryBook").hidden=false;
