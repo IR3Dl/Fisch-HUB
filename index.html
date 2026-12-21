@@ -1639,7 +1639,7 @@ async function searchHubSite(query){
  const add=option=>{const score=scoreHubOption(q,option);if(score>0)options.push({...option,score});};
  const addPage=(id,name,category,description,aliases=[])=>add({type:"page",id,name,category,description,aliases,url:"https://ir3dl.github.io/Fisch-HUB/#"+id});
  if(/update|atualiza|novidade|patch|vers[aã]o|fischmas|frozen furnace|c[oó]digo|codes/.test(n))
-  addPage("novidades","Nova atualização","Atualizações","Novidades, patches, códigos e eventos recentes.",["updates","patch notes","news"]);
+  addPage("novidades","Nova atualização","Atualizações","Atualização Fischmas 3 v2.15: Frozen Furnace, novas varas, peixes e iscas; códigos ImFreezing, SaintNick, MerryFischmas3 e CARBON.",["update","updates","patch","patch notes","news","fischmas","frozen furnace","codes","códigos"]);
  if(/compar|versus|\bvs\b|diferen[cç]a|melhor entre|qual ganha/.test(n))
   addPage("comparador","Comparador","Ferramenta","Compare varas, barcos, iscas e outros equipamentos.",["compare","comparison"]);
  if(/besti[aá]rio|peixe|peixes|fish|fishes|captur|catch/.test(n))
@@ -1647,7 +1647,7 @@ async function searchHubSite(query){
  if(/vara|varas|rod|rods|pesca|fishing rod/.test(n))
   addPage("varas","Arsenal de varas","Varas","Catálogo de varas, atributos, passivas e requisitos.",["fishing rods"]);
  if(/barco|barcos|boat|boats|isca|iscas|bait|baits|bobber|boia|boias|harpoon|arp[aã]o|spear|lan[cç]a|glider|planador|boot|bota|lantern|lanterna|tool|ferramenta|accessor|acess[oó]rio|title|t[ií]tulo|clothing|roupa|gauntlet|luva/.test(n))
-  addPage("equipamentos","Barcos e equipamentos","Equipamentos","Catálogo de barcos, iscas, boias e outros equipamentos.");
+  addPage("equipamentos","Barcos e equipamentos","Equipamentos","Catálogo de barcos, iscas, boias, arpões, lanças, ferramentas, planadores e outros equipamentos.",["boats","boat","baits","bait","bobbers","harpoons","spears","gliders","boots","lanterns","tools","accessories"]);
  if(/muta[cç][aã]o|mutation/.test(n))
   addPage("mutacoes","Mutações","Mutações","Efeitos e multiplicadores das mutações.",["mutations"]);
  if(/assistente|pesquisa com ia|intelig[eê]ncia artificial/.test(n))
