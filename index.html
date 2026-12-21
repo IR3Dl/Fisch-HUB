@@ -885,7 +885,41 @@ async function fetchFullBestiary(){
   const seen=new Set();bestiaryCache=rows.filter(x=>{const k=x.name+"|"+x.location+"|"+x.rarity;if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
  })().finally(()=>{bestiaryLoadPromise=null;});
  return bestiaryLoadPromise;
-}function locationMatches(fish,loc){
+}async function fetchLocationBestiary(location){
+ const data=await fetchWikiPage(location),html=data.html||(typeof data?.parse?.text==="string"?data.parse.text:data?.parse?.text?.["*"]);
+ if(!html)throw Error("A página da ilha não trouxe o Bestiário.");
+ const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,rows=[];
+ let rarity="Unknown",insideBestiary=false;
+ const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
+ for(const node of nodes){
+  if(/^H[234]$/.test(node.tagName)){
+   const h=plainCell(node).replace(/\s*\[edit\].*$/i,"").trim();
+   if(/^bestiary$/i.test(h)){insideBestiary=true;rarity="Unknown";continue;}
+   if(insideBestiary&&/^(trash|common|uncommon|unusual|rare|legendary|mythical|exotic|secret|limited|extinct|apex|nuclear|special|divine secret)$/i.test(h)){rarity=h;continue;}
+   if(insideBestiary&&/^(notes|trivia|gallery|mutations|obtainment|overview|changelogs)$/i.test(h)){insideBestiary=false;continue;}
+   continue;
+  }
+  const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
+  let hr=-1,heads=[];
+  for(let k=0;k<Math.min(4,trs.length);k++){
+   const candidate=[...trs[k].querySelectorAll("th,td")].map(c=>plainCell(c).toLowerCase());
+   if(candidate.some(x=>/^(fish name|name)$/.test(x))){hr=k;heads=candidate;break;}
+  }
+  if(hr<0)continue;
+  const ni=heads.findIndex(x=>/^(fish name|name)$/.test(x)),ri=heads.findIndex(x=>/^rarity$/.test(x)),bi=heads.findIndex(x=>/^(bait|preferred bait)$/.test(x)),ti=heads.findIndex(x=>/^(time|weather|season)$/.test(x));
+  const ai=heads.findIndex(x=>/appearance|image/.test(x));
+  for(const tr of trs.slice(hr+1)){
+   const cells=[...tr.querySelectorAll("th,td")],name=plainCell(cells[ni]);
+   if(!name||/^(fish name|name)$/i.test(name))continue;
+   const img=(ai>=0?cells[ai]?.querySelector("img"):null)||tr.querySelector("img");
+   let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
+   if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
+   rows.push({name,location,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:ti>=0?plainCell(cells[ti]):"Not specified",weight:"Not specified",description:"",rarity:ri>=0?plainCell(cells[ri]):rarity,image,catchTools:"",isLimited:(ri>=0?plainCell(cells[ri]):rarity)==="Limited"});
+  }
+ }
+ return rows;
+}
+function locationMatches(fish,loc){
  const normalize=x=>x.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
  const actual=normalize(fish.location);
  if(loc==="All")return true;
@@ -935,6 +969,14 @@ async function loadBestiaryFish(){
  try{
   const all=await fetchFullBestiary();
   let items=all.filter(f=>locationMatches(f,selectedBestiary));
+  // Algumas ilhas mantêm o Bestiário apenas na própria página de localização.
+  // Completar os dados da tabela local e deduplicar pelo nome + área.
+  if(!["All","Regionless","Limited","Admin Event"].includes(selectedBestiary)){
+   try{
+    const localRows=await fetchLocationBestiary(selectedBestiary),seen=new Set(items.map(f=>(f.name+"|"+f.location).toLowerCase()));
+    for(const fish of localRows){const key=(fish.name+"|"+fish.location).toLowerCase();if(!seen.has(key)){items.push(fish);seen.add(key);}}
+   }catch(e){console.warn("Bestiário local indisponível para "+selectedBestiary,e);}
+  }
   if(fishMode==="limited")items=items.filter(f=>f.isLimited||f.rarity==="Limited");
   else items=items.filter(f=>!(f.isLimited||f.rarity==="Limited"));
   lastFishResults=items;
