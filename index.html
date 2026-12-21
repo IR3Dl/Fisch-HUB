@@ -1424,7 +1424,11 @@ async function fetchRodCatalog(){
   "Astral Rod","Event Horizon Rod","Demon-Slayer","Stone Hammer",
   "Fischmas Rod","Frostfire Rod","Frost Warden Rod",
   "Bone Blade","Crimsonwrath","Electric Guitar","Katana Rod","Sword of Darkness","Sword of Light","Upside-Down Rod",
-  "Clickbait Caster","Fish Photographer","Sovereign Doombringer","View Smasher","Paintbrush"
+  "Clickbait Caster","Fish Photographer","Sovereign Doombringer","View Smasher","Paintbrush",
+  // Fischfest 2: itens sazonais continuam limitados mesmo quando o evento/loja retorna.
+  "Creamsicle Rod","Lemonade Serenade","Pool Noodle Rod","Tiki Rod",
+  // Black Market temporário: disponibilidade condicionada ao aparecimento do mercado.
+  "Nates Blade"
  ];
  const normalizeRodName=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/rod$/,"");
  for(const name of confirmedLimitedNames){
