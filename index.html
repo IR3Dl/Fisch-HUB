@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101817"><meta name="description" content="Fisch Hub: bestiário, ilhas, peixes e varas de Fisch, consultados na Fisch Wiki.">
+<meta name="theme-color" content="#101817"><meta name="description" content="Fisch Hub: bestiário, ilhas, peixes e varas de Fisch, consultados na Fischipedia.">
 <title>Fisch Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Cpath fill='%231a827d' d='M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z'/%3E%3Ccircle cx='76' cy='29' r='4' fill='white'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
@@ -883,7 +883,7 @@ main{display:block}
 <header><button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span></span><span></span><span></span></button><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
 <div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
-<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
+<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fischipedia é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fischipedia"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
  <aside class="pda-rail hub-drawer" id="hubDrawer" aria-label="Menu principal" aria-hidden="true">
   <div class="hub-drawer-top">
    <div class="hub-drawer-brand"><span class="hub-drawer-emblem">✦</span><div><strong>FISCH <i>HUB</i></strong><small>SEU GUIA DE PESCA</small></div></div>
@@ -920,7 +920,7 @@ main{display:block}
 </div>
 </section>
 <section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Wiki como fonte principal, complementada por pesquisas recentes na web, TikTok e YouTube.</p></div><div class="layout">
-<div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fisch Wiki e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fisch Wiki + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
+<div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fischipedia e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fischipedia + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
 <aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><input id="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
 </div></section>
 <section class="section" id="bestiario">
@@ -943,10 +943,10 @@ main{display:block}
 <div class="book-main">
 <div class="book-top"><button class="fish-mode active" data-mode="permanent">Bestiário normal</button><button class="fish-mode" data-mode="limited">Bestiário limitado</button><button type="button" class="book-close" id="closeBestiary" aria-label="Fechar Bestiário">✕ Fechar</button></div>
 <div class="book-heading"><div><h3 id="bookTitle">Bestiário [Todas as áreas]</h3><p id="bookSubtitle">Escolha uma ilha nos marca-páginas.</p></div></div>
-<div class="location-info" id="locationInfo"><div class="location-info-loading">Selecione uma ilha para consultar informações da Fisch Wiki.</div></div>
+<div class="location-info" id="locationInfo"><div class="location-info-loading">Selecione uma ilha para consultar informações da Fischipedia.</div></div>
 <input class="book-search" id="fishFilter" placeholder="Buscar peixe nesta página..." aria-label="Buscar peixe">
 <div class="fish-grid" id="fishGrid"><div class="book-loading">Escolha uma ilha para abrir seu bestiário.</div></div>
-<div class="book-status"><span id="bookCount">Fisch Wiki • dados consultados ao vivo</span><span id="bookCompletion"></span></div>
+<div class="book-status"><span id="bookCount">Fischipedia • dados consultados ao vivo</span><span id="bookCompletion"></span></div>
 <div class="fish-detail" id="fishDetail" hidden></div>
 </div></div>
 </section>
@@ -957,10 +957,10 @@ main{display:block}
  <div class="rod-intro"><div><span class="rod-kicker">⚓ GUIA DE EQUIPAMENTOS</span><h3>O cais das varas</h3><p>Um catálogo pesquisável com atributos, habilidades e instruções para desbloquear cada vara.</p></div><div class="rod-boat" aria-hidden="true">⛵</div></div>
  <div class="rod-toolbar"><div class="rod-tabs"><button class="rod-tab active" data-rod-tab="permanent">♾️ Permanentes</button><button class="rod-tab" data-rod-tab="limited">⏳ Limitadas / eventos</button><button class="rod-tab" data-rod-tab="level">🎚️ Por nível</button></div><span class="rod-total" id="rodTotal">Preparando o catálogo…</span></div>
  <input class="rod-search" id="rodSearch" type="search" placeholder="Pesquisar pelo nome da vara..." aria-label="Pesquisar vara">
- <div class="rod-layout"><div class="rod-grid" id="rodGrid"><div class="rod-loading">⚓ Carregando as varas da Fisch Wiki…</div></div><aside class="rod-detail" id="rodDetail"><div class="rod-detail-empty"><span>🎣</span><b>Escolha uma vara</b><small>Os atributos, a passiva e como obtê-la aparecerão aqui.</small></div></aside></div>
- <p class="rod-footnote">Dados consultados na página Fishing Rods da Fisch Wiki. A página aparece atualizada em 09/11/2026; varas lançadas depois dessa data podem ainda não constar. Novidades recentes ficam na seção Nova atualização. Dados ausentes serão marcados como não especificados.</p>
+ <div class="rod-layout"><div class="rod-grid" id="rodGrid"><div class="rod-loading">⚓ Carregando as varas da Fischipedia…</div></div><aside class="rod-detail" id="rodDetail"><div class="rod-detail-empty"><span>🎣</span><b>Escolha uma vara</b><small>Os atributos, a passiva e como obtê-la aparecerão aqui.</small></div></aside></div>
+ <p class="rod-footnote">Dados consultados na página Fishing Rods da Fischipedia. A página aparece atualizada em 09/11/2026; varas lançadas depois dessa data podem ainda não constar. Novidades recentes ficam na seção Nova atualização. Dados ausentes serão marcados como não especificados.</p>
 </div></section>
-<section class="section" id="equipamentos"><div class="head"><h2>Equipamentos & Coleções</h2><p>Barcos, iscas, boias, títulos, arpões, lanças, lanternas e ferramentas.</p></div><div class="gear-book paper"><div class="gear-cover"><div><span>⚓ GUIA DO PESCADOR</span><h3>O Arsenal do Oceano</h3><p>Pesquise equipamentos, veja atributos e descubra onde obter cada item.</p></div><div class="gear-ship">🚤</div></div><div class="gear-tabs"><button class="gear-tab active" data-gear="boats">🚤 Barcos</button><button class="gear-tab" data-gear="baits">🪱 Iscas</button><button class="gear-tab" data-gear="bobbers">🟠 Boias</button><button class="gear-tab" data-gear="titles">🏷️ Títulos</button><button class="gear-tab" data-gear="harpoons">🔱 Arpões</button><button class="gear-tab" data-gear="spears">🗡️ Lanças</button><button class="gear-tab" data-gear="crabcages">🦀 Caixas de caranguejo</button><button class="gear-tab" data-gear="lanterns">🏮 Lanternas</button><button class="gear-tab" data-gear="tools">🧰 Ferramentas</button><button class="gear-tab" data-gear="gliders">🪂 Planadores</button><button class="gear-tab" data-gear="boots">🥾 Botas</button><button class="gear-tab" data-gear="clothing">🧥 Roupas</button><button class="gear-tab" data-gear="gauntlets">🥊 Luvas / Gauntlets</button><button class="gear-tab" data-gear="accessories">🎒 Acessórios</button></div><div class="gear-toolbar"><input id="gearSearch" type="search" placeholder="Pesquisar item, nome ou local..."><div class="gear-filters"><button class="gear-filter active" data-filter="all">Todos</button><button class="gear-filter" data-filter="level">Por nível</button><button class="gear-filter" data-filter="limited">Limitados / eventos</button></div></div><div class="gear-summary" id="gearSummary">Carregando catálogo…</div><div class="gear-layout"><div class="gear-grid" id="gearGrid"><div class="gear-loading">🧭 Preparando catálogo…</div></div><aside class="gear-detail" id="gearDetail"><div class="gear-empty"><span>🧭</span><b>Escolha um item</b><small>Os detalhes aparecerão aqui.</small></div></aside></div><p class="gear-note">Dados consultados nas páginas da Fisch Wiki. Itens sem método confirmado serão identificados como não especificados. Itens antigos indisponíveis não serão apresentados como obtíveis.</p></div></section>
+<section class="section" id="equipamentos"><div class="head"><h2>Equipamentos & Coleções</h2><p>Barcos, iscas, boias, títulos, arpões, lanças, lanternas e ferramentas.</p></div><div class="gear-book paper"><div class="gear-cover"><div><span>⚓ GUIA DO PESCADOR</span><h3>O Arsenal do Oceano</h3><p>Pesquise equipamentos, veja atributos e descubra onde obter cada item.</p></div><div class="gear-ship">🚤</div></div><div class="gear-tabs"><button class="gear-tab active" data-gear="boats">🚤 Barcos</button><button class="gear-tab" data-gear="baits">🪱 Iscas</button><button class="gear-tab" data-gear="bobbers">🟠 Boias</button><button class="gear-tab" data-gear="titles">🏷️ Títulos</button><button class="gear-tab" data-gear="harpoons">🔱 Arpões</button><button class="gear-tab" data-gear="spears">🗡️ Lanças</button><button class="gear-tab" data-gear="crabcages">🦀 Caixas de caranguejo</button><button class="gear-tab" data-gear="lanterns">🏮 Lanternas</button><button class="gear-tab" data-gear="tools">🧰 Ferramentas</button><button class="gear-tab" data-gear="gliders">🪂 Planadores</button><button class="gear-tab" data-gear="boots">🥾 Botas</button><button class="gear-tab" data-gear="clothing">🧥 Roupas</button><button class="gear-tab" data-gear="gauntlets">🥊 Luvas / Gauntlets</button><button class="gear-tab" data-gear="accessories">🎒 Acessórios</button></div><div class="gear-toolbar"><input id="gearSearch" type="search" placeholder="Pesquisar item, nome ou local..."><div class="gear-filters"><button class="gear-filter active" data-filter="all">Todos</button><button class="gear-filter" data-filter="level">Por nível</button><button class="gear-filter" data-filter="limited">Limitados / eventos</button></div></div><div class="gear-summary" id="gearSummary">Carregando catálogo…</div><div class="gear-layout"><div class="gear-grid" id="gearGrid"><div class="gear-loading">🧭 Preparando catálogo…</div></div><aside class="gear-detail" id="gearDetail"><div class="gear-empty"><span>🧭</span><b>Escolha um item</b><small>Os detalhes aparecerão aqui.</small></div></aside></div><p class="gear-note">Dados consultados nas páginas da Fischipedia. Itens sem método confirmado serão identificados como não especificados. Itens antigos indisponíveis não serão apresentados como obtíveis.</p></div></section>
 <section class="extra-tools" id="comparador">
  <div class="extra-head"><h2>Comparador de equipamentos</h2><p>Compare atributos lado a lado usando os dados já disponíveis nos catálogos do Hub.</p></div>
  <div class="extra-panel">
@@ -970,29 +970,29 @@ main{display:block}
  </div>
 </section>
 <details class="extra-tools mutation-accordion" id="mutacoes">
- <summary class="extra-head"><span class="mutation-summary-copy"><strong>Enciclopédia de mutações</strong><small>Consulte nomes, efeitos e multiplicadores publicados pela Fisch Wiki.</small></span></summary>
+ <summary class="extra-head"><span class="mutation-summary-copy"><strong>Enciclopédia de mutações</strong><small>Consulte nomes, efeitos e multiplicadores publicados pela Fischipedia.</small></span></summary>
  <div class="extra-panel">
   <h3>Arquivo de mutações</h3><p>Os dados são extraídos da página oficial. Informações ausentes não serão completadas por suposição.</p>
   <div class="extra-controls"><input class="extra-search" id="extraMutationSearch" type="search" placeholder="Pesquisar mutação, efeito ou multiplicador…"></div>
-  <div class="mutation-list" id="extraMutationList"><div class="extra-empty">Consultando a Fisch Wiki…</div></div>
-  <a class="extra-source" href="https://fisch.wiki/wiki/Mutations" target="_blank" rel="noopener">Consultar a página de mutações na Fisch Wiki ↗</a>
+  <div class="mutation-list" id="extraMutationList"><div class="extra-empty">Consultando a Fischipedia…</div></div>
+  <a class="extra-source" href="https://fischipedia.org/wiki/Mutations" target="_blank" rel="noopener">Consultar a página de mutações na Fischipedia ↗</a>
  </div>
 </details>
 
 </div>
-</div></main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fisch.wiki/" target="_blank" rel="noopener">Fisch Wiki ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
+</div></main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fischipedia.org/" target="_blank" rel="noopener">Fischipedia ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
 </div>
 <script>
 
-const BESTIARY_WIKI="https://fisch.wiki";
+const BESTIARY_WIKI="https://fischipedia.org";
 const SUPA_URL="https://zdbblwqrsunxcslbdabc.supabase.co",SUPA_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=SUPA_URL+"/functions/v1/chat-completion",WIKI_PROXY_URL=SUPA_URL+"/functions/v1/fisch-wiki",db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
 const $=id=>document.getElementById(id),wiki=BESTIARY_WIKI;
 async function fetchWikiPage(page){
  const url=new URL(WIKI_PROXY_URL);url.searchParams.set("page",page);
  const response=await fetch(url,{headers:{apikey:SUPA_KEY,Accept:"application/json"}});
  let data={};try{data=await response.json();}catch{}
- if(!response.ok)throw Error(data?.error||("Falha ao consultar a Fisch Wiki (HTTP "+response.status+")."));
- if(typeof data.html!=="string"||data.html.length<1000)throw Error("A Fisch Wiki não entregou o conteúdo da página "+page+".");
+ if(!response.ok)throw Error(data?.error||("Falha ao consultar a Fischipedia (HTTP "+response.status+")."));
+ if(typeof data.html!=="string"||data.html.length<1000)throw Error("A Fischipedia não entregou o conteúdo da página "+page+".");
  return data;
 }
 let currentUser=null,selectedBestiary="All",fishMode="permanent",lastFishResults=[];
@@ -1005,7 +1005,7 @@ function setBestiaryLocation(loc){
  document.querySelectorAll(".book-tab[data-location]").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
  $("bookTitle").textContent="Bestiário ["+(loc==="All"?"Todas as áreas":loc==="Limited"?"Eventos e limitados":loc)+"]";
  $("bookSubtitle").textContent=fishMode==="permanent"?"Peixes permanentes desta área":"Peixes limitados e de eventos desta área";
- $("fishGrid").innerHTML='<div class="book-loading">Consultando a Fisch Wiki...</div>';
+ $("fishGrid").innerHTML='<div class="book-loading">Consultando a Fischipedia...</div>';
  $("fishDetail").hidden=true;
  return loadBestiaryFish();
 }
@@ -1256,7 +1256,7 @@ async function fetchFullBestiary(){
    rows.push({name,location,rarity,bait,conditions,weight:"Not specified",description:"Entrada suplementar de atualização recente; consulte a ficha individual para detalhes adicionais.",image:"",catchTools:"",isLimited});
    currentKeys.add(key);
   }
-   if(!rows.length)throw Error("Não consegui reconhecer as tabelas do Bestiário na Fisch Wiki. Use o link oficial desta ilha abaixo.");
+   if(!rows.length)throw Error("Não consegui reconhecer as tabelas do Bestiário na Fischipedia. Use o link oficial desta ilha abaixo.");
   const seen=new Set();bestiaryCache=rows.filter(x=>{const k=(x.name+"|"+x.location+"|"+x.rarity).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
  })().finally(()=>{bestiaryLoadPromise=null;});
  return bestiaryLoadPromise;
@@ -1315,7 +1315,7 @@ async function loadLocationInfo(location){
  const panel=$("locationInfo");if(!panel)return;
  if(["All","Regionless","Limited","Admin Event"].includes(location)){panel.innerHTML='<div class="location-info-loading">Escolha uma ilha ou subárea para ver seus detalhes.</div>';return;}
  if(locationInfoCache[location]){panel.innerHTML=locationInfoCache[location];return;}
- panel.innerHTML='<div class="location-info-loading">Consultando informações de '+escapeBookText(location)+' na Fisch Wiki…</div>';
+ panel.innerHTML='<div class="location-info-loading">Consultando informações de '+escapeBookText(location)+' na Fischipedia…</div>';
  try{
   const data=await fetchWikiPage(location),doc=new DOMParser().parseFromString(data.html||"","text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
   if(!root||!data.html)throw Error("Página sem conteúdo");
@@ -1337,11 +1337,11 @@ async function loadLocationInfo(location){
   const important=fields.slice(0,10).map(([k,v])=>'<div class="location-info-item"><b>'+escapeBookText(k)+'</b>'+escapeBookText(v)+'</div>').join("");
   const intro=sections.slice(0,5).map(x=>'<p><b>'+escapeBookText(x.title)+':</b> '+escapeBookText(x.text.slice(0,650))+'</p>').join("");
   const wikiUrl=BESTIARY_WIKI+"/wiki/"+locationWikiSlug(location)+"/";
-  const html='<h4>📍 '+escapeBookText(location)+'</h4>'+(important?'<div class="location-info-grid">'+important+'</div>':'')+intro+'<p><a href="'+escapeBookText(wikiUrl)+'" target="_blank" rel="noopener">Abrir página completa na Fisch Wiki ↗</a></p>';
+  const html='<h4>📍 '+escapeBookText(location)+'</h4>'+(important?'<div class="location-info-grid">'+important+'</div>':'')+intro+'<p><a href="'+escapeBookText(wikiUrl)+'" target="_blank" rel="noopener">Abrir página completa na Fischipedia ↗</a></p>';
   locationInfoCache[location]=html;panel.innerHTML=html;
  }catch(e){
   const wikiUrl=BESTIARY_WIKI+"/wiki/"+locationWikiSlug(location)+"/";
-  panel.innerHTML='<h4>📍 '+escapeBookText(location)+'</h4><p>Não consegui ler todos os detalhes desta página agora.</p><p><a href="'+escapeBookText(wikiUrl)+'" target="_blank" rel="noopener">Consultar '+escapeBookText(location)+' na Fisch Wiki ↗</a></p>';
+  panel.innerHTML='<h4>📍 '+escapeBookText(location)+'</h4><p>Não consegui ler todos os detalhes desta página agora.</p><p><a href="'+escapeBookText(wikiUrl)+'" target="_blank" rel="noopener">Consultar '+escapeBookText(location)+' na Fischipedia ↗</a></p>';
  }
 }
 async function loadBestiaryFish(){
@@ -1366,13 +1366,13 @@ async function loadBestiaryFish(){
   if(!items.length){
    const slug=selectedBestiary==="Roslit Bay"||selectedBestiary==="Roslit Volcano"?"roslit-bay":selectedBestiary==="All"||selectedBestiary==="Regionless"||selectedBestiary==="Limited"?"bestiary":selectedBestiary.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
    $("fishGrid").innerHTML='<div class="book-loading">Nenhum peixe encontrado nesta área com o filtro atual.</div>';
-   $("bookCount").textContent="0 peixes confirmados";$("bookCompletion").textContent="Dados da Fisch Wiki";return;
+   $("bookCount").textContent="0 peixes confirmados";$("bookCompletion").textContent="Dados da Fischipedia";return;
   }
   renderBestiaryFish();
  }catch(e){
   const slug=selectedBestiary==="Roslit Bay"||selectedBestiary==="Roslit Volcano"?"roslit-bay":selectedBestiary==="All"||selectedBestiary==="Regionless"||selectedBestiary==="Limited"?"bestiary":selectedBestiary.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const wikiUrl=BESTIARY_WIKI+"/wiki/"+slug+"/";
-  const label=slug==="roslit-bay"?"Abrir Bestiário oficial de Roslit ↗":"Abrir página correspondente na Fisch Wiki ↗";
+  const label=slug==="roslit-bay"?"Abrir Bestiário oficial de Roslit ↗":"Abrir página correspondente na Fischipedia ↗";
   $("fishGrid").innerHTML='<div class="book-loading">'+escapeBookText(e.message)+'<br><a class="book-wiki-fallback" href="'+wikiUrl+'" target="_blank" rel="noopener">'+label+'</a></div>';
   $("bookCount").textContent="Falha ao ler a Wiki";
  }
@@ -1476,8 +1476,8 @@ function showFishDetail(f,anchor){
  let top=rect?rect.bottom+8:80;if(top+300>window.innerHeight-12&&rect)top=Math.max(12,rect.top-320);
  detail.style.left=left+"px";detail.style.top=top+"px";detail.style.margin="0";
  const img=f.image?'<img src="'+escapeBookText(f.image)+'" alt="'+escapeBookText(f.name)+'" style="width:100%;max-width:190px;max-height:160px;object-fit:contain;display:block;margin:0 auto 12px">':"";
- const rows=[["Raridade",f.rarity],["Localização",f.location],["Peso",f.weight||"Não informado na Wiki"],["Valor",f.value],["XP base",f.xp],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"Consultando a ficha individual da Fisch Wiki…"]];
- detail.innerHTML=img+"<h4>"+escapeBookText(f.name)+"</h4><dl>"+rows.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v||"Não informado")+"</dd>").join("")+"</dl><a href='"+BESTIARY_WIKI+"/wiki/"+encodeURIComponent(f.name.replace(/ /g,"_"))+"' target='_blank' rel='noopener'>Ver método e ficha na Fisch Wiki ↗</a>";
+ const rows=[["Raridade",f.rarity],["Localização",f.location],["Peso",f.weight||"Não informado na Wiki"],["Valor",f.value],["XP base",f.xp],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"Consultando a ficha individual da Fischipedia…"]];
+ detail.innerHTML=img+"<h4>"+escapeBookText(f.name)+"</h4><dl>"+rows.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v||"Não informado")+"</dd>").join("")+"</dl><a href='"+BESTIARY_WIKI+"/wiki/"+encodeURIComponent(f.name.replace(/ /g,"_"))+"' target='_blank' rel='noopener'>Ver método e ficha na Fischipedia ↗</a>";
  Promise.all([loadFishPageDetails(f),resolveCatchTools(f)]).then(([_,method])=>{if(detail.hidden)return;const values=[f.rarity,f.location,f.weight,f.value,f.xp,catchToolLabel(f.catchTools||method),f.bait,f.conditions,f.description];const dd=[...detail.querySelectorAll("dd")];values.forEach((v,i)=>{if(dd[i])dd[i].textContent=v||"Não informado pela Wiki";});});
 }
 $("bookSide").addEventListener("click",e=>{
@@ -1515,9 +1515,9 @@ function bestSearchMatch(query,names){
 function showWikiSearchFallback(query,message){
  const box=$("searchSuggestion");
  const safe=escapeBookText(query);
- const url="https://fisch.wiki/wiki/Special:Search?search="+encodeURIComponent(query);
+ const url="https://fischipedia.org/wiki/Special:Search?search="+encodeURIComponent(query);
  box.hidden=false;
- box.innerHTML='<span>'+escapeBookText(message||("Não encontrei “"+query+"” nos dados disponíveis do Fisch HUB."))+'</span><br><a class="search-suggestion-yes" href="'+escapeBookText(url)+'" target="_blank" rel="noopener noreferrer">Pesquisar “'+safe+'” na Fisch Wiki ↗</a>';
+ box.innerHTML='<span>'+escapeBookText(message||("Não encontrei “"+query+"” nos dados disponíveis do Fisch HUB."))+'</span><br><a class="search-suggestion-yes" href="'+escapeBookText(url)+'" target="_blank" rel="noopener noreferrer">Pesquisar “'+safe+'” na Fischipedia ↗</a>';
 }
 function showSearchSuggestion(label,value){const box=$("searchSuggestion");box.hidden=false;box.innerHTML='<span>Você quis dizer <strong>'+escapeBookText(label)+'</strong>?</span> <button type="button" class="search-suggestion-yes" data-search-choice="'+escapeBookText(value)+'">Sim, abrir</button><button type="button" class="search-suggestion-no" id="dismissSearchSuggestion" aria-label="Fechar">×</button>';}
 async function openBestiarySearchResult(query){
@@ -1552,7 +1552,7 @@ async function executeBestiarySearch(query){
  const q=String(query||"").trim();if(!q)return;
  $("searchSuggestion").hidden=true;
  $("globalSearch").value=q;
- const normalized=normalizeSearchText(q);
+ const normalized=normalizeSearchText(q).replace(/\b(iscas?)\b/g," ").replace(/\bminhoca\b/g,"worm").replace(/\s+/g," ").trim();
  const openView=id=>document.querySelector('[data-hub-view="'+id+'"]')?.click();
  const exact=(items)=>items.find(x=>normalizeSearchText(x.name)===normalized);
  const fuzzy=(items)=>bestSearchMatch(q,items.map(x=>x.name));
@@ -1631,10 +1631,10 @@ async function executeBestiarySearch(query){
   }
   $("bestiaryBook").hidden=false;
   $("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
-  showWikiSearchFallback(q,"Não encontrei “"+q+"” nos catálogos locais do Fisch HUB. Você pode continuar a pesquisa pelo mesmo nome na Fisch Wiki.");
+  showWikiSearchFallback(q,"Não encontrei “"+q+"” nos catálogos locais do Fisch HUB. Você pode continuar a pesquisa pelo mesmo nome na Fischipedia.");
  }catch(error){
   console.error("Falha na busca global do Fisch HUB",error);
-  showWikiSearchFallback(q,"Não consegui consultar todos os catálogos locais agora. Sua pesquisa original foi preservada para continuar na Fisch Wiki.");
+  showWikiSearchFallback(q,"Não consegui consultar todos os catálogos locais agora. Sua pesquisa original foi preservada para continuar na Fischipedia.");
  }
 }
 $("wikiSearch").addEventListener("submit",e=>{e.preventDefault();executeBestiarySearch($("globalSearch").value);});
@@ -1645,13 +1645,13 @@ async function runAuth(button,action,successMessage){const email=$("email"),pass
 $("loginBtn").onclick=()=>runAuth($("loginBtn"),()=>db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value}),()=>"Login realizado com sucesso.");
 $("signupBtn").onclick=()=>runAuth($("signupBtn"),()=>db.auth.signUp({email:$("email").value.trim(),password:$("password").value}),data=>data?.session?"Conta criada e conectada.":"Conta criada. Confirme o e-mail, se solicitado.");
 $("logoutBtn").onclick=async()=>{const button=$("logoutBtn");button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;currentUser=null;authUI()}catch(error){$("authStatus").textContent=error?.message||"Não foi possível sair da conta."}finally{button.disabled=false}};
-$("askForm").addEventListener("submit",async e=>{e.preventDefault();const rawQuestion=$("question").value.trim();if(!rawQuestion)return;const q=selectedHubContext==="geral"?rawQuestion:"[Contexto selecionado no Fisch HUB: "+selectedHubContext+". Priorize dados e informações desta categoria. Consulte a fonte correspondente e não invente informações.]\\n"+rawQuestion;if(!currentUser){$("authStatus").textContent="Entre na sua conta para pesquisar.";return}const b=$("askButton"),a=$("answer");b.disabled=true;b.textContent="Pesquisando...";a.className="answer show";a.textContent="Consultando a Fisch Wiki e procurando fontes recentes na web, TikTok e YouTube...";
+$("askForm").addEventListener("submit",async e=>{e.preventDefault();const rawQuestion=$("question").value.trim();if(!rawQuestion)return;const q=selectedHubContext==="geral"?rawQuestion:"[Contexto selecionado no Fisch HUB: "+selectedHubContext+". Priorize dados e informações desta categoria. Consulte a fonte correspondente e não invente informações.]\\n"+rawQuestion;if(!currentUser){$("authStatus").textContent="Entre na sua conta para pesquisar.";return}const b=$("askButton"),a=$("answer");b.disabled=true;b.textContent="Pesquisando...";a.className="answer show";a.textContent="Consultando a Fischipedia e procurando fontes recentes na web, TikTok e YouTube...";
 try{const {data}=await db.auth.getSession();const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":SUPA_KEY},body:JSON.stringify({task:"research",messages:[...researchConversation,{role:"user",content:q}].slice(-8)})});const result=await r.json();if(!r.ok)throw new Error(result.message||"Não foi possível concluir a pesquisa.");a.textContent=(result.content||"Não encontrei informações confirmadas.")+"\n\nModelo: "+(result.model||"IA")+" · Pesquisa: "+(result.provider||"fontes externas");researchConversation.push({role:"user",content:q},{role:"assistant",content:result.content||""});researchConversation=researchConversation.slice(-8);if(result.sources?.length){const links=document.createElement("div");links.className="sources";result.sources.forEach(s=>{const item=document.createElement("div");item.className="source-item";const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener";link.textContent=(s.source?s.source+" · ":"")+s.title+" ↗";item.appendChild(link);if(s.date){const date=document.createElement("small");date.textContent=" · "+s.date;item.appendChild(date)}if(s.snippet&&!s.snippet.startsWith("Busca direta")){const note=document.createElement("small");note.className="source-snippet";note.textContent=s.snippet;item.appendChild(note)}links.appendChild(item)});a.appendChild(links)}}catch(err){a.textContent=err.message||"Falha na pesquisa."}finally{b.disabled=false;b.textContent="Pesquisar"}});
 db.auth.onAuthStateChange((_e,s)=>{currentUser=s?.user||null;authUI()});
 
 // Catálogo de varas: os dados vêm das tabelas da página oficial Fishing Rods.
 let rodCache=null,rodMode="permanent",selectedRod=null;
-const ROD_WIKI=BESTIARY_WIKI+"/wiki/fishing-rods/";
+const ROD_WIKI=BESTIARY_WIKI+"/wiki/Fishing_Rods";
 const rodEsc=escapeBookText;
 function normRod(s){return String(s||"").replace(/\s+/g," ").trim();}
 function rodCellText(el){return normRod(el?.textContent||"").replace(/\[edit\]/gi,"");}
@@ -1857,10 +1857,10 @@ function showRodDetail(r){
  '<div class="rod-stats">'+stat("Velocidade da isca",r.lure)+stat("Sorte",r.luck)+stat("Controle",r.control)+stat("Resiliência",r.resilience)+stat("Peso máximo",r.maxkg)+'</div>'+
  '<div class="rod-detail-section"><h5>⚡ Passiva / habilidade</h5><p>'+rodEsc(r.ability)+'</p></div>'+
  '<div class="rod-detail-section"><h5>🧭 Como conseguir</h5><p>'+rodEsc(r.price)+'. A localização ou requisito exibido é o indicado pela tabela da Wiki; abra a ficha para ver instruções adicionais, caso existam.</p></div>'+
- '<a class="rod-wiki-link" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Ver como obter na Fisch Wiki ↗</a>';
+ '<a class="rod-wiki-link" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Ver como obter na Fischipedia ↗</a>';
 }
 async function initRodCatalog(){
- $("rodGrid").innerHTML='<div class="rod-loading">⚓ Consultando a Fisch Wiki e montando o arsenal…</div>';
+ $("rodGrid").innerHTML='<div class="rod-loading">⚓ Consultando a Fischipedia e montando o arsenal…</div>';
  try{await fetchRodCatalog();renderRodCatalog();}
  catch(e){$("rodGrid").innerHTML='<div class="rod-empty">'+rodEsc(e.message)+'<br><a style="color:#e2c681;text-decoration:underline" href="'+ROD_WIKI+'" target="_blank" rel="noopener">Abrir catálogo oficial ↗</a></div>';$("rodTotal").textContent="Catálogo indisponível";}
 }
@@ -1895,7 +1895,7 @@ const GEAR_PAGES={boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",
 const GEAR_META={boats:["Barcos","🚤"],baits:["Iscas","🪱"],bobbers:["Boias / Bobbers","🟠"],titles:["Títulos","🏷️"],harpoons:["Arpões","🔱"],spears:["Lanças","🗡️"],crabcages:["Caixas de caranguejo","🦀"],lanterns:["Lanternas","🏮"],tools:["Ferramentas e utilitários","🧰"],gliders:["Planadores","🪂"],boots:["Botas","🥾"],clothing:["Roupas e proteção","🧥"],gauntlets:["Luvas / Gauntlets","🥊"],accessories:["Acessórios","🎒"]};
 let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,currentGearItems=[];
 const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText||e?.textContent||"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
-const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+p.toLowerCase().replace(/ /g,"-")+"/";
+const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+String(p).trim().replace(/ /g,"_");
 function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|halloween|valentine|unavailable|past event/i.test(t);}
 function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("data-lazy-src")||i?.getAttribute("data-original")||i?.getAttribute("src")||i?.getAttribute("data-srcset")||i?.getAttribute("srcset")||"";u=u.split(",")[0].trim().split(/\s+/)[0];if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
 async function fetchWikiItemImage(name){
@@ -1908,7 +1908,7 @@ async function fetchWikiItemImage(name){
   if(!image)return "";
   const parsed=new URL(image,BESTIARY_WIKI);
   const host=parsed.hostname.toLowerCase();
-  if(!["fisch.wiki","www.fisch.wiki","static.wikia.nocookie.net","images.fisch.wiki"].includes(host))return "";
+  if(!["fischipedia.org","www.fischipedia.org","static.miraheze.org"].includes(host))return "";
   return parsed.href;
  }catch(e){return "";}
 }
@@ -2057,7 +2057,7 @@ async function loadGear(cat){
  if(GEAR_STATIC[cat])return await loadStaticGear(cat);
  if(gearCache[cat])return gearCache[cat];
  if(cat==="crabcages"){gearCache[cat]=[{name:"Crab Cage",heading:"Ferramenta consumível",fields:{"Preço":"45 C$","Onde comprar":"Moosewood (Merchant), Roslit Bay (Beach Keeper), Mushgrove Swamp (torre de madeira), Forsaken Shores, Desolate Deep (banca) e Atlantis (Atlantis Merchant).","Como usar":"Coloque a caixa em uma área de água e aguarde para recolher. Pode capturar peixes exclusivos de Crab Cage e itens Trash.","Nota":"A página atual da Wiki descreve a Crab Cage padrão. As antigas Fishing Cages são uma mecânica separada e aparecem como indisponíveis."},limited:false,url:gearUrl("tools")}];return gearCache[cat];}
- const j=await fetchWikiPage(GEAR_PAGES[cat]),html=j.html;if(!html)throw Error("A página não forneceu dados.");
+ let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){if(cat==="baits"){gearCache[cat]=[{name:"Worm",heading:"Isca",fields:{"Observação":"Nome encontrado no campo de isca do Bestiário. A ficha completa ainda precisa ser confirmada na Fischipedia."},image:"",rarity:"",limited:false,url:BESTIARY_WIKI+"/wiki/Special:Search?search=Worm"}];return gearCache[cat];}throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,items=[],seen=new Set();let heading="Catálogo geral";
  for(const node of [...root.querySelectorAll("h2,h3,h4,table")]){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
@@ -2144,7 +2144,7 @@ async function loadGear(cat){
   }
  }
  if(cat==="spears"&&!items.some(x=>x.name.toLowerCase()==="icicle impaler"))items.push({name:"Icicle Impaler",heading:"Fischmas 3",fields:{"Disponibilidade":"Lança sazonal adicionada em Fischmas 3","Detalhes":"Atributos ainda precisam ser confirmados na Wiki."},image:"",rarity:"",limited:true,url:gearUrl("Icicle Impaler")});
- if(!items.length)throw Error("Não consegui ler a tabela desta página da Wiki.");
+ if(cat==="baits"&&!items.some(x=>normalizeSearchText(x.name)==="worm"))items.push({name:"Worm",heading:"Isca",fields:{"Observação":"Nome encontrado no campo de isca do Bestiário. A ficha completa ainda precisa ser confirmada na Fischipedia."},image:"",rarity:"",limited:false,url:BESTIARY_WIKI+"/wiki/Special:Search?search=Worm"});if(!items.length)throw Error("Não consegui ler a tabela desta página da Fischipedia.");
  if(cat==="boats"){
  const price=x=>{const m=Object.values(x.fields).join(" ").match(/([\d,]+)\s*C\$/i);return m?Number(m[1].replace(/,/g,"")):Infinity;};
  const group=x=>{const t=(x.heading+" "+Object.values(x.fields).join(" ")).toLowerCase();if(/mastery/.test(t)&&x.limited)return "Limitadas";if(/robux|gamepass/.test(t))return "Shop (Robux)";if(x.limited||/limited-time|fischmas|halloween|fischfright|seasonal/.test(t))return "Limitadas";if(/rod mastery|mastery/.test(t))return "Mastery";if(/crew|crew rating|faction rank|reputation/.test(t))return "Crew";if(/c\$/.test(t)&&/shipwright|cost|price/.test(t))return "Dinheiro (C$)";return "Quest";};
@@ -2179,12 +2179,12 @@ async function chooseGear(cat){
    $("gearSummary").textContent=GEAR_META[cat][0]+' · 0 itens · revisar catálogo';
    return;
   }
-  $("gearGrid").innerHTML='<div class="gear-loading">Consultando as imagens oficiais da Fisch Wiki…</div>';
+  $("gearGrid").innerHTML='<div class="gear-loading">Consultando as imagens oficiais da Fischipedia…</div>';
   try{await loadStaticGear(cat);renderGear();}
   catch(e){gearCache[cat]=entries.map(([name,heading,description,limited])=>({name,heading,fields:{"Função / efeito":description,"Obtenção / categoria":heading,"Disponibilidade":limited?"Limitado, evento encerrado ou recompensa sazonal":"Permanente / conforme requisito"},image:"",rarity:"",limited,url:gearUrl(name.replace(/ /g,"-"))}));renderGear();}
   return;
  }
- if(!gearCache[cat])$("gearGrid").innerHTML='<div class="gear-loading">🧭 Consultando a Fisch Wiki…</div>';
+ if(!gearCache[cat])$("gearGrid").innerHTML='<div class="gear-loading">🧭 Consultando a Fischipedia…</div>';
  try{await loadGear(cat);renderGear();}catch(e){$("gearGrid").innerHTML='<div class="gear-empty-list">'+gearSafe(e.message)+'<p><a href="'+gearUrl(GEAR_PAGES[cat])+'" target="_blank" rel="noopener" style="color:#e2c681">Abrir página oficial ↗</a></p></div>';$("gearSummary").textContent="Catálogo indisponível no momento.";}
 }
 document.querySelectorAll(".gear-tab").forEach(b=>b.addEventListener("click",()=>chooseGear(b.dataset.gear)));
@@ -2375,7 +2375,7 @@ chooseGear("boats");
   }
   if(rows.length)return rows.join("\n").slice(0,9000);
   const summary=clean(rod.ability||"");
-  if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))return "Resumo da habilidade na tabela geral da Fisch Wiki (a ficha individual não apresentou uma seção detalhada): "+summary;
+  if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))return "Resumo da habilidade na tabela geral da Fischipedia (a ficha individual não apresentou uma seção detalhada): "+summary;
   return "A ficha individual consultada não apresenta uma descrição de passiva identificável. Não vou inventar efeitos para esta vara.";
  }
  async function getRodPassiveDetails(rod){
@@ -2396,7 +2396,7 @@ chooseGear("boats");
   try{return await task;}catch(error){rodPassiveCache.delete(rod.name);throw error;}
  }
  function passiveCardHtml(rod,details){
-  return '<article class="compare-passive-card"><div class="compare-passive-top"><h4>'+escExtra(rod.name)+'</h4><span class="compare-translation">'+escExtra(details.translationStatus)+'</span></div><p>'+escExtra(details.translated)+'</p><a href="'+escExtra(details.url)+'" target="_blank" rel="noopener">Abrir ficha individual na Fisch Wiki ↗</a></article>';
+  return '<article class="compare-passive-card"><div class="compare-passive-top"><h4>'+escExtra(rod.name)+'</h4><span class="compare-translation">'+escExtra(details.translationStatus)+'</span></div><p>'+escExtra(details.translated)+'</p><a href="'+escExtra(details.url)+'" target="_blank" rel="noopener">Abrir ficha individual na Fischipedia ↗</a></article>';
  }
  async function renderRodPassives(a,b,version){
   const target=byId("compareRodPassives");
@@ -2458,13 +2458,13 @@ chooseGear("boats");
      const img=cells[nameCol].querySelector("img")||row.querySelector("img");
      let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
      if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
-     if(image){try{const u=new URL(image,BESTIARY_WIKI);image=["fisch.wiki","www.fisch.wiki","static.wikia.nocookie.net","images.fisch.wiki"].includes(u.hostname.toLowerCase())?u.href:""}catch{image=""}}
+     if(image){try{const u=new URL(image,BESTIARY_WIKI);image=["fischipedia.org","www.fischipedia.org","static.miraheze.org"].includes(u.hostname.toLowerCase())?u.href:""}catch{image=""}}
      mutationData.push({name,details,image});
     }
    }
    renderExtraMutations();
    if(!mutationData.length)byId("extraMutationList").innerHTML='<div class="extra-empty">A página foi consultada, mas não foi encontrada uma tabela de mutações reconhecível. Use o link oficial para conferir os dados.</div>';
-  }catch(e){byId("extraMutationList").innerHTML='<div class="extra-empty">Não foi possível consultar a Fisch Wiki agora. Tente novamente mais tarde.</div>'}
+  }catch(e){byId("extraMutationList").innerHTML='<div class="extra-empty">Não foi possível consultar a Fischipedia agora. Tente novamente mais tarde.</div>'}
  }
  byId("extraMutationSearch").addEventListener("input",renderExtraMutations);
  loadExtraCompare();loadExtraMutations();
