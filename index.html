@@ -1203,7 +1203,7 @@ async function fetchRodCatalog(){
   const cells=[...availability.querySelectorAll("th,td")];
   for(let col=1;col<header.length;col++){
    const name=header[col],status=rodCellText(cells[col]).toLowerCase();
-   if(name&&!/placeholder/i.test(name)&&/^(yes|no|true|false|obtainable|unobtainable)/.test(status))stageAvailability.set(name.toLowerCase(),/^(yes|true|obtainable)/.test(status));
+   if(name&&!/placeholder/i.test(name)&&/^(yes|no|true|false|obtainable|unobtainable|removed|deleted)/.test(status))stageAvailability.set(name.toLowerCase(),/^(yes|true|obtainable)/.test(status));
   }
  }
  for(const node of nodes){
@@ -1222,10 +1222,11 @@ async function fetchRodCatalog(){
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
-  const header=[...trs[0].querySelectorAll("th,td")].map(rodCellText);
-  if(!header.length||!/^name$/i.test(header[0]))continue;
+  let headerRow=-1,header=[];
+  for(let ri=0;ri<Math.min(5,trs.length);ri++){const candidate=[...trs[ri].querySelectorAll("th,td")].map(rodCellText);if(candidate.length&&/^name$/i.test(candidate[0])){headerRow=ri;header=candidate;break;}}
+  if(headerRow<0)continue;
   const rowMap={};
-  for(const tr of trs.slice(1)){
+  for(const tr of trs.slice(headerRow+1)){
    const cells=[...tr.querySelectorAll("th,td")];if(cells.length<2)continue;
    const label=rodCellText(cells[0]).toLowerCase().replace(/\s+/g," ");
    if(label)rowMap[label]=cells;
@@ -1245,7 +1246,7 @@ async function fetchRodCatalog(){
    const key=name.toLowerCase();if(seen.has(key))continue;
    const cellFor=(...labels)=>{for(const l of labels){const row=rowMap[l];if(row?.[col])return row[col];}return null;};
    const textFor=(...labels)=>rodCellText(cellFor(...labels));
-   const nameCell=trs[0].querySelectorAll("th,td")[col],link=nameCell?.querySelector("a[href]");
+   const nameCell=trs[headerRow].querySelectorAll("th,td")[col],link=nameCell?.querySelector("a[href]");
    const imageCell=cellFor("image"),img=imageCell?.querySelector("img");
    let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
    if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
