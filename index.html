@@ -822,6 +822,9 @@ async function showAdminFishDetail(f,anchor){
  }catch(e){/* Mantém a ficha básica do evento se a página individual não existir. */}
 }
 const LOCATION_GROUPS={"Atlantis":["Ethereal Abyss Pool","Kraken Pool","Poseidon's Pool","Sunken Depths Pool","Zeus's Pool"],"Desolate Deep":["Brine Pool","Crimson Cavern","Desolate Deep","Desolate Pocket","Luminescent Cavern"],"Lost Jungle":["Forgotten Temple","Living Garden","Mossjaw Rest","Nectar Den","Toxic Grove"],"Mariana's Veil":["Abyssal Zenith","Calm Zone","Challenger's Deep","Obsidian Trench","Veil of the Forsaken","Volcanic Vents"],"Mushgrove Swamp":["Alligator Marsh","Carrot Garden","Guard Tower","Keeper's Secret"],"Northern Expedition":["Boreal Pines","Cryogenic Canal","Frigid Cavern","Frozen Furnace","Glacial Grotto","Nevermoor","Northern Summit","Overgrowth Caves","Snowburrow"],"Roslit Bay":["Roslit Hamlet","Roslit Pond","Roslit Volcano"],"Snowcap Island":["Astral Cavern","Blue Moon","Snowburrow","Snowcap Cave","Upper Snowcap"],"Statue of Sovereignty":["Enchanted Crevice","Keeper's Altar","Sovereignty Mines"],"Tidefall":["Collapsed Ruins","Coral Bastion","Crowned Ruins","Sunken Reliquary","Tidefall Castle"],"Vertigo":["Aether","The Depths","Vertigo Caves","Vertigo Dip"],"Wrath of Olympus":["Apollo's Song of Light","Bellona's Frenzy of War","Hades' Underworld of Indefinite","Olympian Fissure","Poseidon's Storm of Floods","Zeus' Thunder of Chaos"]};
+const BESTIARY_KNOWN_PLACES=[
+ "Above the Clouds","Ancient Archives","Ancient Isle","Atlantean Storm","Castaway Cliffs","Cursed Isle","Drylands","Everturn Forest","Forsaken Shores","Grand Reef","Moosewood","Scoria Reach","Sunstone Island","Terrapin Island","The Arch","The Deep","The Ocean","Trade Plaza","Treasure Island","Ethereal Abyss Pool","Kraken Pool","Poseidon's Pool","Sunken Depths Pool","Zeus's Pool","Brine Pool","Crimson Cavern","Desolate Deep","Desolate Pocket","Luminescent Cavern","Forgotten Temple","Living Garden","Mossjaw Rest","Nectar Den","Toxic Grove","Abyssal Zenith","Calm Zone","Challenger's Deep","Obsidian Trench","Veil of the Forsaken","Volcanic Vents","Alligator Marsh","Carrot Garden","Guard Tower","Keeper's Secret","Boreal Pines","Cryogenic Canal","Frigid Cavern","Frozen Furnace","Glacial Grotto","Nevermoor","Northern Summit","Overgrowth Caves","Snowburrow","Roslit Hamlet","Roslit Pond","Roslit Volcano","Astral Cavern","Blue Moon","Snowcap Cave","Upper Snowcap","Enchanted Crevice","Keeper's Altar","Sovereignty Mines","Collapsed Ruins","Coral Bastion","Crowned Ruins","Sunken Reliquary","Tidefall Castle","Aether","The Depths","Vertigo Caves","Vertigo Dip","Apollo's Song of Light","Bellona's Frenzy of War","Hades' Underworld of Indefinite","Olympian Fissure","Poseidon's Storm of Floods","Zeus' Thunder of Chaos","Cultist Lair"
+];
 const LOCATION_ALIASES={
  "Atlantis":["Atlantis","Sunken Depths Pool","Ethereal Abyss Pool","Poseidon's Pool","Zeus's Pool","Kraken Pool"],
  "Desolate Deep":["Desolate Deep","Desolate Pocket","Brine Pool","Luminescent Cavern","Crimson Cavern"],
@@ -844,7 +847,7 @@ async function fetchFullBestiary(){
   if(!html)throw Error("A Wiki não entregou o conteúdo do Bestiário.");
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,rows=[];
   let currentRarity="Unknown",currentSection="";
-  const knownPlaces=[...Object.keys(LOCATION_ALIASES),...Object.values(LOCATION_ALIASES).flat()];
+  const knownPlaces=[...new Set([...Object.keys(LOCATION_ALIASES),...Object.values(LOCATION_ALIASES).flat(),...BESTIARY_KNOWN_PLACES])];
   const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
   for(const node of nodes){
    if(/^H[234]$/.test(node.tagName)){
@@ -1190,14 +1193,15 @@ async function fetchRodCatalog(){
  // Isso evita que a seção "Event Rods" classifique tudo como limitado por engano.
  for(const table of root.querySelectorAll("table")){
   const trs=[...table.querySelectorAll("tr")];if(trs.length<2)continue;
-  const header=[...trs[0].querySelectorAll("th,td")].map(rodCellText);
-  if(!header.length||!/^name$/i.test(header[0]))continue;
-  const availability=trs.slice(1).find(tr=>/^obtainable|obtainability$/i.test(rodCellText(tr.querySelector("th,td"))));
+  let headerRow=-1,header=[];
+  for(let ri=0;ri<Math.min(5,trs.length);ri++){const candidate=[...trs[ri].querySelectorAll("th,td")].map(rodCellText);if(candidate.length&&/^name$/i.test(candidate[0])){headerRow=ri;header=candidate;break;}}
+  if(headerRow<0)continue;
+  const availability=trs.slice(headerRow+1).find(tr=>/^obtainable|obtainability$/i.test(rodCellText(tr.querySelector("th,td"))));
   if(!availability)continue;
   const cells=[...availability.querySelectorAll("th,td")];
   for(let col=1;col<header.length;col++){
    const name=header[col],status=rodCellText(cells[col]).toLowerCase();
-   if(name&&/^(yes|no|true|false|obtainable|unobtainable)/.test(status))stageAvailability.set(name.toLowerCase(),/^(yes|true|obtainable)/.test(status));
+   if(name&&!/placeholder/i.test(name)&&/^(yes|no|true|false|obtainable|unobtainable)/.test(status))stageAvailability.set(name.toLowerCase(),/^(yes|true|obtainable)/.test(status));
   }
  }
  for(const node of nodes){
@@ -1259,6 +1263,13 @@ async function fetchRodCatalog(){
    if(stageAvailability.has(key))rod.limited=!stageAvailability.get(key);
    seen.add(key);rods.push(rod);
   }
+ }
+ // Rods that appear in the official stage availability tables but have no
+ // full stat row are still included, without inventing missing attributes.
+ for(const [key,available] of stageAvailability){
+  if(rods.some(r=>r.name.toLowerCase()===key))continue;
+  const name=key.replace(/\b\w/g,c=>c.toUpperCase());
+  rods.push({name,location:"Etapas / disponibilidade oficial",image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:"Não informado pela tabela de etapas",requirements:"Consultar a ficha individual da Wiki",lure:"",luck:"",control:"",resilience:"",maxkg:"",ability:"A tabela de etapas confirma a disponibilidade, mas não fornece os atributos desta vara.",limited:!available});
  }
  if(!rods.length)throw Error("Não consegui reconhecer as tabelas de varas. Consulte o catálogo oficial.");
  rodCache=rods.sort((a,b)=>a.name.localeCompare(b.name));return rodCache;
