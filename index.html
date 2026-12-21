@@ -835,8 +835,8 @@ main{display:block}
 #hubMusic .hm-status{font-size:.68rem;color:#9cbac5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
 #hubMusic .hm-player{width:200px;height:200px;max-width:100%;margin:0 auto 9px;overflow:hidden;border-radius:10px;background:#07131b}
 #hubMusic .hm-player iframe{width:200px;height:200px;border:0;display:block}
-#hubMusic .hm-controls{display:flex;align-items:center;justify-content:center;gap:8px}
-#hubMusic button{border:1px solid rgba(151,215,238,.24);border-radius:10px;padding:8px 11px;background:rgba(255,255,255,.08);color:#e9f8fb;font-weight:700;cursor:pointer}
+#hubMusic .hm-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+#hubMusic button{border:1px solid rgba(151,215,238,.24);border-radius:10px;padding:8px 9px;background:rgba(255,255,255,.08);color:#e9f8fb;font-weight:700;font-size:.76rem;cursor:pointer}
 #hubMusic button:hover{background:rgba(116,208,225,.18)}
 #hubMusic .hm-main{background:#b9edf3;color:#09212b;border:0;min-width:82px}
 #hubMusic .hm-collapse{padding:4px 8px;font-size:.78rem}
@@ -1056,9 +1056,9 @@ main{display:block}
  <div class="hm-head"><div><div class="hm-title">♫ Trilha do Fisch HUB</div><div class="hm-status" id="hmStatus">Preparando playlist…</div></div><button class="hm-collapse" id="hmCollapse" type="button" aria-label="Recolher playlist">−</button></div>
  <div class="hm-player"><div id="hubMusicPlayer"></div></div>
  <div class="hm-controls">
-  <button id="hmPrev" type="button" aria-label="Música anterior">⏮</button>
+  <button id="hmPrev" type="button" aria-label="Voltar para a música anterior" title="Música anterior">⏮ Voltar</button>
   <button id="hmPlay" class="hm-main" type="button">Tocar</button>
-  <button id="hmNext" type="button" aria-label="Pular música">⏭</button>
+  <button id="hmNext" type="button" aria-label="Avançar para a próxima música" title="Próxima música">⏭ Avançar</button>
   <button id="hmMute" type="button" aria-label="Ativar ou desativar som">🔊</button>
  </div>
 </aside>
