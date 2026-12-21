@@ -1306,7 +1306,7 @@ async function fetchRodCatalog(){
    heading=rodCellText(node).replace(/\[edit\]/gi,"")||heading;
    // As seções são independentes: não deixar a categoria de eventos vazar
    // para códigos, Robux, níveis ou outras listas.
-   if(h.includes("list of event rods")){eventMode=true;exclusiveMode=false;sectionLimited=true;}
+   if(h.includes("list of event rods")||/limited rods?|unobtainable rods?|unobtainable|limited time/i.test(h)){eventMode=true;exclusiveMode=false;sectionLimited=true;}
    else if(h.includes("list of other rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    else if(/^stage\s*\d+/.test(h)||h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    else if(/exclusive rods?|creator rods?/.test(h)){eventMode=false;exclusiveMode=true;sectionLimited=true;}
@@ -1398,13 +1398,41 @@ async function fetchRodCatalog(){
   ["Record Breaker","Underground Music Venue","Tryce questline","Limited Venue Encore quest reward; no longer obtainable",70,227,0.22,27,"inf",true],
   ["Oppressor Rod","Underground Music Venue","Tormentor questline","Limited Venue Encore quest reward; no longer obtainable",300,310,0.1,35,"inf",true],
   ["Chasm-Stalker","Obsidian Trench","Vaelor questline, Trench Bestiary and 5,000,000 C$","Permanent quest and purchase reward",135,278,0.3,80,"inf",false],
-  ["Maelstrom Rod","Fischmas 2025","Cryoshock Serpent quest during Fischmas 2025","Seasonal Fischmas 2025 rod; event ended and no longer obtainable",80,85,0.15,35,"inf",true]
+  ["Maelstrom","Fischmas 2025","Cryoshock Serpent quest during Fischmas 2025","Seasonal Fischmas 2025 rod; event ended and no longer obtainable",80,85,0.15,35,"inf",true]
  ];
  for(const [name,location,price,ability,lure,luck,control,resilience,maxkg,limited] of currentRods){
   if(rods.some(r=>r.name.toLowerCase()===name.toLowerCase()))continue;
   rods.push({name,location,image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price,requirements:price,lure:lure==null?"":lure+"%",luck:luck==null?"":luck+"%",control:control==null?"":String(control),resilience:resilience==null?"":resilience+"%",maxkg,ability,limited});
  }
- // Correções confirmadas por disponibilidade real: Simon foi removido; Lullaby e Maelstrom Rod não podem mais ser obtidas.
+ // Lista cruzada de varas indisponíveis/limitadas, conferida com o catálogo atualizado em 20/12/2026.
+ // A disponibilidade da tabela de etapas nunca pode transformar uma recompensa expirada em permanente.
+ const confirmedLimitedNames=[
+  "Antler Rod","North-Star Rod","Candy Cane Rod","Krampus's Rod",
+  "Christmas Tree Rod","Jinglestar Rod","Gingerbread Rod","Peppermint Rod","North Pole","Maelstrom","Santa's Miracle Rod",
+  "Haunted Rod","Bat Whisperer Rod","Dusekkar Rod","Jack-o-Blazer","Necrotic Rod","Spooky Rod",
+  "Boglin Branch","Doomsekkar Rod","Dutchman's Rod","Eldritch Rod","Omniscient Spinecaster","Webweaver Rod",
+  "Paper Fan Rod","Popsicle Rod","Tidal Wave Rod","Beach Ball Rod","Creamsicle Rod","Floatie Rod","Lemonade Serenade","Pool Noodle Rod","Sand Castle Caster","Starshell Rod","Tiki Rod",
+  "Cerebra","Cupid's Bow","Cupid's Embrace","Rose Rod",
+  "Egg Rod","Bunnybloom Caster","Clover Rod","Shamrock Rod","Leprechaun Line",
+  "Liberty-Line","Patriot Rod","Cornucopia Rod","Turkey-Leg Line",
+  "Birthday Candle Rod","Firework Rod","Lobster Rod","Lullaby","Merchant Rod","New Years Rod","Relic Rod","Rod of the Cosmos","Vinefang Rod","Experimental Rod","Microphone Rod",
+  "Brick Built Rod","Smurf Rod","Fixer's Rod","Mission Specialist's Rod","Paleontologist's Rod","Superstar Rod",
+  "Acidgrinder","Astraeus Serenade","Axe of Rhoads","Black Fairy","Castbound","Chrysalis","Cinderstring","D.R.E.D.","Eardrum","Fallen Snowblade","Fangsplitter","MiguRod","Noctone","Oppressor","Part","Polaris Serenade","Record Breaker","Remembrance","Silly Fun Happy Rod","SOULREAPER","Steampunk Rod","Test Rod","Wingkeeper","Wingripper","Xorcist",
+  "Bloomspire: Slumbering Elegance","Brother's Rod","Buddy Bond Rod","Fruitline","Halibut Harpoon","Noiseform",
+  "Adventurer's Rod","Fang of the Eclipse","Astralhook Rod","Rod Of Time","Darkheart",
+  "Astral Rod","Event Horizon Rod","Demon-Slayer","Stone Hammer",
+  "Fischmas Rod","Frostfire Rod","Frost Warden Rod",
+  "Bone Blade","Crimsonwrath","Electric Guitar","Katana Rod","Sword of Darkness","Sword of Light","Upside-Down Rod",
+  "Clickbait Caster","Fish Photographer","Sovereign Doombringer","View Smasher","Paintbrush"
+ ];
+ const normalizeRodName=n=>String(n||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/rod$/,"");
+ for(const name of confirmedLimitedNames){
+  const key=normalizeRodName(name);
+  const existing=rods.find(r=>normalizeRodName(r.name)===key);
+  if(existing){existing.limited=true;continue;}
+  rods.push({name,location:"Evento encerrado / recompensa exclusiva",image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:"Não disponível atualmente",requirements:"Evento, código, pacote ou recompensa exclusiva encerrada",lure:"",luck:"",control:"",resilience:"",maxkg:"",ability:"Vara classificada como limitada por não estar disponível atualmente.",limited:true});
+ }
+ // Correções individuais: Simon foi removido; Lullaby e Maelstrom não podem mais ser obtidas.
  for(const rod of rods){if(["lullaby","maelstrom","maelstrom rod","maelstorm","maelstorm rod"].includes(rod.name.toLowerCase()))rod.limited=true;}
  if(!rods.length)throw Error("Não consegui reconhecer as tabelas de varas. Consulte o catálogo oficial.");
  rodCache=rods.sort((a,b)=>a.name.localeCompare(b.name));return rodCache;
