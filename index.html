@@ -1182,7 +1182,7 @@ async function fetchFullBestiary(){
    if(headerRow<0)continue;
    const ni=headers.findIndex(x=>/^(name|fish name)$/.test(x));
    const index=patterns=>headers.findIndex(x=>patterns.test(x));
-   const li=index(/^locations?$/),bi=index(/^(bait|obtainment|preferred bait)$/),pi=index(/preference|condition|weather|season|time/),wi=index(/weight|average kg|average weight|max kg/),di=index(/description/),ai=index(/appearance|image|picture/),ti=index(/catchable tools?|obtainable tools?|tools|method|catch method/),ri=index(/^rarity$/);
+   const li=index(/^locations?$/),bi=index(/^(bait|preferred bait)$/),pi=index(/preference|condition|weather|season|time/),wi=index(/weight|average kg|average weight|max kg/),di=index(/description/),ai=index(/appearance|image|picture/),ti=index(/catchable tools?|obtainable tools?|tools|method|catch method/),ri=index(/^rarity$/);
    for(const tr of trs.slice(headerRow+1)){
     const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=ni)continue;
     const name=plainCell(cells[ni]);if(!name||/^(name|fish name)$/i.test(name))continue;
@@ -1793,6 +1793,7 @@ async function executeBestiarySearch(query){
     }
    }
   }catch(error){console.warn("Busca global: ficha exata não confirmou um peixe; mantendo resultados das outras categorias",error);}
+  options.sort((a,b)=>(b.score||0)-(a.score||0)||a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
   $("searchSuggestion").replaceChildren();
   if(options.length)renderHubSearchOptions($("searchSuggestion"),options);
   else showWikiSearchFallback(q,"Não encontrei correspondências nos catálogos e ferramentas do Fisch HUB. A Fischipedia fica como próxima opção.");
