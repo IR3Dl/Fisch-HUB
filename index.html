@@ -743,6 +743,44 @@ main{display:block}
  .pda-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pda-rail-label,.pda-rail-note{grid-column:1/-1}
 }
+
+/* ===== Menu lateral: acabamento premium ===== */
+.pda-rail.hub-drawer{
+ width:min(344px,88vw)!important;padding:23px 17px 17px!important;gap:7px!important;
+ background:linear-gradient(165deg,rgba(8,34,48,.98),rgba(3,17,29,.98) 58%,rgba(5,25,37,.98))!important;
+ border-right:1px solid rgba(112,205,222,.25)!important;border-radius:0 22px 22px 0!important;
+ box-shadow:22px 0 70px rgba(0,0,0,.52),inset -1px 0 rgba(255,255,255,.035)!important;
+}
+.hub-drawer-top{padding:3px 2px 20px!important;margin-bottom:8px!important;border-bottom:1px solid rgba(151,215,232,.15)!important}
+.hub-drawer-brand{display:flex;align-items:center;gap:12px}
+.hub-drawer-emblem{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;color:#b9f2ee;font-size:1.35rem;background:linear-gradient(145deg,rgba(47,159,157,.3),rgba(48,108,139,.16));border:1px solid rgba(116,222,216,.3);box-shadow:inset 0 1px rgba(255,255,255,.1),0 7px 20px rgba(0,0,0,.2)}
+.hub-drawer-brand strong{display:block;color:#f0fbff;font-size:.98rem;letter-spacing:.12em;font-weight:900}
+.hub-drawer-brand strong i{font-style:normal;color:#79d8d2}
+.hub-drawer-brand small{display:block;margin-top:4px;color:#85a9b8;font-size:.58rem;letter-spacing:.16em;font-weight:800}
+.hub-menu-close{width:35px!important;height:35px!important;border-radius:11px!important;border:1px solid rgba(164,218,231,.18)!important;background:rgba(255,255,255,.045)!important;color:#cdebf1!important;font-size:1.35rem!important;transition:background .18s,border-color .18s,transform .18s}
+.hub-menu-close:hover{background:rgba(88,174,184,.17)!important;border-color:rgba(132,223,220,.4)!important;transform:rotate(90deg)}
+.pda-rail.hub-drawer .hub-menu-caption{display:flex;align-items:center;gap:10px;padding:14px 8px 7px!important;color:#6f9aaa!important;font-size:.61rem!important;font-weight:900!important;letter-spacing:.17em!important}
+.pda-rail.hub-drawer .hub-menu-caption:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(117,185,202,.22),transparent)}
+.pda-rail.hub-drawer .hub-tools-caption{padding-top:19px!important}
+.pda-rail.hub-drawer a.hub-menu-link{position:relative;display:flex!important;align-items:center;gap:12px;min-height:62px;padding:9px 11px!important;border:1px solid transparent;border-radius:14px!important;background:transparent!important;color:#d9edf3!important;text-decoration:none;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.pda-rail.hub-drawer a.hub-menu-link:hover{transform:translateX(3px);background:linear-gradient(100deg,rgba(45,132,147,.2),rgba(54,104,130,.08))!important;border-color:rgba(117,203,211,.17)!important;box-shadow:inset 3px 0 #62c7c2}
+.pda-rail.hub-drawer a.hub-menu-link.active{background:linear-gradient(100deg,rgba(45,150,151,.25),rgba(57,115,144,.12))!important;border-color:rgba(116,220,211,.25)!important;box-shadow:inset 3px 0 #78ded2,0 8px 20px rgba(0,0,0,.12)!important;color:#fff!important}
+.hub-menu-icon{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:12px;background:rgba(126,184,203,.1);border:1px solid rgba(147,209,222,.12);color:#9ee5e1!important;font-size:1.2rem;font-weight:700;transition:background .18s,border-color .18s}
+.hub-menu-link:hover .hub-menu-icon,.hub-menu-link.active .hub-menu-icon{background:rgba(82,187,180,.17);border-color:rgba(126,224,214,.27);color:#c6fff3!important}
+.hub-menu-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.hub-menu-copy strong{font-size:.88rem;line-height:1.15;font-weight:800;letter-spacing:.01em;color:#eaf7fb}
+.hub-menu-copy small{font-size:.68rem;line-height:1.2;color:#86a8b6}
+.hub-menu-arrow{font-size:1.3rem;font-weight:400;color:#648b9b;opacity:.7;transition:transform .18s,color .18s}
+.hub-menu-link:hover .hub-menu-arrow,.hub-menu-link.active .hub-menu-arrow{transform:translateX(3px);color:#a8eee5;opacity:1}
+.hub-drawer-bottom{display:flex;align-items:center;gap:9px;margin-top:auto;padding:15px 9px 3px;border-top:1px solid rgba(151,202,226,.14);color:#d6edf2}
+.hub-online-dot{width:8px;height:8px;border-radius:50%;background:#69d8b5;box-shadow:0 0 0 4px rgba(105,216,181,.1),0 0 13px rgba(105,216,181,.45)}
+.hub-drawer-bottom div{display:flex;flex:1;flex-direction:column;gap:3px}
+.hub-drawer-bottom strong{font-size:.66rem;letter-spacing:.1em}
+.hub-drawer-bottom small{font-size:.62rem;color:#789aa8}
+.hub-drawer-version{font-size:.58rem;letter-spacing:.13em;color:#7395a3;font-weight:900}
+@media(max-width:600px){.pda-rail.hub-drawer{padding:19px 14px 15px!important}.hub-menu-copy strong{font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){.pda-rail.hub-drawer a.hub-menu-link,.hub-menu-arrow,.hub-menu-icon,.hub-menu-close{transition:none!important}}
+
 </style>
 </head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
@@ -833,15 +871,19 @@ main{display:block}
 <div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
 <section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
  <aside class="pda-rail hub-drawer" id="hubDrawer" aria-label="Menu principal" aria-hidden="true">
-  <div class="hub-drawer-top"><div class="pda-rail-label">FISCH HUB <span>MENU</span></div><button class="hub-menu-close" id="hubMenuClose" type="button" aria-label="Fechar menu">×</button></div>
-  <a href="#inicio" data-hub-view="home"><span>⌂</span> Início</a>
-  <div class="hub-menu-caption">FERRAMENTAS</div>
-  <a href="#bestiario" data-hub-view="bestiario"><span>▤</span> Bestiário</a>
-  <a href="#varas" data-hub-view="varas"><span>⚓</span> Varas</a>
-  <a href="#equipamentos" data-hub-view="equipamentos"><span>🚤</span> Barcos e equipamentos</a>
-  <a href="#comparador" data-hub-view="comparador"><span>⇄</span> Comparador</a>
-  <a href="#mutacoes" data-hub-view="mutacoes"><span>✧</span> Mutações</a>
-  <div class="pda-rail-note">Explore os recursos do Fisch Hub.</div>
+  <div class="hub-drawer-top">
+   <div class="hub-drawer-brand"><span class="hub-drawer-emblem">✦</span><div><strong>FISCH <i>HUB</i></strong><small>SEU GUIA DE PESCA</small></div></div>
+   <button class="hub-menu-close" id="hubMenuClose" type="button" aria-label="Fechar menu">×</button>
+  </div>
+  <div class="hub-menu-caption">NAVEGAÇÃO</div>
+  <a class="hub-menu-link" href="#inicio" data-hub-view="home"><span class="hub-menu-icon">⌂</span><span class="hub-menu-copy"><strong>Início</strong><small>Visão geral e pesquisa</small></span><b class="hub-menu-arrow">›</b></a>
+  <div class="hub-menu-caption hub-tools-caption">CENTRAL DE FERRAMENTAS</div>
+  <a class="hub-menu-link" href="#bestiario" data-hub-view="bestiario"><span class="hub-menu-icon">▤</span><span class="hub-menu-copy"><strong>Bestiário</strong><small>Peixes, locais e raridades</small></span><b class="hub-menu-arrow">›</b></a>
+  <a class="hub-menu-link" href="#varas" data-hub-view="varas"><span class="hub-menu-icon">♧</span><span class="hub-menu-copy"><strong>Varas</strong><small>Atributos e habilidades</small></span><b class="hub-menu-arrow">›</b></a>
+  <a class="hub-menu-link" href="#equipamentos" data-hub-view="equipamentos"><span class="hub-menu-icon">⛵</span><span class="hub-menu-copy"><strong>Barcos e equipamentos</strong><small>Seu arsenal de exploração</small></span><b class="hub-menu-arrow">›</b></a>
+  <a class="hub-menu-link" href="#comparador" data-hub-view="comparador"><span class="hub-menu-icon">⇄</span><span class="hub-menu-copy"><strong>Comparador</strong><small>Compare itens lado a lado</small></span><b class="hub-menu-arrow">›</b></a>
+  <a class="hub-menu-link" href="#mutacoes" data-hub-view="mutacoes"><span class="hub-menu-icon">✧</span><span class="hub-menu-copy"><strong>Mutações</strong><small>Efeitos e multiplicadores</small></span><b class="hub-menu-arrow">›</b></a>
+  <div class="hub-drawer-bottom"><span class="hub-online-dot"></span><div><strong>FISCH HUB</strong><small>Central de ferramentas do pescador</small></div><span class="hub-drawer-version">RE:D</span></div>
  </aside>
  <div class="pda-content">
 
