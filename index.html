@@ -2202,7 +2202,7 @@ setBestiaryLocation("All");initRodCatalog();sync();
 const GEAR_PAGES={boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",harpoons:"Harpoon guns",spears:"Spear Fishing",crabcages:"Crab Cages",lanterns:"Lantern Keeper",tools:"Tools"};
 const GEAR_META={boats:["Barcos","🚤"],baits:["Iscas","🪱"],bobbers:["Boias / Bobbers","🟠"],titles:["Títulos","🏷️"],harpoons:["Arpões","🔱"],spears:["Lanças","🗡️"],crabcages:["Caixas de caranguejo","🦀"],lanterns:["Lanternas","🏮"],tools:["Ferramentas e utilitários","🧰"],gliders:["Planadores","🪂"],boots:["Botas","🥾"],clothing:["Roupas e proteção","🧥"],gauntlets:["Luvas / Gauntlets","🥊"],accessories:["Acessórios","🎒"]};
 let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,currentGearItems=[];
-const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText||e?.textContent||"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
+const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText||e?.textContent||"").replace(/\[\d+\]/g,"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
 const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+String(p).trim().replace(/ /g,"_");
 function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|halloween|valentine|unavailable|past event/i.test(t);}
 function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("data-lazy-src")||i?.getAttribute("data-original")||i?.getAttribute("src")||i?.getAttribute("data-srcset")||i?.getAttribute("srcset")||"";u=u.split(",")[0].trim().split(/\s+/)[0];if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
@@ -2364,7 +2364,7 @@ accessories:[
 async function loadGear(cat){
  if(GEAR_STATIC[cat])return await loadStaticGear(cat);
  if(gearCache[cat])return gearCache[cat];
-  let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){if(cat==="baits"){gearCache[cat]=[{name:"Worm",heading:"Isca",fields:{"Observação":"Nome encontrado no campo de isca do Bestiário. A ficha completa ainda precisa ser confirmada na Fischipedia."},image:"",rarity:"",limited:false,url:BESTIARY_WIKI+"/wiki/Special:Search?search=Worm"}];return gearCache[cat];}throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
+  let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,items=[],seen=new Set();let heading="Catálogo geral";
  for(const node of [...root.querySelectorAll("h2,h3,h4,table")]){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
@@ -2451,7 +2451,7 @@ async function loadGear(cat){
   }
  }
  if(cat==="spears"&&!items.some(x=>x.name.toLowerCase()==="icicle impaler"))items.push({name:"Icicle Impaler",heading:"Fischmas 3",fields:{"Disponibilidade":"Lança sazonal adicionada em Fischmas 3","Detalhes":"Atributos ainda precisam ser confirmados na Wiki."},image:"",rarity:"",limited:true,url:gearUrl("Icicle Impaler")});
- if(cat==="baits"&&!items.some(x=>normalizeSearchText(x.name)==="worm"))items.push({name:"Worm",heading:"Isca",fields:{"Observação":"Nome encontrado no campo de isca do Bestiário. A ficha completa ainda precisa ser confirmada na Fischipedia."},image:"",rarity:"",limited:false,url:BESTIARY_WIKI+"/wiki/Special:Search?search=Worm"});if(!items.length)throw Error("Não consegui ler a tabela desta página da Fischipedia.");
+ if(!items.length)throw Error("A Fischipedia foi consultada, mas nenhuma tabela de itens foi reconhecida em "+GEAR_PAGES[cat]+". O catálogo não será preenchido com itens fictícios ou incompletos.");
  if(cat==="boats"){
  const price=x=>{const m=Object.values(x.fields).join(" ").match(/([\d,]+)\s*C\$/i);return m?Number(m[1].replace(/,/g,"")):Infinity;};
  const group=x=>{const t=(x.heading+" "+Object.values(x.fields).join(" ")).toLowerCase();if(/mastery/.test(t)&&x.limited)return "Limitadas";if(/robux|gamepass/.test(t))return "Shop (Robux)";if(x.limited||/limited-time|fischmas|halloween|fischfright|seasonal/.test(t))return "Limitadas";if(/rod mastery|mastery/.test(t))return "Mastery";if(/crew|crew rating|faction rank|reputation/.test(t))return "Crew";if(/c\$/.test(t)&&/shipwright|cost|price/.test(t))return "Dinheiro (C$)";return "Quest";};
