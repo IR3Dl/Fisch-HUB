@@ -1688,7 +1688,22 @@ async function searchHubSite(query){
  })());
  tasks.push((async()=>{
   const cards=[...document.querySelectorAll("#extraMutationList .mutation-entry")];
-  for(const card of cards){const name=card.querySelector("h4")?.textContent?.trim()||"";if(name)add({type:"mutation",name,category:"Mutação",aliases:["mutation","mutations","mutacao","mutacoes"],description:card.querySelector("p")?.textContent?.trim()||""});}
+  if(cards.length){
+   for(const card of cards){const name=card.querySelector("h4")?.textContent?.trim()||"";if(name)add({type:"mutation",name,category:"Mutação",aliases:["mutation","mutations","mutacao","mutacoes"],description:card.querySelector("p")?.textContent?.trim()||""});}
+   return;
+  }
+  try{
+   const data=await fetchWikiPage("Mutations");
+   const doc=new DOMParser().parseFromString(data.html||"","text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
+   for(const table of root.querySelectorAll("table")){
+    const rows=[...table.querySelectorAll("tr")];if(rows.length<2)continue;
+    let hi=-1,headers=[];
+    for(let i=0;i<Math.min(5,rows.length);i++){const cells=[...rows[i].querySelectorAll("th,td")].map(plainCell);if(cells.some(x=>/mutation|name/i.test(x))){hi=i;headers=cells;break;}}
+    if(hi<0)continue;
+    const nameCol=Math.max(0,headers.findIndex(x=>/mutation|name/i.test(x)));
+    for(const row of rows.slice(hi+1)){const cells=[...row.querySelectorAll("th,td")];const name=plainCell(cells[nameCol]);if(name&&!/^(mutation|name)$/i.test(name))add({type:"mutation",name,category:"Mutação",aliases:["mutation","mutations","mutacao","mutacoes"],description:cells.map((c,i)=>i===nameCol?"":((headers[i]||"")+": "+plainCell(c))).filter(Boolean).join(" · ")});}
+   }
+  }catch(error){console.warn("Busca Fisch HUB: não foi possível reconstruir o índice de mutações",error);}
  })());
  tasks.push((async()=>{
   const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
