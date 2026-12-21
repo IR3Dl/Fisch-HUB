@@ -2729,7 +2729,7 @@ chooseGear("boats");
    {label:"Relíquia Retorcida",page:"Twisted Relic",filter:"all"},
   ],
   limited:[
-   {label:"Relíquias limitadas e de evento",page:"Sovereign Relic",filter:"limited"}
+   {label:"Encantamentos de relíquias limitadas",page:"Sovereign Relic",filter:"limited"}
   ],
   sovereign:[
    {label:"Combinações Power Burst",page:"Sovereign Relic",filter:"all"}
@@ -2751,16 +2751,18 @@ chooseGear("boats");
    const header=[...rows[0].querySelectorAll("th,td")].map(x=>x.textContent.trim());
    const nameIdx=header.findIndex(x=>/name|enchant|encantamento/i.test(x));
    const effectIdx=header.findIndex(x=>/effect|description|details|efeito/i.test(x));
+   const relicIdx=header.findIndex(x=>/relic needed|required relic|relic/i.test(x));
    if(nameIdx<0||effectIdx<0)continue;
    const section=getSection(table).toLowerCase();
    if(filter==="regular"&&!/regular|normal|standard/i.test(section))continue;
    if(filter==="exalted"&&!/exalted/i.test(section))continue;
+   if(filter==="limited"&&!/limited relic enchantments/i.test(section))continue;
    for(const row of rows.slice(1)){
-    const cells=[...row.querySelectorAll("th,td")].map(x=>x.innerText.trim()).filter(Boolean);
+    const cells=[...row.querySelectorAll("th,td")].map(x=>x.innerText.trim());
     if(cells.length<=Math.max(nameIdx,effectIdx))continue;
-    const name=cells[nameIdx],effect=cells[effectIdx];
+    const name=cells[nameIdx],effect=cells[effectIdx],relic=relicIdx>=0?cells[relicIdx]:"";
     if(!name||!effect||/^(name|enchant)$/i.test(name))continue;
-    out.push({name,effect,section});
+    out.push({name,effect,relic,section});
    }
   }
   const seen=new Set();return out.filter(x=>{const k=x.name.toLowerCase()+"|"+x.effect.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
@@ -2770,7 +2772,7 @@ chooseGear("boats");
   byId("enchantRelicTabs").innerHTML=items.map((x,i)=>'<button type="button" class="enchant-relic-tab '+(i===activeIndex?"active":"")+'" data-enchant-index="'+i+'">'+esc(x.label)+'</button>').join("");
   const key=selected.page+"|"+selected.filter,entries=cache[key]||[];
   const filtered=entries.filter(x=>(x.name+" "+x.effect+" "+x.section).toLowerCase().includes(q));
-  byId("enchantList").innerHTML=filtered.length?filtered.map(x=>'<article class="enchant-entry"><h4>'+esc(x.name)+'</h4><p>'+esc(x.effect)+'</p><small>'+esc(x.section)+'</small></article>').join(""):'<div class="extra-empty">'+(cache[key]?"Nenhuma tabela reconhecível com encantamentos foi encontrada nesta página. Consulte a fonte oficial abaixo.":"Consultando a Fischipedia…")+'</div>';
+  byId("enchantList").innerHTML=filtered.length?filtered.map(x=>'<article class="enchant-entry"><h4>'+esc(x.name)+'</h4><p>'+esc(x.effect)+'</p>'+(x.relic?'<small>Relíquia necessária: '+esc(x.relic)+'</small>':'<small>'+esc(x.section)+'</small>')+'</article>').join(""):'<div class="extra-empty">'+(cache[key]?"Nenhuma tabela reconhecível com encantamentos foi encontrada nesta página. Consulte a fonte oficial abaixo.":"Consultando a Fischipedia…")+'</div>';
   const pages=[...new Set(items.map(x=>x.page))];
   byId("enchantSources").innerHTML=pages.map(p=>'<a href="'+pageUrl(p)+'" target="_blank" rel="noopener">Abrir '+esc(p)+' na Fischipedia ↗</a>').join("");
  }
