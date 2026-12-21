@@ -2775,10 +2775,17 @@ chooseGear("boats");
    result=[...new Set(rows)].join("\n");
   }
   if(!result){
+  const metadataOnly=value=>{
+   const text=clean(value).toLowerCase();
+   return !text || /no longer obtainable|quest reward|limited venue|unobtainable|not obtainable|event reward/i.test(text)
+    || /^(?:limited|event|quest|obtainability|availability|obtainable)\\b/i.test(text);
+  };
+  if(!result){
    const summary=clean(rod.ability||"");
-   if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))result="Resumo da habilidade na tabela geral da Fischipedia: "+summary;
+   if(summary&&!/wiki does not|does not provide|não informa/i.test(summary)&&!metadataOnly(summary))result=summary;
   }
-  result=clean(result).replace(/(?:Arquivo|File):[^·,;]+\.(?:gif|png|jpe?g|webp)\b/gi,"").replace(/\b(?:Rod Effect|Effect files?|Custom UI|Animation)\s*:?/gi,"").replace(/\s*[·,;]\s*/g," · ").trim().slice(0,9000);
+  result=clean(result).replace(/(?:Arquivo|File):[^·,;]+\\.(?:gif|png|jpe?g|webp)\\b/gi,"").replace(/\\b(?:Rod Effect|Effect files?|Custom UI|Animation)\\s*:?/gi,"").replace(/\\s*[·,;]\\s*/g," · ").trim().slice(0,9000);
+  if(metadataOnly(result))result="Não encontrei uma descrição confiável da passiva desta vara. A informação disponível parece ser apenas de obtenção ou disponibilidade, então não vou apresentá-la como efeito.";
   const codeLike=result.length>80&&((result.match(/[{};=<>]/g)||[]).length/result.length>.075||/(function\s*\(|const\s+\w+\s*=|\b0x[0-9a-f]{6,}\b|\b[A-Za-z0-9_-]{28,}\b)/i.test(result));
   if(!result||codeLike)return "A Fischipedia não apresentou uma descrição de passiva em texto legível para esta vara. Consulte a ficha original para confirmar o efeito.";
   return result;
