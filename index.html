@@ -316,7 +316,7 @@ body{background:linear-gradient(180deg,#164d70 0%,#145276 32%,#0d4667 68%,#0b354
 
 
 /* Música original do tema Fisch via YouTube, sem player de vídeo visível */
-.ocean-audio-panel{min-width:0;width:190px;max-width:calc(100vw - 24px);padding:9px 11px}
+.ocean-audio-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;display:block;min-width:0;width:230px;max-width:calc(100vw - 24px);padding:12px;background:#f4f8f4;border:1px solid #9eb9aa;border-radius:12px;box-shadow:0 12px 30px #061b1680}.ocean-audio-panel[hidden]{display:none!important}.ocean-audio-panel .ocean-audio-controls{display:flex;gap:6px;margin-top:10px}.ocean-audio-panel .ocean-audio-controls button{flex:1;min-height:34px}.ocean-audio-panel .ocean-audio-frame{display:none}
 .ocean-audio-frame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-10000px;top:-10000px}
 #oceanAudioStatus{display:block;color:#71817e;font-size:.62rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.audio-panel-title strong{font-size:.78rem}.audio-panel-title small{font-size:.63rem;white-space:nowrap}
 .sources{display:grid;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid #d9e5df}
@@ -2226,22 +2226,24 @@ $("rodGrid").addEventListener("click",e=>{const card=e.target.closest("[data-rod
  const oceanPlayer=$("oceanAudioPlayer"),oceanPlay=$("oceanPlay"),oceanMute=$("oceanMute");
  oceanPlayer.volume=.45;
  function oceanTrackLabel(){oceanTrackName.textContent=oceanTracks[oceanIndex].name+" · "+(oceanIndex+1)+"/"+oceanTracks.length;}
- function oceanPlayLabel(){oceanPlay.textContent=oceanPlayer.paused?"Tocar":"Pausar";}
+ function oceanPlayLabel(){oceanPlay.textContent=oceanPlayer.paused?"▶ Tocar":"Ⅱ Pausar";}
+ function oceanPanelState(open){oceanAudioPanel.hidden=!open;oceanAudioToggle.setAttribute("aria-expanded",String(open));oceanAudioLabel.textContent=open?"Ocultar controles":"Ativar música";oceanAudioToggle.classList.toggle("is-playing",!oceanPlayer.paused);}
  function playOceanTrack(index){
   oceanIndex=(index+oceanTracks.length)%oceanTracks.length;oceanTrackLabel();oceanAudioStatus.textContent="Carregando música…";
   oceanPlayer.src=oceanTracks[oceanIndex].src;oceanPlayer.load();
-  oceanPlayer.play().then(()=>{oceanStarted=true;oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();}).catch(()=>{oceanAudioStatus.textContent="Toque em Tocar para iniciar a música.";oceanPlayLabel();});
+  oceanPlayer.play().then(()=>{oceanStarted=true;oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();oceanPanelState(!oceanAudioPanel.hidden);}).catch(()=>{oceanAudioStatus.textContent="Toque em Tocar para iniciar a música.";oceanPlayLabel();});
  }
- function openOceanPanel(){oceanAudioPanel.hidden=false;oceanAudioToggle.setAttribute("aria-expanded","true");oceanAudioToggle.classList.add("is-playing");oceanAudioLabel.textContent="Música";if(!oceanStarted)playOceanTrack(oceanIndex);}
- oceanAudioToggle.addEventListener("click",()=>{if(oceanAudioPanel.hidden)openOceanPanel();else{oceanAudioPanel.hidden=true;oceanAudioToggle.setAttribute("aria-expanded","false");}});
- $("oceanAudioClose").addEventListener("click",()=>{oceanAudioPanel.hidden=true;oceanAudioToggle.setAttribute("aria-expanded","false");});
- oceanPlay.addEventListener("click",()=>{if(oceanPlayer.paused){if(!oceanPlayer.src)playOceanTrack(oceanIndex);else oceanPlayer.play().then(()=>{oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();}).catch(()=>{oceanAudioStatus.textContent="Não foi possível iniciar. Toque novamente.";});}else{oceanPlayer.pause();oceanAudioStatus.textContent="Música pausada";}oceanPlayLabel();});
+ function openOceanPanel(){oceanPanelState(true);if(!oceanStarted||oceanPlayer.paused)playOceanTrack(oceanIndex);}
+ oceanAudioToggle.addEventListener("click",()=>{if(oceanAudioPanel.hidden)openOceanPanel();else oceanPanelState(false);});
+ $("oceanAudioClose").addEventListener("click",()=>oceanPanelState(false));
+ oceanPlay.addEventListener("click",()=>{if(oceanPlayer.paused){if(!oceanPlayer.src)playOceanTrack(oceanIndex);else oceanPlayer.play().then(()=>{oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();oceanPanelState(true);}).catch(()=>{oceanAudioStatus.textContent="Não foi possível iniciar. Toque novamente.";});}else{oceanPlayer.pause();oceanAudioStatus.textContent="Música pausada";}oceanPlayLabel();});
  $("oceanNext").addEventListener("click",()=>playOceanTrack(oceanIndex+1));
  $("oceanPrev").addEventListener("click",()=>playOceanTrack(oceanIndex-1));
  oceanMute.addEventListener("click",()=>{oceanPlayer.muted=!oceanPlayer.muted;oceanMute.textContent=oceanPlayer.muted?"🔇":"🔊";});
  oceanPlayer.addEventListener("ended",()=>playOceanTrack(oceanIndex+1));
  oceanPlayer.addEventListener("error",()=>{oceanAudioStatus.textContent="Não foi possível carregar esta faixa. Confira sua conexão.";oceanPlayLabel();});
- oceanPlayer.addEventListener("play",oceanPlayLabel);oceanPlayer.addEventListener("pause",oceanPlayLabel);
+ oceanPlayer.addEventListener("play",()=>{oceanPlayLabel();oceanAudioToggle.classList.add("is-playing");});
+ oceanPlayer.addEventListener("pause",()=>{oceanPlayLabel();oceanAudioToggle.classList.remove("is-playing");});
  oceanTrackLabel();
  setBestiaryLocation("All");initRodCatalog();sync();
 </script>
