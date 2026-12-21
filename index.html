@@ -1444,7 +1444,8 @@ async function fetchRodCatalog(){
   {name:"Splitbranch Twig",location:"Everturn Forest",price:"C$25,000",requirements:"Complete a segunda missão de Thalor Virewood em Everturn Forest para desbloquear a compra da vara."},
   {name:"Frostbane Rod",location:"Frigid Cavern / Snowstorm ou Icestorm Admin Event",price:"C$1,500,000",requirements:"Obtida durante os Admin Events Snowstorm ou Icestorm. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
   {name:"Sanguine Spire",location:"Underground Music Venue / Corruption Admin Event",price:"C$10,000,000",requirements:"Obtida durante o Corruption Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
-  {name:"Original No-Life Rod",location:"Moosewood / Admin Event próprio",price:"C$1",requirements:"Obtida durante seu próprio Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."}, ];
+  {name:"Original No-Life Rod",location:"Moosewood / Admin Event próprio",price:"C$1",requirements:"Obtida durante seu próprio Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
+  {name:"Moonlit Rod",location:"Shady Bazaar / Rod Dealer",price:"75 Shady Scrip",requirements:"Disponível no Rod Dealer do Shady Bazaar por 75 S$. Não é uma vara do estoque do Black Market; permanece obtível."}, ];
  for(const fix of permanentRodCorrections){
   let rod=rods.find(r=>normalizeRodName(r.name)===normalizeRodName(fix.name));
   if(!rod){rod={name:fix.name,image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(fix.name.replace(/ /g,"_")),lure:"",luck:"",control:"",resilience:"",maxkg:"",ability:"",limited:false};rods.push(rod);}
