@@ -2242,7 +2242,7 @@ let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,current
 const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText||e?.textContent||"").replace(/\[\d+\]/g,"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
 const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+String(p).trim().replace(/ /g,"_");
 function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|halloween|valentine|unavailable|past event/i.test(t);}
-function imgFrom(c){
+function imgFrom(c,expectedName=""){
  const imgs=[...(c?.matches?.("img")?[c]:[]),...(c?.querySelectorAll?.("img")||[])];
  const valid=value=>{
   let u=String(value||"").trim().split(",")[0].trim().split(/\s+/)[0];
@@ -2250,7 +2250,12 @@ function imgFrom(c){
   if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;
   try{const parsed=new URL(u,BESTIARY_WIKI);if(!/^https?:$/.test(parsed.protocol))return "";if(!["fischipedia.org","www.fischipedia.org","static.miraheze.org"].includes(parsed.hostname.toLowerCase()))return "";return parsed.href;}catch{return "";}
  };
- for(const img of imgs){
+ const target=normalizeSearchText(expectedName);
+ const ordered=target?[
+  ...imgs.filter(img=>normalizeSearchText([img.getAttribute("alt")||"",img.getAttribute("title")||"",img.getAttribute("data-image-name")||"",img.getAttribute("data-src")||"",img.getAttribute("src")||""].join(" ")).includes(target)),
+  ...imgs.filter(img=>!normalizeSearchText([img.getAttribute("alt")||"",img.getAttribute("title")||"",img.getAttribute("data-image-name")||"",img.getAttribute("data-src")||"",img.getAttribute("src")||""].join(" ")).includes(target))
+ ]:imgs;
+ for(const img of ordered){
   for(const attr of ["data-src","data-lazy-src","data-original","data-srcset","srcset","src"]){
    const value=valid(img.getAttribute(attr));if(value)return value;
   }
@@ -2263,7 +2268,7 @@ async function fetchWikiItemImage(name){
   const doc=new DOMParser().parseFromString(data.html,"text/html");
   const root=doc.querySelector(".mw-parser-output")||doc.body;
   const box=root.querySelector(".infobox,table.infobox,.portable-infobox,.item-infobox");
-  let image=imgFrom(box);
+  let image=imgFrom(box,name);
   if(!image){
    const target=normalizeSearchText(name);
    const candidates=[...root.querySelectorAll("figure img,.thumb img,img.mw-file-element")];
