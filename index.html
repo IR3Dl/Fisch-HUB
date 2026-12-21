@@ -2113,13 +2113,13 @@ function extractRodEnchantRecommendations(html){
  if(!target)return {items:[],section:"",found:false};
  const level=Number(target.tagName.slice(1)),parts=[];
  let node=target.closest(".mw-heading")||target;
- while(node){
-  node=node.nextElementSibling;if(!node)break;
-  const heading=node.matches?.("h2,h3,h4,h5,h6")?node:node.querySelector?.("h2,h3,h4,h5,h6");
-  if(heading&&Number(heading.tagName.slice(1))<=level)break;
-  if(node.matches?.("ul,ol"))for(const li of node.querySelectorAll(":scope > li"))parts.push(li.innerText.trim());
-  if(node.matches?.("table"))for(const tr of node.querySelectorAll("tr")){const cells=[...tr.querySelectorAll("th,td")].map(c=>c.innerText.trim()).filter(Boolean);if(cells.length)parts.push(cells.join(" · "));}
-  if(node.matches?.("p")){const t=node.innerText.trim();if(t)parts.push(t);}
+ while((node=node.nextElementSibling)){
+  const directHeading=node.matches?.("h2,h3,h4,h5,h6")?node:node.matches?.(".mw-heading")?node.querySelector("h2,h3,h4,h5,h6"):null;
+  if(directHeading&&Number(directHeading.tagName.slice(1))<=level)break;
+  for(const el of node.querySelectorAll?.("ul li,ol li,table tr,p")||[]){
+   const value=el.matches("tr")?[...el.querySelectorAll("th,td")].map(c=>c.innerText.trim()).filter(Boolean).join(" · "):el.innerText.trim();
+   if(value)parts.push(value);
+  }
  }
  const clean=parts.map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x&&!/^(enchantments?|best enchantments?)$/i.test(x));
  const seen=new Set(),items=clean.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
