@@ -1349,15 +1349,15 @@ async function fetchRodCatalog(){
    const ability=textFor("ability","passive","passives");
    const hasData=price||ability||textFor("lure speed (%)","luck (%)","control","resilience (%)","max kg (kg)","max kg");
    if(!hasData)continue;
-   const statusText=[price,requirements,...Object.values(rowMap).map(row=>rodCellText(row[col]))].join(" ").toLowerCase();
+   const availabilityText=[price,requirements,textFor("obtainable","obtainability","availability","status")].join(" ").toLowerCase();
    const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",requirements:requirements||"",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode||exclusiveMode||sectionLimited};
    // A disponibilidade individual prevalece sobre o nome da seção: varas
    // removidas ou marcadas como não obtíveis nunca podem cair em Permanentes.
-   if(/no longer obtainable|unobtainable|removed|limited|event only|event rod|past event|exclusive|content creator|youtuber|developer|admin(?:istrator)?|moderator|tester/i.test(statusText))rod.limited=true;
-   if(/^(no|false|unobtainable|removed|limited)$/.test(statusText.trim()))rod.limited=true;
-   // A disponibilidade individual da tabela de estágios é a fonte final:
-   // Yes = obtível; No = não obtível no momento.
-   if(stageAvailability.has(key))rod.limited=!stageAvailability.get(key);
+   if(/no longer obtainable|unobtainable|removed|limited|event only|event rod|past event|exclusive|content creator|youtuber|developer|admin(?:istrator)?|moderator|tester/i.test(availabilityText))rod.limited=true;
+   if(/^(no|false|unobtainable|removed|limited)$/.test(availabilityText.trim()))rod.limited=true;
+   // Uma vara de evento continua na categoria limitada mesmo enquanto o evento está ativo.
+   // A tabela de etapas só acrescenta a condição de indisponível; nunca apaga a origem sazonal.
+   if(stageAvailability.has(key))rod.limited=rod.limited||!stageAvailability.get(key);
    seen.add(key);rods.push(rod);
   }
  }
