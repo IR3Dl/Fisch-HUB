@@ -3098,7 +3098,7 @@ chooseGear("boats");
  const init=()=>{
   if(player||!window.YT||!YT.Player)return;
   player=new YT.Player("hubMusicPlayer",{width:"200",height:"200",videoId:ids[0],playerVars:{autoplay:1,controls:0,playsinline:1,rel:0,enablejsapi:1,origin:location.origin},events:{
-   onReady:()=>{ready=true;player.mute();player.setVolume(45);player.setLoop(true);player.setShuffle(true);player.playVideo();label();setPlayLabel();},
+   onReady:()=>{ready=true;player.mute();player.setVolume(45);player.loadPlaylist(ids,Math.floor(Math.random()*ids.length),0);player.setLoop(true);player.setShuffle(true);label();setPlayLabel();},
    onStateChange:e=>{label();setPlayLabel();if(e.data===YT.PlayerState.ENDED)player.setShuffle(true);},
    onAutoplayBlocked:()=>{status.textContent="Toque em Tocar para iniciar";play.textContent="Tocar";},
    onError:()=>{status.textContent="Uma faixa não pôde ser incorporada pelo YouTube";}
