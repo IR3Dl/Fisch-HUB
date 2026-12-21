@@ -1576,7 +1576,9 @@ async function executeBestiarySearch(query){
  };
  try{
   // Pesquisa primeiro nos catálogos que já existem no Fisch HUB, não apenas no Bestiário.
-  const rods=await fetchRodCatalog();
+  let rods=[];
+  try{rods=await fetchRodCatalog();}
+  catch(error){console.warn("Busca global: catálogo de varas indisponível; continuando nas outras categorias",error);}
   const rod=exact(rods);
   if(rod){await routeRod(rod);return;}
   const gearTabs=[...document.querySelectorAll(".gear-tab[data-gear]")];
@@ -1602,7 +1604,9 @@ async function executeBestiarySearch(query){
    $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
    return;
   }
-  const all=await fetchFullBestiary();
+  let all=[];
+  try{all=await fetchFullBestiary();}
+  catch(error){console.warn("Busca global: Bestiário indisponível; mantendo busca nas demais categorias",error);}
   const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
   const exactLocation=locations.find(x=>normalizeSearchText(x)===normalized);
   const fish=exact(all);
