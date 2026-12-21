@@ -956,7 +956,7 @@ chooseGear("boats");
  if(!scene||!status||!line||!float||!fish||!rod)return;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const startX=1146,startY=131,waterY=282;
- const setLine=(depth)=>{line.setAttribute("d","M"+startX+" "+startY+" Q"+(startX+20)+" "+(startY+depth*.48)+" "+(startX+4)+" "+(waterY+depth));float.setAttribute("transform","translate(0 "+(depth*.12)+" )");};
+ const setLine=(depth)=>{line.setAttribute("d","M"+startX+" "+startY+" Q"+(startX+20)+" "+(startY+depth*.48)+" "+(startX+4)+" "+(waterY+depth));float.setAttribute("transform","translate(0 "+depth+")");};
  const setFish=(x,y,scale,opacity)=>{fish.setAttribute("transform","translate("+x+" "+y+") scale("+scale+")");fish.setAttribute("opacity",opacity);};
  const loop=async()=>{
   while(scene.isConnected){
@@ -986,6 +986,7 @@ chooseGear("boats");
     const x=startX+4-(startX+4-1005)*ease;
     setFish(x,y,size*(1-.16*ease),"1");
     line.setAttribute("d","M"+startX+" "+startY+" Q"+(startX+20)+" "+(startY+(y-startY)*.52)+" "+x+" "+(y-4));
+    float.setAttribute("transform","translate(0 "+(y-waterY)+")");
     await wait(duration/frames);
    }
    status.textContent="Peixe a bordo! O pescador já vai lançar de novo.";
