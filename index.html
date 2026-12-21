@@ -2740,54 +2740,59 @@ chooseGear("boats");
   const root=doc.querySelector(".mw-parser-output")||doc.body;
   root.querySelectorAll("script,style,noscript,template,pre,code,svg,math,.mw-editsection,.reference,.mw-references-wrap,.navbox,.metadata,.toc,.gallery,.ambox,.hatnote").forEach(el=>el.remove());
   const clean=t=>String(t||"").replace(/\[edit\]/gi,"").replace(/\[\d+\]/g,"").replace(/\s+/g," ").replace(/\u00a0/g," ").trim();
-  const usefulTableText=table=>{
-   const rows=[];
-   for(const tr of table.querySelectorAll("tr")){
-    const cells=[...tr.querySelectorAll("th,td")].map(c=>clean(c.textContent)).filter(Boolean);
-    if(cells.length>1&&/(ability|passive|mutation|progress|soul|habilidade|passiva)/i.test(cells[0])&&!/(rod\s*effect|effect\s*files?|animation|custom\s*ui|arquivo|media)/i.test(cells[0]))rows.push(cells[0]+": "+cells.slice(1).join(" · "));
+  const metadataOnly=value=>{
+   const t=clean(value).toLowerCase();
+   return !t || /^(?:limited venue|quest reward|no longer obtainable|unobtainable|not obtainable|event reward|limited|obtainability|availability|obtainable)(?:\s*[·,;:]\s*.*)?$/.test(t);
+  };
+  const isMediaMeta=t=>/(?:rod\s*effect|effect\s*files?|animation|custom\s*ui|arquivo|media)/i.test(t);
+  const relevantHeading=t=>/(ability|passive|mutation|minigame|mini.?game|fishing mechanic|catch mechanic|extra fish|additional fish|progress speed|control|resilience|soul judgement|soul judgment|habilidade|passiva|mutação|minigame|minijogo|mecânica)/i.test(t)&&!isMediaMeta(t);
+  const extractBlock=el=>{
+   if(el.tagName==="TABLE"){
+    const rows=[];
+    for(const tr of el.querySelectorAll("tr")){
+     const cells=[...tr.querySelectorAll("th,td")].map(x=>clean(x.textContent)).filter(Boolean);
+     if(cells.length>1)rows.push(cells.join(": "));
+    }
+    return rows.join(" · ");
    }
-   return rows.join(" ");
+   return clean(el.innerText||el.textContent);
   };
   const sections=[];
   for(const heading of root.querySelectorAll("h2,h3,h4")){
    const title=clean(heading.textContent);
-   if(!/(ability|passive|soul judgement|soul judgment|mutation chance|progress speed passive|habilidade|passiva)/i.test(title)||/(rod\s*effect|effect\s*files?|animation|custom\s*ui|arquivo|media)/i.test(title))continue;
+   if(!relevantHeading(title))continue;
    const level=Number(heading.tagName.slice(1)),parts=[];
    for(let el=heading.nextElementSibling;el;el=el.nextElementSibling){
     if(/^H[1-6]$/.test(el.tagName)&&Number(el.tagName.slice(1))<=level)break;
-    if(/^(P|UL|OL|DL)$/.test(el.tagName)){
-     const value=clean(el.innerText||el.textContent);
-     if(value&&value.length>2)parts.push(value);
-    }else if(el.tagName==="TABLE"){
-     const value=usefulTableText(el);
-     if(value)parts.push(value);
+    if(/^(P|UL|OL|DL|TABLE)$/.test(el.tagName)){
+     const value=extractBlock(el);
+     if(value.length>2&&!metadataOnly(value)&&!isMediaMeta(value))parts.push(value);
     }
    }
-   if(parts.length){const body=parts.join(" ");if(!/(Arquivo:|File:|\.(gif|png|jpe?g|webp)\b|custom\s*ui|animation)/i.test(body))sections.push(title+": "+body);}
+   if(parts.length)sections.push(title+": "+[...new Set(parts)].join(" "));
   }
-  let result=sections.length?[...new Set(sections)].join("\n\n"):"";
+  let result=[...new Set(sections)].join("\n\n");
   if(!result){
    const rows=[];
    for(const table of root.querySelectorAll("table")){
-    const value=usefulTableText(table);
-    if(value)rows.push(value);
+    for(const tr of table.querySelectorAll("tr")){
+     const cells=[...tr.querySelectorAll("th,td")].map(x=>clean(x.textContent)).filter(Boolean);
+     if(cells.length>1&&/(ability|passive|mutation|progress|soul|minigame|catch|fish|habilidade|passiva|mutação|progresso)/i.test(cells[0])&&!isMediaMeta(cells[0])){
+      const line=cells.join(": ");
+      if(!metadataOnly(line))rows.push(line);
+     }
+    }
    }
    result=[...new Set(rows)].join("\n");
   }
   if(!result){
-  const metadataOnly=value=>{
-   const text=clean(value).toLowerCase();
-   return !text || /no longer obtainable|quest reward|limited venue|unobtainable|not obtainable|event reward/i.test(text)
-    || /^(?:limited|event|quest|obtainability|availability|obtainable)\\b/i.test(text);
-  };
-  if(!result){
    const summary=clean(rod.ability||"");
-   if(summary&&!/wiki does not|does not provide|não informa/i.test(summary)&&!metadataOnly(summary))result=summary;
+   if(summary&&!metadataOnly(summary)&&!/(wiki does not|does not provide|não informa|limited venue|quest reward|no longer obtainable|unobtainable)/i.test(summary))result=summary;
   }
-  result=clean(result).replace(/(?:Arquivo|File):[^·,;]+\\.(?:gif|png|jpe?g|webp)\\b/gi,"").replace(/\\b(?:Rod Effect|Effect files?|Custom UI|Animation)\\s*:?/gi,"").replace(/\\s*[·,;]\\s*/g," · ").trim().slice(0,9000);
-  if(metadataOnly(result))result="Não encontrei uma descrição confiável da passiva desta vara. A informação disponível parece ser apenas de obtenção ou disponibilidade, então não vou apresentá-la como efeito.";
+  result=clean(result).replace(/(?:Arquivo|File):[^·,;]+\.(?:gif|png|jpe?g|webp)\b/gi,"").replace(/\b(?:Rod Effect|Effect files?|Custom UI|Animation)\s*:?/gi,"").trim().slice(0,12000);
+  if(metadataOnly(result))return "Não encontrei uma descrição confiável das mecânicas desta vara. A página só forneceu informações de obtenção ou disponibilidade. As chances de mutação, os multiplicadores e as regras do minigame precisam ser confirmados em fontes específicas antes de serem exibidos.";
   const codeLike=result.length>80&&((result.match(/[{};=<>]/g)||[]).length/result.length>.075||/(function\s*\(|const\s+\w+\s*=|\b0x[0-9a-f]{6,}\b|\b[A-Za-z0-9_-]{28,}\b)/i.test(result));
-  if(!result||codeLike)return "A Fischipedia não apresentou uma descrição de passiva em texto legível para esta vara. Consulte a ficha original para confirmar o efeito.";
+  if(codeLike)return "A página retornou conteúdo técnico em vez de uma explicação legível. Não vou apresentar esse conteúdo como passiva.";
   return result;
  }
  async function getRodPassiveDetails(rod){
