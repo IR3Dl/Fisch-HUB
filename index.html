@@ -1783,6 +1783,8 @@ $("askForm").addEventListener("submit",async e=>{
  a.className="answer show";a.textContent="Procurando primeiro em todos os catálogos e ferramentas do Fisch HUB...";
  try{
   const siteOptions=await searchHubSite(rawQuestion);
+  a.replaceChildren();
+  if(siteOptions.length)renderHubSearchOptions(a,siteOptions,"Opções encontradas nos catálogos e ferramentas do Fisch HUB");
   const siteResults=siteOptions.filter(x=>x.type!=="wiki").slice(0,24).map(x=>({
    title:x.name,category:x.category||"",kind:x.type,
    description:String(x.description||"").slice(0,900),
