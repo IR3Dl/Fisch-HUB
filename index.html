@@ -146,7 +146,7 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 #bestiaryBook [data-rarity="Apex"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Apex"]{color:var(--rar-apex)!important}
 #bestiaryBook [data-rarity="Nuclear"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Nuclear"]{color:var(--rar-nuclear)!important}
 #bestiaryBook [data-rarity="Special"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Special"]{color:var(--rar-special)!important}
-#bestiaryBook [data-rarity="Divine Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Divine Secret"]{background:linear-gradient(100deg,#a98bff,#eee7ff,#8b70e8,#d8caff,#ffffff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 3.8s ease-in-out infinite alternate}
+#bestiaryBook [data-rarity="Divine Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Divine Secret"]{background:linear-gradient(100deg,#a98bff,#eee7ff,#68d9a8,#c8b8ff,#ffffff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-divine 3.8s ease-in-out infinite alternate}
 #bestiaryBook [data-rarity="Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Secret"]{background:linear-gradient(100deg,#fff,#aeb2bc,#20242b,#f7f7fa);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-secret 4s linear infinite}
 #bestiaryBook [data-rarity="Apex"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Apex"]{background:linear-gradient(100deg,#ff2638,#a80e20,#160d12,#f33140);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-apex 3s linear infinite}
 #bestiaryBook [data-rarity="Exotic"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Exotic"]{background:linear-gradient(90deg,#ff4545,#ffb52e,#fff04b,#55df72,#39c9ff,#8d67ff,#ed65d2,#ff4545);background-size:260% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3.2s linear infinite}
@@ -961,6 +961,7 @@ function catchToolLabel(value){
  if(/crate|strongbox|geode/.test(v))return "📦 Caixa / geodo";
  if(/trade/.test(v))return "🤝 Troca";
  if(/not specified|unknown/.test(v))return "Método não informado pela Wiki";
+ if(/could not verify/.test(v))return "Não foi possível confirmar agora";
  return value||"Verificando método...";
 }
 async function loadFishPageDetails(f){
@@ -970,16 +971,26 @@ async function loadFishPageDetails(f){
   const data=await fetchWikiPage(f.name),doc=new DOMParser().parseFromString(data.html||"","text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
   const clean=v=>plainCell(v).replace(/\s+/g," ").trim();
   const rows=[...root.querySelectorAll("table tr")];
-  const map={rarity:["rarity"],location:["location","locations","area","areas"],weight:["weight","average weight","average kg","max kg"],bait:["bait","preferred bait","obtainment","obtain method","how to obtain"],conditions:["conditions","weather","season","time","time of day"],description:["description","about"],catchTools:["catchable tools","obtainable tools","catch method","method"]};
+  const map={rarity:["rarity"],location:["location","locations","area","areas"],bait:["bait","preferred bait","obtainment","obtain method","how to obtain"],conditions:["conditions","weather","season","time","time of day"],description:["description","about"],catchTools:["catchable tools","obtainable tools","catch method","method","obtainable with","catchable with"],weight:["weight","average weight","average kg","max kg"],value:["value","average value","c$/kg (base)","average c$","base value"],xp:["base xp","xp"]};
+  const weightParts=[],valueParts=[],conditionParts=[];
   for(let i=0;i<rows.length;i++){
    const cells=[...rows[i].querySelectorAll("th,td")];if(cells.length<2)continue;
    const label=clean(cells[0]).toLowerCase().replace(/:$/,"");
    const value=clean(cells.slice(1).map(clean).join(" · "));
    if(!value||value===label)continue;
+   if(/^(lowest kg|average kg|highest kg)( \(base\))?$/.test(label))weightParts.push(clean(cells[0])+": "+value);
+   if(/^(c\$\/kg|average c\$|base xp)( \(base\))?$/.test(label))valueParts.push(clean(cells[0])+": "+value);
    for(const [key,aliases] of Object.entries(map)){
     if(aliases.includes(label)&&(!f[key]||/not specified|not informed|unknown/i.test(f[key]))){f[key]=value;break;}
    }
+   const labels=cells.map(clean).map(x=>x.toLowerCase());
+   if(labels.includes("time")&&labels.includes("weather")&&labels.includes("season")){
+    const next=rows[i+1];if(next){const vals=[...next.querySelectorAll("th,td")].map(clean);conditionParts.push("Horário: "+(vals[labels.indexOf("time")]||"Qualquer")+" · Clima: "+(vals[labels.indexOf("weather")]||"Qualquer")+" · Estação: "+(vals[labels.indexOf("season")]||"Qualquer"));}
+   }
   }
+  if(weightParts.length&&!f.weight)f.weight=weightParts.join(" | ");
+  if(valueParts.length&&!f.value)f.value=valueParts.join(" | ");
+  if(conditionParts.length&&!f.conditions)f.conditions=conditionParts.join(" | ");
   f.pageDetailsLoaded=true;
  }catch(e){f.pageDetailsLoaded=true;}
  finally{f.pageDetailsLoading=false;}
@@ -992,9 +1003,9 @@ function showFishDetail(f,anchor){
  let top=rect?rect.bottom+8:80;if(top+300>window.innerHeight-12&&rect)top=Math.max(12,rect.top-320);
  detail.style.left=left+"px";detail.style.top=top+"px";detail.style.margin="0";
  const img=f.image?'<img src="'+escapeBookText(f.image)+'" alt="'+escapeBookText(f.name)+'" style="width:100%;max-width:190px;max-height:160px;object-fit:contain;display:block;margin:0 auto 12px">':"";
- const rows=[["Raridade",f.rarity],["Localização",f.location],["Peso",f.weight||"Não informado na Wiki"],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"Consultando a ficha individual da Fisch Wiki…"]];
+ const rows=[["Raridade",f.rarity],["Localização",f.location],["Peso",f.weight||"Não informado na Wiki"],["Valor",f.value],["XP base",f.xp],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"Consultando a ficha individual da Fisch Wiki…"]];
  detail.innerHTML=img+"<h4>"+escapeBookText(f.name)+"</h4><dl>"+rows.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v||"Não informado")+"</dd>").join("")+"</dl><a href='"+BESTIARY_WIKI+"/wiki/"+encodeURIComponent(f.name.replace(/ /g,"_"))+"' target='_blank' rel='noopener'>Ver método e ficha na Fisch Wiki ↗</a>";
- Promise.all([loadFishPageDetails(f),resolveCatchTools(f)]).then(([_,method])=>{if(detail.hidden)return;const values=[f.rarity,f.location,f.weight,catchToolLabel(f.catchTools||method),f.bait,f.conditions,f.description];const dd=[...detail.querySelectorAll("dd")];values.forEach((v,i)=>{if(dd[i])dd[i].textContent=v||"Não informado pela Wiki";});});
+ Promise.all([loadFishPageDetails(f),resolveCatchTools(f)]).then(([_,method])=>{if(detail.hidden)return;const values=[f.rarity,f.location,f.weight,f.value,f.xp,catchToolLabel(f.catchTools||method),f.bait,f.conditions,f.description];const dd=[...detail.querySelectorAll("dd")];values.forEach((v,i)=>{if(dd[i])dd[i].textContent=v||"Não informado pela Wiki";});});
 }
 $("bookSide").addEventListener("click",e=>{
  const adminRoot=e.target.closest("[data-admin-root]");if(adminRoot){openAdminAbuse();return;}
@@ -1204,7 +1215,8 @@ async function loadGear(cat){
    if(items.some(x=>x.name.toLowerCase()===name.toLowerCase()))continue;
    const h=headings.find(x=>gearText(x).toLowerCase()===name.toLowerCase());if(!h)continue;
    const chunks=[];for(let n=h.nextElementSibling;n&&!/^H[23]$/.test(n.tagName);n=n.nextElementSibling)chunks.push(n.textContent||"");
-   const raw=chunks.join(" ").replace(/\s+/g," ").trim(),fields={};
+   const allText=(root.textContent||"").replace(/\s+/g," "),pos=allText.toLowerCase().indexOf(name.toLowerCase());
+   const raw=(chunks.join(" ")||allText.slice(pos+name.length,pos+name.length+1000)).replace(/\s+/g," ").trim(),fields={};
    const defs=[["Poder",/Power\s*:\s*([\d.,%-]+)/i],["Alcance",/Range\s*:\s*([\d.,%-]+\s*Studs?)/i],["Recarga",/Reload\s*:\s*([\d.,%-]+\s*Seconds?)/i],["Velocidade",/Velocity\s*:\s*([\d.,%-]+\s*ps)/i],["Resiliência",/Resilience\s*:\s*([+-]?[\d.,%-]+)/i],["Precisão",/Accuracy\s*:\s*([\d.,%-]+|TBD)/i],["Peso máximo",/Max\s*kg\s*:\s*([\d.,%-]+)/i]];
    for(const [label,re] of defs){const m=raw.match(re);if(m)fields[label]=m[1].trim();}
    const loc=raw.match(/found in ([^.]+)/i);if(loc)fields["Localização"]=loc[1].trim();
