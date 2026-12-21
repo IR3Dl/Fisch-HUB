@@ -588,6 +588,67 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+
+<style>
+/* FISCH HUB · Subnautica-inspired expedition interface */
+:root{--abyss:#06131d;--deep:#092332;--aqua:#42e0d0;--ice:#9cf5ec;--sea-glass:#b9fff0;--panel:rgba(8,31,43,.86);--panel-line:rgba(92,220,211,.28);--glow:0 0 26px rgba(48,220,207,.16)}
+html{scroll-padding-top:86px}
+body{background:radial-gradient(ellipse at 50% -18%,#174c5c 0,#0a2634 35%,#06141f 78%,#041019 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.2;background-image:linear-gradient(rgba(87,213,206,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(87,213,206,.07) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
+header{border-bottom:1px solid rgba(100,223,216,.22);background:rgba(4,19,29,.78);backdrop-filter:blur(16px)}
+.brand .fish path{fill:#55dccc}
+.brand span{color:var(--aqua)}
+nav a{color:#a9c9ce}nav a:hover{color:#8ff9eb}
+.hero{padding-top:66px}.hero h1{color:#e8ffff;text-shadow:0 4px 28px #43d9cf35}.hero h1 strong{color:var(--aqua)}.hero p{color:#a7c7ce}
+.search{background:rgba(5,24,35,.9);border:1px solid var(--panel-line);box-shadow:var(--glow)}.search input{background:transparent;color:#e9ffff}.btn{background:linear-gradient(135deg,#1eaaa5,#167a8c);box-shadow:0 5px 18px #1cc9bf22}.btn:hover{filter:brightness(1.12)}
+.paper,.rod-book,.gear-book,.book-shell{background:linear-gradient(145deg,rgba(10,37,50,.96),rgba(6,24,36,.96));border-color:var(--panel-line);box-shadow:0 16px 45px #0005,var(--glow)}
+.section .head h2{color:#e1ffff}.section .head p{color:#91b8c1}
+.expedition{padding-top:20px}.expedition-kicker,.sub-kicker{font-size:.68rem;letter-spacing:.2em;font-weight:900;color:var(--aqua);text-transform:uppercase}
+.expedition-title{font-size:clamp(1.45rem,3vw,2rem);margin:7px 0;color:#e9ffff;letter-spacing:-.04em}
+.expedition-intro{max-width:650px;color:#9dbdc5;margin:0 0 18px;font-size:.9rem}
+.expedition-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.expedition-card{position:relative;isolation:isolate;min-height:190px;overflow:hidden;border:1px solid rgba(111,226,218,.3);border-radius:15px;background:linear-gradient(145deg,#124457,#081c2a);display:flex;align-items:end;text-align:left;padding:0;color:#efffff;cursor:pointer;box-shadow:0 12px 30px #0004;transition:transform .22s,border-color .22s,box-shadow .22s}
+.expedition-card:hover{transform:translateY(-4px);border-color:#70f5e6;box-shadow:0 18px 38px #0007,0 0 24px #40dfd044}
+.expedition-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.65;transition:transform .5s,opacity .3s}
+.expedition-card:hover img{transform:scale(1.06);opacity:.82}
+.expedition-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(2,13,22,.98),rgba(3,22,33,.3) 72%,rgba(8,41,53,.05))}
+.expedition-card:after{content:"";position:absolute;inset:8px;border:1px solid #a0f8e52b;border-radius:9px;pointer-events:none}
+.expedition-card-copy{padding:17px;width:100%}.expedition-card small{display:block;color:#9ee9e4;font-size:.63rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.expedition-card strong{display:block;font-size:1.08rem;margin:4px 0 3px;text-shadow:0 2px 8px #000}.expedition-card span{font-size:.77rem;color:#c0dfe0}
+.expedition-card .expedition-arrow{position:absolute;right:18px;top:15px;border:1px solid #a0f8e55c;background:#062432b8;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;color:#b4fff2}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.feature-panel{padding:18px;border:1px solid var(--panel-line);border-radius:14px;background:linear-gradient(145deg,rgba(10,39,52,.95),rgba(6,23,35,.96));box-shadow:var(--glow)}
+.feature-panel h3{margin:0 0 5px;color:#e7ffff;font-size:1.1rem}.feature-panel>p{margin:0 0 14px;color:#9bbdc4;font-size:.82rem}
+.tracker-toolbar,.compare-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.feature-input,.feature-select{min-width:0;border:1px solid #315c68;border-radius:8px;background:#071b29;color:#e6ffff;padding:10px 11px;outline:none}
+.feature-input{flex:1}.feature-select{max-width:100%}.feature-input:focus,.feature-select:focus{border-color:var(--aqua);box-shadow:0 0 0 3px #42e0d01c}
+.tracker-progress{height:9px;border-radius:99px;background:#193a48;overflow:hidden;margin:10px 0 7px}.tracker-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1aa7a7,#86f4df);box-shadow:0 0 14px #4de4d5;transition:width .25s}
+.tracker-meta{display:flex;justify-content:space-between;gap:10px;color:#a6cbd0;font-size:.75rem}
+.tracker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:390px;overflow:auto;padding:2px}
+.tracker-item{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #244957;border-radius:8px;background:#0a2432;color:#dff8f4;font-size:.76rem}
+.tracker-item input{accent-color:#4bd8c8;flex:0 0 auto}.tracker-item span{min-width:0;overflow-wrap:anywhere}.tracker-item small{display:block;color:#82aeb7;font-size:.65rem}
+.tracker-item.done{border-color:#397d72;background:#10362f}.tracker-item.done span{text-decoration:line-through;color:#91c7bb}
+.feature-action{border:1px solid #3d7a7c;border-radius:8px;background:#103b47;color:#cffff7;padding:9px 12px;font-size:.75rem;font-weight:800;cursor:pointer}.feature-action:hover{background:#165462}
+.compare-table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #2b5360;border-radius:9px;font-size:.76rem}
+.compare-table th,.compare-table td{padding:9px 10px;text-align:left;border-bottom:1px solid #244452;vertical-align:top}.compare-table th{color:#8de9df;background:#0d3040}.compare-table td{color:#d7eeee;background:#0a2533}.compare-table tr:last-child td{border-bottom:0}.compare-table td:first-child{color:#9ac8ca;font-weight:800;width:28%}
+.compare-empty,.feature-loading{padding:20px;text-align:center;color:#8fb7c0;border:1px dashed #315a67;border-radius:9px;font-size:.8rem}
+.mutation-grid,.event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mutation-card,.event-card{border:1px solid #2b5965;border-radius:10px;padding:12px;background:linear-gradient(145deg,#103344,#0a2432);color:#e2f8f4}
+.mutation-card h4,.event-card h4{margin:0 0 5px;color:#b5fff1;font-size:.9rem}.mutation-card p,.event-card p{margin:0;color:#a5c7cc;font-size:.75rem;line-height:1.45}
+.mutation-card img{width:42px;height:42px;object-fit:contain;float:right}
+.event-card button{margin-top:9px}
+.feature-note{color:#84aeb7;font-size:.7rem;margin-top:10px}
+.update-card,.rod-intro,.gear-cover{background:linear-gradient(120deg,#103e4b,#0a2635)!important;border-color:#2c5a64}
+.update-card h3,.rod-intro h3,.gear-cover h3{color:#d9fff5!important}
+.book-side{background:linear-gradient(90deg,#0c2631,#10313b);border-color:#315762}.book-main{background:linear-gradient(145deg,#0d2936,#0a202d)}
+.book-tab{color:#c9e8e8}.book-tab.active{background:#14505a;color:#bafff0;box-shadow:inset 3px 0 #52e4d2}
+.book-heading h3,.fish-detail h4{color:#bafff0}.fish-card{background:#0e2b38}.fish-card:hover,.fish-card.selected{background:#154453;outline-color:#54daca}
+.rod-card,.gear-card{background:linear-gradient(155deg,#123b49,#0b2835);border-color:#285663}
+.rod-detail,.gear-detail{background:linear-gradient(160deg,#103441,#0a2531);border-color:#35626b}
+.rod-tab.active,.gear-tab.active{background:#168d8b;border-color:#53d9cc;color:#f0ffff}
+footer{border-color:#28515d;color:#87aeb8}
+@media(max-width:760px){.expedition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.expedition-card{min-height:160px}.feature-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.expedition-grid{gap:8px}.expedition-card{min-height:140px}.expedition-card-copy{padding:12px}.expedition-card strong{font-size:.91rem}.expedition-card span{font-size:.68rem}.tracker-list,.mutation-grid,.event-grid{grid-template-columns:1fr}.compare-table th,.compare-table td{padding:7px 6px;font-size:.68rem}}
+</style>
 </head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -672,10 +733,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="fishing-status" id="fishingStatus">O pescador está procurando um bom lugar...</div>
 </svg>
 </div></div><div class="wrap">
-<header><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
+<header><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#expedicao">Expedição</a><a href="#colecao">Coleção</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
 <section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section>
 
+
+<section class="section expedition" id="expedicao">
+ <div class="expedition-kicker">FISCH HUB · OPERAÇÃO OCEANO</div>
+ <h2 class="expedition-title">Escolha seu próximo mergulho.</h2>
+ <p class="expedition-intro">A central da expedição reúne os atalhos mais importantes do Hub. Imagens oficiais da Fisch Wiki, com uma interface inspirada em painéis submarinos.</p>
+ <div class="expedition-grid">
+  <a class="expedition-card" href="#bestiario" data-art-page="Bestiary"><img alt="" loading="lazy"><div class="expedition-card-copy"><small>Registro de espécies</small><strong>Bestiário</strong><span>Explore habitats e descubra o que ainda falta.</span></div><i class="expedition-arrow">↗</i></a>
+  <a class="expedition-card" href="#varas" data-art-page="Fishing rods"><img alt="" loading="lazy"><div class="expedition-card-copy"><small>Equipamento de mergulho</small><strong>Arsenal de varas</strong><span>Compare atributos e encontre sua próxima vara.</span></div><i class="expedition-arrow">↗</i></a>
+  <a class="expedition-card" href="#equipamentos" data-art-page="Boats"><img alt="" loading="lazy"><div class="expedition-card-copy"><small>Mobilidade e ferramentas</small><strong>Equipamentos</strong><span>Barcos, iscas, arpões, lanças e muito mais.</span></div><i class="expedition-arrow">↗</i></a>
+  <a class="expedition-card" href="#colecao" data-art-page="Moosewood"><img alt="" loading="lazy"><div class="expedition-card-copy"><small>Diário do explorador</small><strong>Minha coleção</strong><span>Marque capturas e acompanhe seu progresso.</span></div><i class="expedition-arrow">↗</i></a>
+  <a class="expedition-card" href="#mutacoes" data-art-page="Mutations"><img alt="" loading="lazy"><div class="expedition-card-copy"><small>Pesquisa biológica</small><strong>Mutações</strong><span>Consulte efeitos e multiplicadores registrados.</span></div><i class="expedition-arrow">↗</i></a>
+  <a class="expedition-card" href="#eventos" data-art-page="Admin events"><img alt="" loading="lazy"><div class="expedition-card-copy"><small>Radar de atividade</small><strong>Eventos</strong><span>Consulte eventos administrativos e peixes associados.</span></div><i class="expedition-arrow">↗</i></a>
+ </div>
+</section>
 <section class="section" id="novidades">
 <div class="head"><h2>Nova atualização</h2><p>Novidades sem retirar nada do Bestiário.</p></div>
 <div class="update-grid">
@@ -731,7 +806,43 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  <div class="rod-layout"><div class="rod-grid" id="rodGrid"><div class="rod-loading">⚓ Carregando as varas da Fisch Wiki…</div></div><aside class="rod-detail" id="rodDetail"><div class="rod-detail-empty"><span>🎣</span><b>Escolha uma vara</b><small>Os atributos, a passiva e como obtê-la aparecerão aqui.</small></div></aside></div>
  <p class="rod-footnote">Dados consultados na página Fishing Rods da Fisch Wiki. A página aparece atualizada em 09/11/2026; varas lançadas depois dessa data podem ainda não constar. Novidades recentes ficam na seção Nova atualização. Dados ausentes serão marcados como não especificados.</p>
 </div></section>
-<section class="section" id="equipamentos"><div class="head"><h2>Equipamentos & Coleções</h2><p>Barcos, iscas, boias, títulos, arpões, lanças, lanternas e ferramentas.</p></div><div class="gear-book paper"><div class="gear-cover"><div><span>⚓ GUIA DO PESCADOR</span><h3>O Arsenal do Oceano</h3><p>Pesquise equipamentos, veja atributos e descubra onde obter cada item.</p></div><div class="gear-ship">🚤</div></div><div class="gear-tabs"><button class="gear-tab active" data-gear="boats">🚤 Barcos</button><button class="gear-tab" data-gear="baits">🪱 Iscas</button><button class="gear-tab" data-gear="bobbers">🟠 Boias</button><button class="gear-tab" data-gear="titles">🏷️ Títulos</button><button class="gear-tab" data-gear="harpoons">🔱 Arpões</button><button class="gear-tab" data-gear="spears">🗡️ Lanças</button><button class="gear-tab" data-gear="crabcages">🦀 Caixas de caranguejo</button><button class="gear-tab" data-gear="lanterns">🏮 Lanternas</button><button class="gear-tab" data-gear="tools">🧰 Ferramentas</button><button class="gear-tab" data-gear="gliders">🪂 Planadores</button><button class="gear-tab" data-gear="boots">🥾 Botas</button><button class="gear-tab" data-gear="clothing">🧥 Roupas</button><button class="gear-tab" data-gear="gauntlets">🥊 Luvas / Gauntlets</button><button class="gear-tab" data-gear="accessories">🎒 Acessórios</button></div><div class="gear-toolbar"><input id="gearSearch" type="search" placeholder="Pesquisar item, nome ou local..."><div class="gear-filters"><button class="gear-filter active" data-filter="all">Todos</button><button class="gear-filter" data-filter="level">Por nível</button><button class="gear-filter" data-filter="limited">Limitados / eventos</button></div></div><div class="gear-summary" id="gearSummary">Carregando catálogo…</div><div class="gear-layout"><div class="gear-grid" id="gearGrid"><div class="gear-loading">🧭 Preparando catálogo…</div></div><aside class="gear-detail" id="gearDetail"><div class="gear-empty"><span>🧭</span><b>Escolha um item</b><small>Os detalhes aparecerão aqui.</small></div></aside></div><p class="gear-note">Dados consultados nas páginas da Fisch Wiki. Itens sem método confirmado serão identificados como não especificados. Itens antigos indisponíveis não serão apresentados como obtíveis.</p></div></section><section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Wiki como fonte principal, complementada por pesquisas recentes na web, TikTok e YouTube.</p></div><div class="layout">
+<section class="section" id="equipamentos"><div class="head"><h2>Equipamentos & Coleções</h2><p>Barcos, iscas, boias, títulos, arpões, lanças, lanternas e ferramentas.</p></div><div class="gear-book paper"><div class="gear-cover"><div><span>⚓ GUIA DO PESCADOR</span><h3>O Arsenal do Oceano</h3><p>Pesquise equipamentos, veja atributos e descubra onde obter cada item.</p></div><div class="gear-ship">🚤</div></div><div class="gear-tabs"><button class="gear-tab active" data-gear="boats">🚤 Barcos</button><button class="gear-tab" data-gear="baits">🪱 Iscas</button><button class="gear-tab" data-gear="bobbers">🟠 Boias</button><button class="gear-tab" data-gear="titles">🏷️ Títulos</button><button class="gear-tab" data-gear="harpoons">🔱 Arpões</button><button class="gear-tab" data-gear="spears">🗡️ Lanças</button><button class="gear-tab" data-gear="crabcages">🦀 Caixas de caranguejo</button><button class="gear-tab" data-gear="lanterns">🏮 Lanternas</button><button class="gear-tab" data-gear="tools">🧰 Ferramentas</button><button class="gear-tab" data-gear="gliders">🪂 Planadores</button><button class="gear-tab" data-gear="boots">🥾 Botas</button><button class="gear-tab" data-gear="clothing">🧥 Roupas</button><button class="gear-tab" data-gear="gauntlets">🥊 Luvas / Gauntlets</button><button class="gear-tab" data-gear="accessories">🎒 Acessórios</button></div><div class="gear-toolbar"><input id="gearSearch" type="search" placeholder="Pesquisar item, nome ou local..."><div class="gear-filters"><button class="gear-filter active" data-filter="all">Todos</button><button class="gear-filter" data-filter="level">Por nível</button><button class="gear-filter" data-filter="limited">Limitados / eventos</button></div></div><div class="gear-summary" id="gearSummary">Carregando catálogo…</div><div class="gear-layout"><div class="gear-grid" id="gearGrid"><div class="gear-loading">🧭 Preparando catálogo…</div></div><aside class="gear-detail" id="gearDetail"><div class="gear-empty"><span>🧭</span><b>Escolha um item</b><small>Os detalhes aparecerão aqui.</small></div></aside></div><p class="gear-note">Dados consultados nas páginas da Fisch Wiki. Itens sem método confirmado serão identificados como não especificados. Itens antigos indisponíveis não serão apresentados como obtíveis.</p></div></section>
+<section class="section" id="colecao">
+ <div class="head"><h2>Diário de capturas</h2><p>Seu progresso fica salvo neste dispositivo.</p></div>
+ <div class="feature-panel">
+  <h3>Minha coleção</h3><p>Marque os peixes que já capturou. O catálogo é carregado do Bestiário da Fisch Wiki e seu progresso fica guardado no navegador.</p>
+  <div class="tracker-meta"><span id="trackerCount">Preparando o Bestiário…</span><strong id="trackerPercent">0%</strong></div>
+  <div class="tracker-progress"><span id="trackerBar"></span></div>
+  <div class="tracker-toolbar"><input class="feature-input" id="trackerSearch" type="search" placeholder="Filtrar por peixe, ilha ou raridade…"><button class="feature-action" id="trackerShowMissing">Mostrar faltantes</button><button class="feature-action" id="trackerReset">Limpar progresso</button></div>
+  <div class="tracker-list" id="trackerList"><div class="feature-loading">Carregando espécies da Wiki…</div></div>
+  <div class="feature-note">As marcações são locais. Limpar os dados do navegador pode apagar este progresso.</div>
+ </div>
+</section>
+<section class="section" id="comparador">
+ <div class="head"><h2>Laboratório de comparação</h2><p>Coloque dois equipamentos lado a lado antes de escolher.</p></div>
+ <div class="feature-panel">
+  <h3>Comparador de equipamentos</h3><p>Compare varas e catálogos de equipamentos usando os atributos já consultados no Hub.</p>
+  <div class="compare-toolbar"><select class="feature-select" id="compareType" aria-label="Tipo de equipamento"><option value="rods">Varas</option><option value="boats">Barcos</option><option value="baits">Iscas</option><option value="harpoons">Arpões</option><option value="spears">Lanças</option><option value="gliders">Planadores</option><option value="boots">Botas</option></select><select class="feature-select" id="compareA" aria-label="Primeiro equipamento"><option>Carregando…</option></select><select class="feature-select" id="compareB" aria-label="Segundo equipamento"><option>Carregando…</option></select></div>
+  <div id="compareResult"><div class="compare-empty">Escolha dois itens para iniciar a comparação.</div></div>
+ </div>
+</section>
+<section class="section" id="mutacoes">
+ <div class="head"><h2>Enciclopédia de mutações</h2><p>Pesquisa biológica · dados da Fisch Wiki.</p></div>
+ <div class="feature-panel"><h3>Arquivo de mutações</h3><p>Consulte os nomes, multiplicadores e efeitos que a Wiki disponibiliza. Quando um dado não estiver listado, ele não será inventado.</p>
+  <div class="tracker-toolbar"><input class="feature-input" id="mutationSearch" type="search" placeholder="Pesquisar mutação…"></div>
+  <div class="mutation-grid" id="mutationGrid"><div class="feature-loading">Consultando a página de mutações…</div></div>
+  <div class="feature-note"><a href="https://fisch.wiki/wiki/Mutations" target="_blank" rel="noopener">Abrir a página de mutações na Fisch Wiki ↗</a></div>
+ </div>
+</section>
+<section class="section" id="eventos">
+ <div class="head"><h2>Central de eventos</h2><p>Um painel para explorar eventos e suas espécies.</p></div>
+ <div class="feature-panel"><h3>Radar de eventos</h3><p>Eventos administrativos e peixes associados, organizados a partir do catálogo da Fisch Wiki.</p>
+  <div class="tracker-toolbar"><input class="feature-input" id="eventSearch" type="search" placeholder="Filtrar eventos…"></div>
+  <div class="event-grid" id="eventGrid"><div class="feature-loading">Consultando os eventos oficiais…</div></div>
+  <div class="feature-note">A lista não representa um cronograma ao vivo. Horários e próximos eventos só serão exibidos quando houver uma fonte atualizada.</div>
+ </div>
+</section>
+<section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Wiki como fonte principal, complementada por pesquisas recentes na web, TikTok e YouTube.</p></div><div class="layout">
 <div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fisch Wiki e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fisch Wiki + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
 <aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><input id="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
 </div></section>
@@ -1977,6 +2088,134 @@ chooseGear("boats");
   $("fishDetail")?.setAttribute("hidden","");
   link.scrollIntoView({behavior:"smooth",block:"center"});
  });
+})();
+</script>
+
+<script>
+(()=> {
+ const $id=id=>document.getElementById(id);
+ const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const allowedHost=url=>{try{return ["fisch.wiki","www.fisch.wiki","static.wikia.nocookie.net","images.fisch.wiki"].includes(new URL(url).hostname.toLowerCase())}catch{return false}};
+ async function setExpeditionArt(){
+  const cards=[...document.querySelectorAll("[data-art-page]")];
+  for(const card of cards){
+   try{
+    const data=await fetchWikiPage(card.dataset.artPage);
+    const doc=new DOMParser().parseFromString(data.html||"","text/html");
+    const root=doc.querySelector(".mw-parser-output")||doc.body;
+    const box=root.querySelector(".infobox,table.infobox,.portable-infobox")||root;
+    const candidates=[...box.querySelectorAll("img")].concat([...root.querySelectorAll("figure img")]);
+    let url="";
+    for(const img of candidates){const raw=img.getAttribute("data-src")||img.getAttribute("data-lazy-src")||img.getAttribute("src")||"";if(!raw)continue;const full=new URL(raw, BESTIARY_WIKI).href;if(allowedHost(full)&&!/logo|icon|wiki-wordmark/i.test(full)){url=full;break;}}
+    if(url)card.querySelector("img").src=url;
+   }catch(e){}
+  }
+ }
+ // Coleção: o catálogo vem do Bestiário completo e as marcações são persistidas localmente.
+ const storageKey="fischHubCaughtV1";
+ let caught=new Set();try{caught=new Set(JSON.parse(localStorage.getItem(storageKey)||"[]"))}catch{}
+ let species=[],showMissing=false;
+ const keyOf=f=>f.name+"|"+(f.location||"");
+ function saveCaught(){try{localStorage.setItem(storageKey,JSON.stringify([...caught]))}catch{}}
+ function updateTracker(){
+  const total=species.length,done=species.filter(f=>caught.has(keyOf(f))).length,pct=total?Math.round(done/total*100):0;
+  $id("trackerCount").textContent=done+" de "+total+" peixes registrados";
+  $id("trackerPercent").textContent=pct+"%";
+  $id("trackerBar").style.width=pct+"%";
+ }
+ function renderTracker(){
+  const q=$id("trackerSearch").value.trim().toLowerCase();
+  const list=species.filter(f=>(!showMissing||!caught.has(keyOf(f)))&&(f.name+" "+f.location+" "+f.rarity).toLowerCase().includes(q));
+  $id("trackerList").innerHTML=list.length?list.map(f=>{const k=keyOf(f),done=caught.has(k);return '<label class="tracker-item '+(done?"done":"")+'"><input type="checkbox" data-catch-key="'+safe(k)+'" '+(done?"checked":"")+'><span>'+safe(f.name)+'<small>'+safe(f.location||"Local não especificado")+" · "+safe(f.rarity||"Raridade não informada")+'</small></span></label>'}).join(""):'<div class="feature-loading">Nenhum peixe corresponde a esse filtro.</div>';
+  updateTracker();
+ }
+ async function initTracker(){
+  try{const all=await fetchFullBestiary();const seen=new Set();species=all.filter(f=>{const k=keyOf(f);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.name.localeCompare(b.name));renderTracker();}
+  catch(e){$id("trackerList").innerHTML='<div class="feature-loading">Não foi possível carregar o Bestiário agora. Tente novamente mais tarde.</div>';$id("trackerCount").textContent="Catálogo indisponível";}
+ }
+ $id("trackerList").addEventListener("change",e=>{const input=e.target.closest("[data-catch-key]");if(!input)return;input.checked?caught.add(input.dataset.catchKey):caught.delete(input.dataset.catchKey);saveCaught();renderTracker()});
+ $id("trackerSearch").addEventListener("input",renderTracker);
+ $id("trackerShowMissing").addEventListener("click",()=>{showMissing=!showMissing;$id("trackerShowMissing").textContent=showMissing?"Mostrar todos":"Mostrar faltantes";renderTracker()});
+ $id("trackerReset").addEventListener("click",()=>{if(!confirm("Apagar todas as marcações de peixes capturados neste dispositivo?"))return;caught.clear();saveCaught();renderTracker()});
+ // Comparador: reaproveita os mesmos catálogos consultados pelas seções de varas e equipamentos.
+ let compareItems=[],compareKind="rods";
+ function selectedById(id){return compareItems.find(x=>x.name===$id(id).value)}
+ function itemRows(item){
+  if(compareKind==="rods")return [["Velocidade da isca",item.lure],["Sorte",item.luck],["Controle",item.control],["Resiliência",item.resilience],["Peso máximo",item.maxkg],["Passiva",item.ability],["Como obter",item.price],["Local",item.location],["Disponibilidade",item.limited?"Limitada / exclusiva":"Permanente"],["Nível",item.levelInfo]];
+  return Object.entries(item.fields||{}).concat([["Categoria",item.heading],["Disponibilidade",item.limited?"Limitado / evento":"Permanente"],["Imagem",item.image?"Disponível na Wiki":"Não informada"]]);
+ }
+ function renderCompare(){
+  const a=selectedById("compareA"),b=selectedById("compareB");
+  if(!a||!b){$id("compareResult").innerHTML='<div class="compare-empty">Escolha dois itens diferentes para comparar.</div>';return}
+  const rows=itemRows(a),right=new Map(itemRows(b).map(([k,v])=>[k,v]));
+  const keys=[...new Set([...rows.map(x=>x[0]),...right.keys()])];
+  $id("compareResult").innerHTML='<table class="compare-table"><thead><tr><th>Atributo</th><th>'+safe(a.name)+'</th><th>'+safe(b.name)+'</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+safe(k)+'</td><td>'+safe(rows.find(x=>x[0]===k)?.[1]||"Não informado")+'</td><td>'+safe(right.get(k)||"Não informado")+'</td></tr>').join("")+'</tbody></table>';
+ }
+ function fillCompareSelects(){
+  const opts=compareItems.map(x=>'<option value="'+safe(x.name)+'">'+safe(x.name)+'</option>').join("");
+  $id("compareA").innerHTML=opts;$id("compareB").innerHTML=opts;
+  if(compareItems.length>1)$id("compareB").selectedIndex=1;
+  renderCompare();
+ }
+ async function loadCompare(){
+  const type=$id("compareType").value;compareKind=type==="rods"?"rods":"gear";
+  $id("compareResult").innerHTML='<div class="feature-loading">Carregando dados para comparação…</div>';
+  try{
+   if(type==="rods"){compareItems=await fetchRodCatalog();}
+   else{compareItems=await loadGear(type);}
+   fillCompareSelects();
+  }catch(e){$id("compareResult").innerHTML='<div class="compare-empty">Não foi possível carregar esse catálogo. Tente novamente mais tarde.</div>'}
+ }
+ $id("compareType").addEventListener("change",loadCompare);
+ $id("compareA").addEventListener("change",renderCompare);$id("compareB").addEventListener("change",renderCompare);
+ // Mutações: a página oficial é lida em tempo real; nenhum multiplicador é estimado.
+ let mutationRows=[];
+ function renderMutations(){
+  const q=$id("mutationSearch").value.trim().toLowerCase(),rows=mutationRows.filter(x=>(x.name+" "+x.info).toLowerCase().includes(q));
+  $id("mutationGrid").innerHTML=rows.length?rows.map(x=>'<article class="mutation-card">'+(x.image?'<img src="'+safe(x.image)+'" alt="" loading="lazy">':"")+'<h4>'+safe(x.name)+'</h4><p>'+safe(x.info||"A Wiki não apresentou detalhes adicionais nesta tabela.")+'</p></article>').join(""):'<div class="feature-loading">Nenhuma mutação encontrada ou a Wiki não disponibilizou uma tabela reconhecível.</div>';
+ }
+ async function initMutations(){
+  try{
+   const data=await fetchWikiPage("Mutations"),doc=new DOMParser().parseFromString(data.html||"","text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
+   const seen=new Set();
+   for(const table of root.querySelectorAll("table")){
+    const rows=[...table.querySelectorAll("tr")];if(rows.length<2)continue;
+    const headerIndex=rows.findIndex(tr=>[...tr.querySelectorAll("th,td")].some(c=>/mutation|name/i.test(c.textContent)));
+    const headers=headerIndex>=0?[...rows[headerIndex].querySelectorAll("th,td")].map(c=>c.textContent.trim()):[];
+    for(const tr of rows.slice(headerIndex>=0?headerIndex+1:1)){
+     const cells=[...tr.querySelectorAll("th,td")];if(cells.length<2)continue;
+     const nameCell=cells.find((c,i)=>/mutation|name/i.test(headers[i]||""))||cells[0],name=(nameCell.textContent||"").replace(/s+/g," ").trim();
+     if(!name||/^(mutation|name)$/i.test(name)||seen.has(name.toLowerCase()))continue;
+     seen.add(name.toLowerCase());
+     const image=nameCell.querySelector("img")||tr.querySelector("img");let imageUrl=image?.getAttribute("data-src")||image?.getAttribute("src")||"";
+     if(imageUrl)imageUrl=new URL(imageUrl,BESTIARY_WIKI).href;if(!allowedHost(imageUrl))imageUrl="";
+     const info=[...cells].filter(c=>c!==nameCell).map(c=>(c.textContent||"").replace(/s+/g," ").trim()).filter(Boolean).join(" · ");
+     mutationRows.push({name,info,image:imageUrl});
+    }
+   }
+   renderMutations();
+  }catch(e){$id("mutationGrid").innerHTML='<div class="feature-loading">Não foi possível consultar a enciclopédia agora. Use o link da Fisch Wiki para conferir a lista atualizada.</div>'}
+ }
+ $id("mutationSearch").addEventListener("input",renderMutations);
+ // Eventos: dados da função já usada no Bestiário, com acesso direto à ficha do evento.
+ let eventRows=[];
+ function renderEvents(){
+  const q=$id("eventSearch").value.trim().toLowerCase(),rows=eventRows.filter(e=>e.name.toLowerCase().includes(q));
+  $id("eventGrid").innerHTML=rows.length?rows.map(e=>'<article class="event-card"><h4>'+safe(e.name)+'</h4><p>'+e.fish.length+' peixes listados · '+e.permanent.length+' não limitados · '+e.limited.length+' limitados</p><button class="feature-action" data-open-event="'+safe(e.index)+'">Abrir no Bestiário ↗</button></article>').join(""):'<div class="feature-loading">Nenhum evento encontrado.</div>';
+ }
+ async function initEvents(){
+  try{const events=await loadAdminEvents();eventRows=events.map((e,index)=>({...e,index}));renderEvents();}
+  catch(e){$id("eventGrid").innerHTML='<div class="feature-loading">Não foi possível carregar os eventos administrativos.</div>'}
+ }
+ $id("eventSearch").addEventListener("input",renderEvents);
+ $id("eventGrid").addEventListener("click",e=>{
+  const button=e.target.closest("[data-open-event]");if(!button)return;
+  const ev=eventRows.find(x=>String(x.index)===button.dataset.openEvent);if(!ev)return;
+  $id("openBestiary")?.click();showAdminEvent(ev);
+  document.getElementById("bestiaryBook")?.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ // Os cards da expedição usam imagens reais hospedadas pela Fisch Wiki, sem imagens genéricas.
+ setExpeditionArt();initTracker();loadCompare();initMutations();initEvents();
 })();
 </script>
 </body></html>
