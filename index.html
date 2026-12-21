@@ -267,6 +267,13 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 @media(max-width:720px){.fishing-scene{width:47%;height:180px;right:-1%;top:5px;opacity:.92}.fishing-status{font-size:.62rem;right:0;bottom:0}.hero h1,.hero p,.hero .search{max-width:62%;position:relative;z-index:3}.hero .search{max-width:100%}.hero p{font-size:.82rem}}
 @media(max-width:460px){.fishing-scene{width:54%;height:145px;top:0;right:-3%;opacity:.72}.fishing-status{display:none}.hero h1{max-width:75%;font-size:2rem}.hero p{max-width:100%;padding-top:72px}.hero .search{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.ocean-life:after,.scene-water,.fishing-rod,.fishing-float{animation:none!important}}
+/* Composição da cena de pesca: texto à esquerda, barquinho à direita */
+.hero{min-height:318px}
+.hero h1,.hero p{max-width:52%;position:relative;z-index:2}
+.hero .search{max-width:58%;position:relative;z-index:2}
+.fishing-scene{z-index:1}
+@media(max-width:720px){.hero{min-height:285px}.hero h1{max-width:57%}.hero p{max-width:100%;padding-top:70px}.hero .search{max-width:100%}}
+@media(max-width:460px){.hero{min-height:310px}.hero h1{max-width:75%}.hero p{max-width:100%;padding-top:70px}.hero .search{max-width:100%}}
 </style>
 </head>
 <body><div class="ocean-life" aria-hidden="true">
