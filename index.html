@@ -2214,7 +2214,7 @@ async function initRodCatalog(){
 }
 document.querySelectorAll(".rod-tab").forEach(tab=>tab.addEventListener("click",()=>{rodMode=tab.dataset.rodTab;document.querySelectorAll(".rod-tab").forEach(x=>x.classList.toggle("active",x===tab));selectedRod=null;$("rodDetail").innerHTML='<div class="rod-detail-empty"><span>🎣</span><b>Escolha uma vara</b><small>Os atributos, a passiva e como obtê-la aparecerão aqui.</small></div>';if(rodCache)renderRodCatalog();}));
 $("rodSearch").addEventListener("input",renderRodCatalog);
-$("rodGrid").addEventListener("click",e=>{const card=e.target.closest("[data-rod-index]");if(!card)return;const r=window.currentRodItems?.[Number(card.dataset.rodIndex)];if(r)shoconst oceanAudioToggle=$("oceanAudioToggle"),oceanAudioPanel=$("oceanAudioPanel"),oceanAudioLabel=$("oceanAudioLabel"),oceanAudioStatus=$("oceanAudioStatus"),oceanTrackName=$("oceanTrackName");
+$("rodGrid").addEventListener("click",e=>{const card=e.target.closest("[data-rod-index]");if(!card)return;const r=window.currentRodItems?.[Number(card.dataset.rodIndex)];if(r)showRodDetail(r);});
  const oceanTracks=[
   {name:"Nectar Den",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/NECTAR%20DEN%20OST%20-%20FISCH(MP3_160K).mp3"},
   {name:"Living Garden",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/LIVING%20GARDEN%20OST%20-%20FISCH(MP3_160K).mp3"},
