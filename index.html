@@ -43,6 +43,26 @@ footer{border-top:1px solid var(--line);padding:23px 0;margin-top:25px;color:var
 /* Fisch Hub: tema escuro */
 :root{color-scheme:dark;--bg:#0d1514;--paper:#172321;--ink:#e4efeb;--muted:#9aada6;--line:#2b3d38;--teal:#55b9aa;--teal2:#203b36;--gold:#d4a85a;--shadow:0 8px 28px #0005}
 body{background:var(--bg);color:var(--ink)}header{border-color:var(--line)}.search,.paper,.fishsearch,.ask,.auth{background:#172321;border-color:var(--line)}.search input,.fishsearch input,.ask textarea,.auth input,.book-search{background:#101b19;color:var(--ink);border-color:var(--line)}.answer{background:#101b19;border-color:var(--line)}.book-shell{background:#111c19;border-color:#30443d}.book-side{background:#14211e;border-color:#30443d}.book-side-title,.book-status{color:#91a69d}.book-tab{color:#d1e0d9}.book-tab:hover,.book-tab.active{background:#243a34;color:#8de0cf}.book-main{background:#14211e}.fish-mode{background:#1c302a;border-color:#385148;color:#c1d4cc}.fish-mode.active{background:#4caa9b;color:#071310;border-color:#4caa9b}.book-search{background:#0e1916;color:#e4efeb}.fish-grid{background:#2b4038;border-color:#2b4038}.fish-card{background:#172622;color:#e4efeb}.fish-card:hover,.fish-card.selected{background:#203d34;outline-color:#58a995}.fish-unknown{background:#263a33;color:#9eb8ab}.fish-card small,.book-heading p,.fish-detail p{color:#9aada6}.fish-detail{background:#172622;border-color:#30483e}.region summary,.island,.recent-chip{color:#d9e8e1;background:#172622;border-color:#30443d}.region summary small{color:#9aada6}.island:hover,.recent-chip:hover{background:#203b36}.rod-book{padding:16px}.rod-tabs{display:flex;gap:8px;flex-wrap:wrap}.rod-tab{border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:#101b19;color:var(--ink);font-weight:750;cursor:pointer}.rod-tab.active{background:#28695f;border-color:#28695f;color:white}.rod-book-content{padding:16px 2px 4px}.rod-book-content h3{margin:0 0 5px}.rod-book-content p{color:var(--muted);margin:0 0 13px}.rod-limited-link{margin-left:8px;background:#34483f}
+
+/* Livro físico: capa, lombada e papel escuro */
+.book-shell{position:relative;border:1px solid #52665b;border-radius:12px 16px 16px 12px;background:#101b17;box-shadow:inset 5px 0 0 #344a3d,0 18px 42px #0008}
+.book-shell:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(90deg,#0a100e,#536b58,#18241d);z-index:2;pointer-events:none}
+.book-side{padding-left:14px;background:linear-gradient(90deg,#18251e,#1b2b23);border-right:1px solid #53685a}
+.book-main{background:repeating-linear-gradient(0deg,#17241d 0,#17241d 31px,#1a2921 32px);padding:22px 20px}
+.book-heading{padding-bottom:10px;border-bottom:1px solid #415548}
+.book-heading h3{font-family:Georgia,serif;letter-spacing:.01em;color:#e6d7a9}
+.book-side-title{color:#b49b65}
+.book-tab{border-radius:4px 9px 9px 4px}
+.book-tab.active{background:#344d3d;color:#f0d99c;box-shadow:inset 3px 0 #c5a45d}
+.book-tab:hover{background:#293e32;color:#e6d7a9}
+.fish-grid{background:#405344;border-color:#405344;gap:1px}
+.fish-card{background:#1b2a22;min-height:132px}
+.fish-card strong{color:#e7e8d8}
+.fish-thumb{width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 4px 4px #0007)}
+.fish-unknown{width:66px;height:66px;border-radius:8px;background:#26392d}
+.fish-detail{background:#1b2a22;border-color:#4a6050}
+.fish-detail h4{color:#f0d99c}
+@media(max-width:650px){.book-main{padding:14px 10px}.fish-thumb{width:54px;height:54px}}
 </style>
 </head>
 <body><div class="wrap">
@@ -52,54 +72,67 @@ body{background:var(--bg);color:var(--ink)}header{border-color:var(--line)}.sear
 
 <section class="section" id="bestiario">
 <div class="head"><h2>Bestiário</h2><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
-<div class="recent-strip" id="recentIslands" aria-label="Ilhas recentes">
-<button class="recent-chip" data-location="Moosewood">Moosewood</button><button class="recent-chip" data-location="Roslit Bay">Roslit Bay</button><button class="recent-chip" data-location="Everturn Forest">Everturn Forest</button>
-</div>
+<div class="recent-strip" id="recentIslands" aria-label="Ilhas recentes" hidden></div>
 <div class="book-shell">
 <aside class="book-side" id="bookSide">
-<div class="book-side-title">Marca-páginas</div>
-<button class="book-tab active" data-location="All">✦ Todas as áreas</button>
+<div class="book-side-title">Índice do Bestiário</div>
+<button class="book-tab active" data-location="All">✦ All · Todas as áreas</button>
+<button class="book-tab" data-location="Regionless">Regionless · Sem região</button>
 <div class="book-side-title">Ilhas</div>
+<button class="book-tab" data-location="Ancient Isle">Ancient Isle</button>
+<button class="book-tab" data-location="Boreal Pines">Boreal Pines</button>
+<button class="book-tab" data-location="Castaway Cliffs">Castaway Cliffs</button>
+<button class="book-tab" data-location="Cursed Isle">Cursed Isle</button>
+<button class="book-tab" data-location="Forsaken Shores">Forsaken Shores</button>
+<button class="book-tab" data-location="Grand Reef">Grand Reef</button>
 <button class="book-tab" data-location="Moosewood">Moosewood</button>
+<button class="book-tab" data-location="Mushgrove Swamp">Mushgrove Swamp</button>
 <button class="book-tab" data-location="Roslit Bay">Roslit Bay</button>
 <button class="book-tab" data-location="Roslit Volcano">Roslit Volcano</button>
 <button class="book-tab" data-location="Snowcap Island">Snowcap Island</button>
-<button class="book-tab" data-location="Mushgrove Swamp">Mushgrove Swamp</button>
 <button class="book-tab" data-location="Sunstone Island">Sunstone Island</button>
 <button class="book-tab" data-location="Terrapin Island">Terrapin Island</button>
-<button class="book-tab" data-location="Ancient Isle">Ancient Isle</button>
-<button class="book-tab" data-location="Forsaken Shores">Forsaken Shores</button>
-<button class="book-tab" data-location="Grand Reef">Grand Reef</button>
-<button class="book-tab" data-location="Lost Jungle">Lost Jungle</button>
 <button class="book-tab" data-location="The Ocean">The Ocean</button>
-<button class="book-tab" data-location="Boreal Pines">Boreal Pines</button>
-<button class="book-tab" data-location="Cursed Isle">Cursed Isle</button>
-<button class="book-tab" data-location="Snowburrow">Snowburrow</button>
-<button class="book-tab" data-location="Carrot Garden">Carrot Garden</button>
-<button class="book-tab" data-location="Castaway Cliffs">Castaway Cliffs</button>
-<button class="book-tab" data-location="Treasure Island">Treasure Island</button>
-<button class="book-tab" data-location="Above the Clouds">Above the Clouds</button>
-<button class="book-tab" data-location="Maple Meadow">Maple Meadow</button>
-<button class="book-tab" data-location="Everturn Forest">Everturn Forest <small>NEW</small></button>
-<button class="book-tab" data-location="Skycrest">Skycrest</button>
-<button class="book-tab" data-location="Obsidian Trench">Obsidian Trench</button>
-<button class="book-tab" data-location="Scoria Reach">Scoria Reach</button>
-<button class="book-tab" data-location="Scoria Mines">Scoria Mines</button>
-<button class="book-tab" data-location="Outer Deep">Outer Deep</button>
-<button class="book-tab" data-location="Enchanted Crevice">Enchanted Crevice</button>
-<button class="book-tab" data-location="Crimson Cavern">Crimson Cavern</button>
-<button class="book-tab" data-location="Sunken Reliquary">Sunken Reliquary</button>
-<button class="book-tab" data-location="Aether">Aether</button>
-<div class="book-group" id="northGroup"><button class="book-tab" data-toggle="northGroup">Expedição do Norte <span class="chev">＋</span></button><div class="book-children">
-<button class="book-tab child" data-location="Northern Summit">Northern Summit</button><button class="book-tab child" data-location="Overgrowth Caves">Overgrowth Caves</button><button class="book-tab child" data-location="Cryogenic Canal">Cryogenic Canal</button><button class="book-tab child" data-location="Frigid Cavern">Frigid Cavern</button><button class="book-tab child" data-location="Glacial Grotto">Glacial Grotto</button><button class="book-tab child" data-location="Boreal Pines">Boreal Pines</button><button class="book-tab child" data-location="Snowburrow">Snowburrow</button>
+<div class="book-side-title">Complexos</div>
+<div class="book-group" id="atlantisGroup"><button class="book-tab" data-toggle="atlantisGroup">Atlantis <span class="chev">＋</span></button><div class="book-children">
+<button class="book-tab child" data-location="Atlantis">Atlantis</button>
+<button class="book-tab child" data-location="Ethereal Abyss">Ethereal Abyss</button>
+<button class="book-tab child" data-location="Kraken Lair">Kraken Lair</button>
+<button class="book-tab child" data-location="Poseidon Trial Pool">Poseidon Trial Pool</button>
+<button class="book-tab child" data-location="Sunken Depths">Sunken Depths</button>
+<button class="book-tab child" data-location="Zeus's Sanctuary">Zeus's Sanctuary</button>
 </div></div>
-<div class="book-group" id="depthGroup"><button class="book-tab" data-toggle="depthGroup">Desolate Deep <span class="chev">＋</span></button><div class="book-children">
-<button class="book-tab child" data-location="Desolate Deep">Desolate Deep</button><button class="book-tab child" data-location="Brine Pool">Brine Pool</button><button class="book-tab child" data-location="The Depths">The Depths</button><button class="book-tab child" data-location="Vertigo">Vertigo</button><button class="book-tab child" data-location="Challenger's Deep">Challenger's Deep</button>
+<div class="book-group" id="desolateGroup"><button class="book-tab" data-toggle="desolateGroup">Desolate Deep <span class="chev">＋</span></button><div class="book-children">
+<button class="book-tab child" data-location="Brine Pool">Brine Pool</button>
+<button class="book-tab child" data-location="Crimson Cavern">Crimson Cavern</button>
+<button class="book-tab child" data-location="Desolate Deep">Desolate Deep</button>
+<button class="book-tab child" data-location="Desolate Pocket">Desolate Pocket</button>
+<button class="book-tab child" data-location="Luminescent Cavern">Luminescent Cavern</button>
 </div></div>
-<div class="book-group" id="seaGroup"><button class="book-tab" data-toggle="seaGroup">Áreas especiais <span class="chev">＋</span></button><div class="book-children">
-<button class="book-tab child" data-location="Atlantis">Atlantis</button><button class="book-tab child" data-location="Atlantean Storm">Atlantean Storm</button><button class="book-tab child" data-location="Abyssal Zenith">Abyssal Zenith</button><button class="book-tab child" data-location="Calm Zone">Calm Zone</button><button class="book-tab child" data-location="Keeper's Altar">Keeper's Altar</button><button class="book-tab child" data-location="Ancient Archives">Ancient Archives</button><button class="book-tab child" data-location="Blue Moon">Blue Moon</button><button class="book-tab child" data-location="Luminescent Cavern">Luminescent Cavern</button><button class="book-tab child" data-location="Volcanic Vents">Volcanic Vents</button><button class="book-tab child" data-location="Veil of the Forsaken">Veil of the Forsaken</button>
+<div class="book-group" id="marianaGroup"><button class="book-tab" data-toggle="marianaGroup">Mariana's Veil <span class="chev">＋</span></button><div class="book-children">
+<button class="book-tab child" data-location="Abyssal Zenith">Abyssal Zenith</button>
+<button class="book-tab child" data-location="Calm Zone">Calm Zone</button>
+<button class="book-tab child" data-location="Challenger's Deep">Challenger's Deep</button>
+<button class="book-tab child" data-location="Veil of the Forsaken">Veil of the Forsaken</button>
+<button class="book-tab child" data-location="Volcanic Vents">Volcanic Vents</button>
 </div></div>
-<div class="book-side-title">Eventos e limitados</div>
+<div class="book-group" id="northGroup"><button class="book-tab" data-toggle="northGroup">Northern Expedition <span class="chev">＋</span></button><div class="book-children">
+<button class="book-tab child" data-location="Boreal Pines">Boreal Pines</button>
+<button class="book-tab child" data-location="Cryogenic Canal">Cryogenic Canal</button>
+<button class="book-tab child" data-location="Frigid Cavern">Frigid Cavern</button>
+<button class="book-tab child" data-location="Glacial Grotto">Glacial Grotto</button>
+<button class="book-tab child" data-location="Northern Summit">Northern Summit</button>
+<button class="book-tab child" data-location="Overgrowth Caves">Overgrowth Caves</button>
+<button class="book-tab child" data-location="Snowburrow">Snowburrow</button>
+</div></div>
+<div class="book-side-title">Outras localizações</div>
+<button class="book-tab" data-location="Ancient Archives">Ancient Archives</button>
+<button class="book-tab" data-location="Atlantean Storm">Atlantean Storm</button>
+<button class="book-tab" data-location="Blue Moon">Blue Moon</button>
+<button class="book-tab" data-location="Keeper's Altar">Keeper's Altar</button>
+<button class="book-tab" data-location="Lost Jungle">Lost Jungle</button>
+<button class="book-tab" data-location="The Depths">The Depths</button>
+<button class="book-tab" data-location="Vertigo">Vertigo</button>
 <button class="book-tab" data-location="Limited">Eventos / Limitados</button>
 </aside>
 <div class="book-main">
@@ -142,14 +175,21 @@ async function loadBestiaryFish(){
   const r=await fetch(BESTIARY_WIKI+"/api.php?"+params.toString());if(!r.ok)throw Error("Wiki indisponível");
   const d=await r.json();let hits=d?.query?.search||[];
   hits=hits.filter(x=>!/(bestiary|fishing rods|rod journal|category:|fish locations)/i.test(x.title));
+  if(selectedBestiary==="Regionless") hits=hits.filter(x=>/regionless|anywhere/i.test(x.snippet||""));
+  const titles=hits.map(x=>x.title).join("|");
+  if(titles){
+   const ip=new URLSearchParams({action:"query",prop:"pageimages",piprop:"thumbnail",pithumbsize:"120",titles,format:"json",origin:"*"});
+   const ir=await fetch(BESTIARY_WIKI+"/api.php?"+ip.toString());
+   if(ir.ok){const idata=await ir.json();const pages=idata?.query?.pages||{};const imageByTitle={};Object.values(pages).forEach(p=>{if(p.thumbnail?.source)imageByTitle[p.title]=p.thumbnail.source});hits=hits.map(x=>({...x,image:imageByTitle[x.title]||""}));}
+  }
   lastFishResults=hits;
   if(!hits.length){$("fishGrid").innerHTML='<div class="book-loading">Não encontrei resultados para esta área. <a href="'+BESTIARY_WIKI+'/wiki/Special:Search?search='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Abrir pesquisa na Wiki ↗</a></div>';$("bookCount").textContent="Sem resultados";return}
   renderBestiaryFish();
  }catch(e){$("fishGrid").innerHTML='<div class="book-loading">Não foi possível carregar a Wiki agora. <a href="'+BESTIARY_WIKI+'/wiki/Special:Search?search='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Consultar na Fisch Wiki ↗</a></div>';$("bookCount").textContent="Fisch Wiki indisponível";}
 }
 function renderBestiaryFish(){
- const filter=$("fishFilter").value.trim().toLowerCase(),items=lastFishResults.filter(x=>x.title.toLowerCase().includes(filter));
- $("fishGrid").innerHTML=items.map(x=>'<button class="fish-card" data-fish="'+encodeURIComponent(x.title)+'"><span class="fish-unknown">🐟</span><strong>'+escapeBookText(x.title)+'</strong><small>Ver ficha ↗</small></button>').join("")||'<div class="book-loading">Nenhum resultado com esse nome.</div>';
+ const filter=$("fishFilter").value.trim().toLowerCase(),items=lastFishResults.filter(x=>x.title.toLowerCase().includes(filter)).sort((a,b)=>a.title.localeCompare(b.title));
+ $("fishGrid").innerHTML=items.map(x=>'<button class="fish-card" data-fish="'+encodeURIComponent(x.title)+'">'+(x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.title)+'" onerror="this.style.display=\'none\'">':'<span class="fish-unknown">🐟</span>')+'<strong>'+escapeBookText(x.title)+'</strong><small>Ver ficha ↗</small></button>').join("")||'<div class="book-loading">Nenhum resultado com esse nome.</div>';
  $("bookCount").textContent=items.length+" resultados da pesquisa • Fisch Wiki";
  $("bookCompletion").textContent="A Wiki não fornece raridade nesta busca.";
 }
