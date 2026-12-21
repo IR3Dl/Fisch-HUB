@@ -4,11 +4,11 @@ Portal independente em português para pesquisar e consultar informações sobre
 
 ## Versão 1
 - Página inicial responsiva com identidade visual do Fisch Hub.
-- Busca rápida na Fisch Wiki e atalhos para guias.
-- 12 categorias: peixes, varas, iscas, barcos, ilhas, mutações, encantamentos, eventos, NPCs, códigos, mecânicas e atualizações.
-- Assistente de pesquisa conectado à Edge Function `chat-completion` do Supabase.
+- Busca global nos catálogos do Fisch HUB, com pesquisa de continuação na Fischipedia.
+- Catálogos e guias de peixes, varas, iscas, barcos, equipamentos, ilhas, mutações, eventos e outras mecânicas.
+- Assistente de pesquisa conectado à Edge Function `chat-completion` do Supabase, usando a Fischipedia como fonte principal e verificações externas na web, TikTok e YouTube.
 - Autenticação Supabase para liberar o assistente.
-- Modelos gratuitos via OpenRouter com fallback automático já configurado no backend.
+- O assistente só apresenta informações como confirmadas quando há evidência coerente nas fontes exigidas; se faltar confirmação, informa a limitação.
 - Histórico local das pesquisas recentes neste navegador.
 
 ## Integrações preservadas
