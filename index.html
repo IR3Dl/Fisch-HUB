@@ -116,6 +116,52 @@ header .audio-control{background:#203d35;border-color:#527467;color:#e2eee7}
 header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;border-color:#82b7a4;color:#fff0c9}
 @media(max-width:720px){header{height:auto;min-height:64px;gap:10px;padding:10px 12px;flex-wrap:wrap}header nav{order:3;width:100%;justify-content:space-between;padding:5px 0 2px}header .audio-control{font-size:.7rem}}
 
+/* Cores oficiais de raridade: texto vivo, cartões legíveis */
+:root{
+ --rar-trash:#a8b0b5;--rar-common:#e8eee9;--rar-uncommon:#65d58a;--rar-unusual:#74d9d5;
+ --rar-rare:#55aaff;--rar-legendary:#ffc247;--rar-mythical:#ff4fa3;--rar-exotic:#bd83ff;
+ --rar-secret:#e8e9f2;--rar-relic:#55e0cf;--rar-fragment:#72cfff;--rar-gemstone:#f18be8;
+ --rar-extinct:#c9a77d;--rar-seed:#a5dc63;--rar-limited:#ff8755;--rar-apex:#ff4c58;
+ --rar-nuclear:#b9ff52;--rar-special:#ffdf69;--rar-divine:#fff0a6;
+}
+#bestiaryBook .fish-card{background:rgba(20,36,28,.94)!important;border:1px solid #506653!important}
+#bestiaryBook .fish-card strong{color:#f1f5ee!important;text-shadow:0 1px 3px #000!important}
+#bestiaryBook .fish-card .rarity{font-weight:900;letter-spacing:.025em;text-shadow:0 1px 3px #000}
+#bestiaryBook .rarity-group-label{background:#18291f!important;color:#e9f0e6!important;border-bottom-color:#52664f!important}
+#bestiaryBook [data-rarity="Trash"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Trash"]{color:var(--rar-trash)!important}
+#bestiaryBook [data-rarity="Common"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Common"]{color:var(--rar-common)!important}
+#bestiaryBook [data-rarity="Uncommon"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Uncommon"]{color:var(--rar-uncommon)!important}
+#bestiaryBook [data-rarity="Unusual"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Unusual"]{color:var(--rar-unusual)!important}
+#bestiaryBook [data-rarity="Rare"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Rare"]{color:var(--rar-rare)!important}
+#bestiaryBook [data-rarity="Legendary"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Legendary"]{color:var(--rar-legendary)!important;text-shadow:0 0 9px #ffb52c55}
+#bestiaryBook [data-rarity="Mythical"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Mythical"]{color:var(--rar-mythical)!important;text-shadow:0 0 9px #ff4fa355}
+#bestiaryBook [data-rarity="Exotic"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Exotic"]{color:var(--rar-exotic)!important;text-shadow:0 0 8px #bd83ff55}
+#bestiaryBook [data-rarity="Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Secret"]{color:var(--rar-secret)!important;text-shadow:0 0 8px #fff8}
+#bestiaryBook [data-rarity="Relic"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Relic"]{color:var(--rar-relic)!important}
+#bestiaryBook [data-rarity="Fragment"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Fragment"]{color:var(--rar-fragment)!important}
+#bestiaryBook [data-rarity="Gemstone"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Gemstone"]{color:var(--rar-gemstone)!important}
+#bestiaryBook [data-rarity="Extinct"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Extinct"]{color:var(--rar-extinct)!important}
+#bestiaryBook [data-rarity="Seed"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Seed"]{color:var(--rar-seed)!important}
+#bestiaryBook [data-rarity="Limited"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Limited"]{color:var(--rar-limited)!important}
+#bestiaryBook [data-rarity="Apex"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Apex"]{color:var(--rar-apex)!important}
+#bestiaryBook [data-rarity="Nuclear"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Nuclear"]{color:var(--rar-nuclear)!important}
+#bestiaryBook [data-rarity="Special"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Special"]{background:linear-gradient(90deg,#ff6464,#ffcf5c,#7be28b,#67caff,#bd83ff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+#bestiaryBook [data-rarity="Divine Secret"] .rarity,#bestiaryBook .rarity-group-label[data-rarity="Divine Secret"]{background:linear-gradient(90deg,#fff2a6,#ffb8e5,#a9dcff,#fff2a6);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:rarity-rainbow 3s linear infinite}
+@keyframes rarity-rainbow{to{background-position:220% center}}
+/* O nome do peixe recebe a cor da raridade, mas mantém contraste */
+#bestiaryBook .fish-card[data-rarity="Legendary"] strong{color:#ffd16a!important}
+#bestiaryBook .fish-card[data-rarity="Mythical"] strong{color:#ff79b8!important}
+#bestiaryBook .fish-card[data-rarity="Exotic"] strong{color:#d0a2ff!important}
+#bestiaryBook .fish-card[data-rarity="Secret"] strong{color:#f0f0fa!important}
+#bestiaryBook .fish-card[data-rarity="Apex"] strong{color:#ff747c!important}
+#bestiaryBook .fish-card[data-rarity="Special"] strong,#bestiaryBook .fish-card[data-rarity="Divine Secret"] strong{background:linear-gradient(90deg,#ff8a8a,#ffe18a,#9dffbd,#9bdcff,#d8a6ff);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+.gear-card .rarity{font-size:.68rem;font-weight:900;text-shadow:0 1px 3px #000}
+.gear-card [data-rarity="Legendary"],.gear-detail [data-rarity="Legendary"]{color:var(--rar-legendary)!important}
+.gear-card [data-rarity="Mythical"],.gear-detail [data-rarity="Mythical"]{color:var(--rar-mythical)!important}
+.gear-card [data-rarity="Rare"],.gear-detail [data-rarity="Rare"]{color:var(--rar-rare)!important}
+.gear-card [data-rarity="Exotic"],.gear-detail [data-rarity="Exotic"]{color:var(--rar-exotic)!important}
+.gear-card [data-rarity="Secret"],.gear-detail [data-rarity="Secret"]{color:var(--rar-secret)!important}
+
 /* Bestiário: raridade, subeventos administrativos e ficha flutuante */
 .rarity-group-label{grid-column:1/-1;padding:10px 12px;background:#eaf2ec;color:#315c4b;font-size:.76rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid #d8e4dc}
 .admin-root{font-weight:900!important;color:#a16b22!important;background:#fff8e8!important;border:1px solid #ead6a6!important}
@@ -654,7 +700,7 @@ function showAdminEvent(event){
  $("bookSubtitle").textContent=fishMode==="limited"?"Peixes limitados deste Admin Event.":"Peixes não limitados que podem aparecer neste evento.";
  $("bookCount").textContent=adminEventFish.length+" entradas nesta categoria";
  $("bookCompletion").textContent=fishMode==="limited"?"Admin Abuse · Limitados":"Admin Abuse";
- $("fishGrid").innerHTML=adminEventFish.length?adminEventFish.map((f,i)=>'<button class="fish-card admin-fish-card" data-admin-fish-index="'+i+'"><span class="fish-unknown">⚡</span><strong>'+escapeBookText(f.name)+'</strong><small class="rarity">'+escapeBookText(f.rarity)+'</small></button>').join(""):'<div class="book-loading">Nenhum peixe desta categoria neste evento.</div>';
+ $("fishGrid").innerHTML=adminEventFish.length?adminEventFish.map((f,i)=>'<button class="fish-card admin-fish-card" data-rarity="'+escapeBookText(f.rarity)+'" data-admin-fish-index="'+i+'"><span class="fish-unknown">⚡</span><strong>'+escapeBookText(f.name)+'</strong><small class="rarity">'+escapeBookText(f.rarity)+'</small></button>').join(""):'<div class="book-loading">Nenhum peixe desta categoria neste evento.</div>';
  $("fishDetail").hidden=true;
 }
 async function openAdminAbuse(){
@@ -780,8 +826,9 @@ async function loadBestiaryFish(){
 function renderBestiaryFish(){
  const items=visibleBestiaryFish();let html="",lastRarity=null;
  items.forEach((x,i)=>{
-  if(x.rarity!==lastRarity){lastRarity=x.rarity;html+='<div class="rarity-group-label">'+escapeBookText(lastRarity)+'</div>';}
-  html+='<button class="fish-card" data-fish-index="'+i+'">'+(x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.name)+'" onerror="this.style.display=\'none\'">':'<span class="fish-unknown">🐟</span>')+'<strong>'+escapeBookText(x.name)+'</strong><small class="rarity">'+escapeBookText(x.rarity)+'</small></button>';
+  const rarity=String(x.rarity||"Unknown").trim();
+  if(rarity!==lastRarity){lastRarity=rarity;html+='<div class="rarity-group-label" data-rarity="'+escapeBookText(rarity)+'">'+escapeBookText(lastRarity)+'</div>';}
+  html+='<button class="fish-card" data-rarity="'+escapeBookText(rarity)+'" data-fish-index="'+i+'">'+(x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.name)+'" onerror="this.style.display=\'none\'">':'<span class="fish-unknown">🐟</span>')+'<strong>'+escapeBookText(x.name)+'</strong><small class="rarity">'+escapeBookText(rarity)+'</small></button>';
  });
  $("fishGrid").innerHTML=html||'<div class="book-loading">Nenhum peixe encontrado com esse filtro.</div>';
  $("bookCount").textContent=items.length+" peixes • "+(fishMode==="limited"?"bestiário limitado":"bestiário normal");
@@ -1038,7 +1085,7 @@ async function loadGear(cat){
    const imcell=cells.find((c,i)=>/image|picture|bait/i.test(heads[i]||"")&&c.querySelector("img"))||cells.find(c=>c.querySelector("img"));const link=cells[nameCol]?.querySelector("a[href]")||tr.querySelector("a[href]");
    const image=imgFrom(imcell),url=link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_")),existing=items.find(x=>x.name.toLowerCase()===name.toLowerCase());
    if(existing){Object.assign(existing.fields,fields);if(!existing.image&&image)existing.image=image;if(existing.url===gearUrl(name.replace(/ /g,"_"))&&url)existing.url=url;existing.heading=existing.heading==="Catálogo geral"?heading:existing.heading;existing.limited=existing.limited||isLimited(heading+" "+Object.values(fields).join(" "));}
-   else items.push({name,heading,fields,image,limited:isLimited(heading+" "+Object.values(fields).join(" ")),url});
+   else {const rarityEntry=Object.entries(fields).find(([k])=>/rarity/i.test(k));items.push({name,heading,fields,image,rarity:rarityEntry?rarityEntry[1]:"",limited:isLimited(heading+" "+Object.values(fields).join(" ")),url});}
   }
  }
  if(!items.length)throw Error("Não consegui ler a tabela desta página da Wiki.");
@@ -1047,7 +1094,7 @@ async function loadGear(cat){
 function renderGear(){
  const q=$("gearSearch").value.trim().toLowerCase(),items=(gearCache[gearCategory]||[]).filter(x=>(gearFilter==="all"||x.limited)&&(x.name+" "+x.heading+" "+Object.values(x.fields).join(" ")).toLowerCase().includes(q));
  currentGearItems=items;$("gearSummary").textContent=GEAR_META[gearCategory][0]+" · "+items.length+" itens"+(gearFilter==="limited"?" · limitados/eventos":"");
- $("gearGrid").innerHTML=items.length?items.map((x,i)=>'<button class="gear-card '+(selectedGear?.name===x.name?'active':'')+'" data-gear-index="'+i+'">'+(x.image?'<img loading="lazy" src="'+gearSafe(x.image)+'" alt="'+gearSafe(x.name)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="gear-icon" hidden>'+GEAR_META[gearCategory][1]+'</span>':'<span class="gear-icon">'+GEAR_META[gearCategory][1]+'</span>')+'<strong>'+gearSafe(x.name)+'</strong><small>'+gearSafe(x.heading)+'</small></button>').join(""):'<div class="gear-empty-list">Nenhum item encontrado neste filtro.</div>';
+ $("gearGrid").innerHTML=items.length?items.map((x,i)=>'<button class="gear-card '+(selectedGear?.name===x.name?'active':'')+'" data-gear-index="'+i+'">'+(x.image?'<img loading="lazy" src="'+gearSafe(x.image)+'" alt="'+gearSafe(x.name)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="gear-icon" hidden>'+GEAR_META[gearCategory][1]+'</span>':'<span class="gear-icon">'+GEAR_META[gearCategory][1]+'</span>')+'<strong>'+gearSafe(x.name)+'</strong>'+(x.rarity?'<small class="rarity" data-rarity="'+gearSafe(x.rarity)+'">'+gearSafe(x.rarity)+'</small>':'<small>'+gearSafe(x.heading)+'</small>')+'</button>').join(""):'<div class="gear-empty-list">Nenhum item encontrado neste filtro.</div>';
 }
 function showGear(x){
  selectedGear=x;renderGear();const fields=Object.entries(x.fields).filter(([k,v])=>v&&!/image|picture/i.test(k));
