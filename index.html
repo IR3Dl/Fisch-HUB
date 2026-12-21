@@ -1290,7 +1290,7 @@ async function fetchLocationBestiary(location){
    if(candidate.some(x=>/^(fish name|name)$/.test(x))){hr=k;heads=candidate;break;}
   }
   if(hr<0)continue;
-  const ni=heads.findIndex(x=>/^(fish name|name)$/.test(x)),ri=heads.findIndex(x=>/^rarity$/.test(x)),bi=heads.findIndex(x=>/^(bait|preferred bait|obtainment)$/.test(x)),ai=heads.findIndex(x=>/appearance|image|picture/.test(x)),li=heads.findIndex(x=>/^locations?$/.test(x));
+  const ni=heads.findIndex(x=>/^(fish name|name)$/.test(x)),ri=heads.findIndex(x=>/^rarity$/.test(x)),bi=heads.findIndex(x=>/^(bait|preferred bait)$/.test(x)),ai=heads.findIndex(x=>/appearance|image|picture/.test(x)),li=heads.findIndex(x=>/^locations?$/.test(x));
   // Ignore ordinary location tables. Accept tables explicitly inside Bestiary,
   // or unmistakable fish tables carrying a Rarity column.
   if(!insideBestiary&&!(ri>=0&&(bi>=0||/fish name/i.test(heads.join(" ")))) )continue;
