@@ -562,6 +562,7 @@ body.hub-tool-view #bestiario:not(.hub-tool-active),body.hub-tool-view #varas:no
 #assistente .auth{margin-top:10px;background:rgba(5,20,31,.4)!important;box-shadow:none!important}#assistente .head p{display:none}#assistente .ask p{max-width:760px}
 .hub-tool-active{display:block!important;scroll-margin-top:18px}#mutacoes.hub-tool-active{display:block!important}
 @media(max-width:650px){header{gap:10px!important}.hub-menu-trigger{flex-basis:38px;width:38px;height:38px}.brand{font-size:.92rem}#novidades .update-grid{grid-template-columns:1fr}#novidades .update-card{padding:12px!important}.hero{padding:24px 14px!important}}
+.hub-search-options{display:grid;gap:9px;margin-top:14px}.hub-search-options-title{display:block;margin-bottom:2px;color:var(--ink,#183b39)}.hub-search-option{display:grid;gap:4px;text-align:left;width:100%;padding:12px 14px;border:1px solid rgba(39,92,85,.2);border-radius:12px;background:rgba(255,255,255,.82);color:inherit;cursor:pointer}.hub-search-option-name{font-weight:800}.hub-search-option-meta{line-height:1.4;opacity:.78}.hub-search-option b{font-size:.78rem;color:#267b70}.hub-search-option:hover{border-color:#3a9b8d;background:#f2faf7}
 </style>
 <style>
 .gear-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
@@ -883,7 +884,7 @@ main{display:block}
 <header><button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span></span><span></span><span></span></button><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
 <div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
-<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fischipedia é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fischipedia"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
+<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre conteúdo em todos os catálogos e ferramentas do Fisch HUB. A busca mostra opções correspondentes antes de abrir uma página; se não houver resultado local, oferece a Fischipedia.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar em todo o Fisch HUB..." aria-label="Buscar em todo o Fisch HUB"><button class="btn">Buscar no Fisch HUB</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
  <aside class="pda-rail hub-drawer" id="hubDrawer" aria-label="Menu principal" aria-hidden="true">
   <div class="hub-drawer-top">
    <div class="hub-drawer-brand"><span class="hub-drawer-emblem">✦</span><div><strong>FISCH <i>HUB</i></strong><small>SEU GUIA DE PESCA</small></div></div>
@@ -892,6 +893,7 @@ main{display:block}
   <div class="hub-menu-caption">NAVEGAÇÃO</div>
   <a class="hub-menu-link" href="#inicio" data-hub-view="home"><span class="hub-menu-icon">⌂</span><span class="hub-menu-copy"><strong>Início</strong><small>Visão geral e pesquisa</small></span><b class="hub-menu-arrow">›</b></a>
   <div class="hub-menu-caption hub-tools-caption">CENTRAL DE FERRAMENTAS</div>
+  <a class="hub-menu-link" href="#novidades" data-hub-view="novidades"><span class="hub-menu-icon">✦</span><span class="hub-menu-copy"><strong>Nova atualização</strong><small>Atualizações e códigos</small></span><b class="hub-menu-arrow">›</b></a>
   <a class="hub-menu-link" href="#bestiario" data-hub-view="bestiario"><span class="hub-menu-icon">▤</span><span class="hub-menu-copy"><strong>Bestiário</strong><small>Peixes, locais e raridades</small></span><b class="hub-menu-arrow">›</b></a>
   <a class="hub-menu-link" href="#varas" data-hub-view="varas"><span class="hub-menu-icon">♧</span><span class="hub-menu-copy"><strong>Varas</strong><small>Atributos e habilidades</small></span><b class="hub-menu-arrow">›</b></a>
   <a class="hub-menu-link" href="#equipamentos" data-hub-view="equipamentos"><span class="hub-menu-icon">⛵</span><span class="hub-menu-copy"><strong>Barcos e equipamentos</strong><small>Seu arsenal de exploração</small></span><b class="hub-menu-arrow">›</b></a>
@@ -919,8 +921,8 @@ main{display:block}
 </article>
 </div>
 </section>
-<section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Wiki como fonte principal, complementada por pesquisas recentes na web, TikTok e YouTube.</p></div><div class="layout">
-<div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fischipedia e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fischipedia + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
+<section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Pesquisa primeiro todo o conteúdo do Fisch HUB e usa a Fischipedia quando não encontra uma correspondência local.</p></div><div class="layout">
+<div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pelos catálogos e ferramentas do Fisch HUB. Se não houver correspondência local, consulta a Fischipedia. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fisch HUB → Fischipedia, quando necessário</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
 <aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><input id="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
 </div></section>
 <section class="section" id="bestiario">
@@ -1616,112 +1618,178 @@ async function openBestiarySearchResult(query){
  $("searchSuggestion").hidden=false;
  $("searchSuggestion").textContent="Não encontrei “"+query+"” no Bestiário. Confira a escrita ou tente o nome de um peixe ou ilha.";
 }
-async function executeBestiarySearch(query){
- const q=String(query||"").trim();if(!q)return;
- $("searchSuggestion").hidden=true;
- $("globalSearch").value=q;
- const normalized=normalizeSearchText(q).replace(/\b(iscas?)\b/g," ").replace(/\bminhoca\b/g,"worm").replace(/\s+/g," ").trim();
- const openView=id=>document.querySelector('[data-hub-view="'+id+'"]')?.click();
- const exact=(items)=>items.find(x=>normalizeSearchText(x.name)===normalized);
- const fuzzy=(items)=>bestSearchMatch(q,items.map(x=>x.name));
- const routeRod=async rod=>{
-  openView("varas");
-  rodMode=rod.levelInfo?"level":rod.limited?"limited":"permanent";
-  document.querySelectorAll(".rod-tab").forEach(b=>b.classList.toggle("active",b.dataset.rodTab===rodMode));
-  $("rodSearch").value=rod.name;renderRodCatalog();
-  const index=(window.currentRodItems||[]).findIndex(x=>x.name===rod.name);
-  const card=$("rodGrid").querySelector('[data-rod-index="'+index+'"]');
-  if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}
- };
- const routeGear=async(cat,item)=>{
-  openView("equipamentos");
-  await chooseGear(cat);
-  gearFilter="all";document.querySelectorAll(".gear-filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));
-  $("gearSearch").value=item.name;renderGear();
-  const index=currentGearItems.findIndex(x=>x.name===item.name);
-  const card=$("gearGrid").querySelector('[data-gear-index="'+index+'"]');
-  if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}
- };
- try{
-  // Pesquisa primeiro nos catálogos que já existem no Fisch HUB, não apenas no Bestiário.
-  let rods=[];
-  try{rods=await fetchRodCatalog();}
-  catch(error){console.warn("Busca global: catálogo de varas indisponível; continuando nas outras categorias",error);}
-  const rod=exact(rods);
-  if(rod){await routeRod(rod);return;}
-  const gearTabs=[...document.querySelectorAll(".gear-tab[data-gear]")];
-  const loadedGearCatalogs=await Promise.all(gearTabs.map(async tab=>{
+
+function hubSearchNormalize(value){return normalizeSearchText(String(value||"")).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+function scoreHubOption(query,option){
+ const q=hubSearchNormalize(query),name=hubSearchNormalize(option.name),hay=hubSearchNormalize([option.name,option.category,option.description,option.aliases].filter(Boolean).join(" "));
+ if(!q||!hay)return 0;
+ if(name===q)return 1200;
+ if(name.startsWith(q))return 1050;
+ if(name.includes(q))return 950;
+ if(hay===q)return 900;
+ const tokens=q.split(" ").filter(Boolean),hits=tokens.filter(t=>hay.includes(t)).length;
+ if(hits===tokens.length)return 650+hits*10;
+ if(hits>0)return 220+hits*10;
+ return 0;
+}
+async function searchHubSite(query){
+ const q=String(query||"").trim(),n=hubSearchNormalize(q);
+ if(!q)return [];
+ const options=[];
+ const add=option=>{const score=scoreHubOption(q,option);if(score>0)options.push({...option,score});};
+ const addPage=(id,name,category,description,aliases=[])=>add({type:"page",id,name,category,description,aliases,url:"https://ir3dl.github.io/Fisch-HUB/#"+id});
+ if(/update|atualiza|novidade|patch|vers[aã]o|fischmas|frozen furnace|c[oó]digo|codes/.test(n))
+  addPage("novidades","Nova atualização","Atualizações","Atualização Fischmas 3 v2.15, publicada em 19/12/2026: nova área Frozen Furnace dentro da Northern Expedition, acesso por Dr. Isbert, varas Fallen Divinity, Rod of The Nevermoor e Gemstone Rod, novos peixes e iscas. Códigos listados: ImFreezing, SaintNick, MerryFischmas3 e CARBON.",["update","updates","patch","patch notes","news","fischmas","frozen furnace","codes","códigos"]);
+ if(/compar|versus|\bvs\b|diferen[cç]a|melhor entre|qual ganha/.test(n))
+  addPage("comparador","Comparador","Ferramenta","Compare varas, barcos, iscas e outros equipamentos.",["compare","comparison","comparator","comparador"]);
+ if(/besti[aá]rio|peixe|peixes|fish|fishes|captur|catch/.test(n))
+  addPage("bestiario","Bestiário","Peixes","Peixes, variantes, locais, raridades e condições.",["bestiary"]);
+ if(/vara|varas|rod|rods|pesca|fishing rod/.test(n))
+  addPage("varas","Arsenal de varas","Varas","Catálogo de varas, atributos, passivas e requisitos.",["fishing rods"]);
+ if(/barco|barcos|boat|boats|isca|iscas|bait|baits|bobber|boia|boias|harpoon|arp[aã]o|spear|lan[cç]a|glider|planador|boot|bota|lantern|lanterna|tool|ferramenta|accessor|acess[oó]rio|title|t[ií]tulo|clothing|roupa|gauntlet|luva/.test(n))
+  addPage("equipamentos","Barcos e equipamentos","Equipamentos","Catálogo de barcos, iscas, boias, arpões, lanças, ferramentas, planadores e outros equipamentos.",["boats","boat","baits","bait","bobbers","harpoons","spears","gliders","boots","lanterns","tools","accessories"]);
+ if(/muta[cç][aã]o|mutation/.test(n))
+  addPage("mutacoes","Mutações","Mutações","Efeitos e multiplicadores das mutações.",["mutations"]);
+ if(/assistente|pesquisa com ia|intelig[eê]ncia artificial/.test(n))
+  addPage("assistente","Pesquisa com IA","Assistente","Pesquisa orientada sobre Fisch.",["ai","assistant"]);
+ if(/admin abuse|admin event|admin events|evento administrativo/.test(n))
+  addPage("bestiario","Admin Events","Eventos","Eventos administrativos e peixes associados, disponíveis no índice do Bestiário.",["admin abuse","admin event","admin events"]);
+
+ const tasks=[];
+ tasks.push((async()=>{
+  try{const rods=await fetchRodCatalog();for(const item of rods)add({type:"rod",name:item.name,category:"Vara",aliases:["rod","rods","vara","varas","fishing rod","fishing rods"],description:[item.levelInfo,item.limited?"Limitada / evento":"",item.passive,item.stats?JSON.stringify(item.stats):""].filter(Boolean).join(" · "),item});}
+  catch(error){console.warn("Busca Fisch HUB: varas indisponíveis",error);}
+ })());
+ tasks.push((async()=>{
+  const tabs=[...document.querySelectorAll(".gear-tab[data-gear]")];
+  const catalogs=await Promise.all(tabs.map(async tab=>{
    const cat=tab.dataset.gear;
    try{
-    // Para busca, basta o nome dos itens estáticos. Não baixar imagens de todos os itens.
-    const items=GEAR_STATIC[cat]?GEAR_STATIC[cat].map(([name])=>({name})):await loadGear(cat);
+    const items=GEAR_STATIC[cat]
+      ? GEAR_STATIC[cat].map(row=>({name:row[0],heading:row[1]||"",details:row[2]||"",limited:!!row[3]}))
+      : await loadGear(cat);
     return {cat,items};
-   }catch(error){console.warn("Busca global: categoria não carregada",cat,error);return null;}
+   }catch(error){console.warn("Busca Fisch HUB: catálogo indisponível",cat,error);return null;}
   }));
-  const gearCatalogs=loadedGearCatalogs.filter(Boolean);
-  for(const catalog of gearCatalogs){
-   const item=exact(catalog.items);
-   if(item){await routeGear(catalog.cat,item);return;}
+  for(const catalog of catalogs.filter(Boolean)){
+   const category=GEAR_META[catalog.cat]?.[0]||catalog.cat;
+   for(const item of catalog.items){
+    const details=item.details||Object.entries(item.fields||{}).map(([k,v])=>k+": "+v).join(" · ");
+    const gearAliases={boats:["boat","boats","barco","barcos"],baits:["bait","baits","isca","iscas"],bobbers:["bobber","bobbers","boia","boias"],titles:["title","titles","titulo","titulos"],harpoons:["harpoon","harpoons","arpao","arpoes"],spears:["spear","spears","lanca","lancas"],crabcages:["crab cage","crab cages","gaiola","gaiolas"],lanterns:["lantern","lanterns","lanterna","lanternas"],tools:["tool","tools","ferramenta","ferramentas"],gliders:["glider","gliders","planador","planadores"],boots:["boot","boots","bota","botas"],clothing:["clothing","roupa","roupas"],gauntlets:["gauntlet","gauntlets","luva","luvas"],accessories:["accessory","accessories","acessorio","acessorios"]};
+    add({type:"gear",cat:catalog.cat,name:item.name,category:category.replace(/\s*\/.*$/,""),aliases:gearAliases[catalog.cat]||[],description:[item.heading,details,item.limited?"Limitado / evento":""].filter(Boolean).join(" · "),item});
+   }
   }
-  const mutationCards=[...document.querySelectorAll("#extraMutationList .mutation-entry")];
-  const mutations=mutationCards.map(card=>({name:card.querySelector("h4")?.textContent?.trim()||"",card})).filter(x=>x.name);
-  const mutation=exact(mutations);
-  if(mutation){
-   openView("mutacoes");
-   $("extraMutationSearch").value=mutation.name;
-   $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
-   $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
+ })());
+ tasks.push((async()=>{
+  try{
+   const fish=await fetchFullBestiary();
+   for(const item of fish)add({type:"fish",name:item.name,category:"Peixe · "+(item.location||"Local não especificado"),aliases:["fish","fishes","peixe","peixes","bestiary","bestiario","bestiario"],description:[item.rarity,item.location,item.bait&&"Isca: "+item.bait,item.conditions].filter(Boolean).join(" · "),item});
+  }catch(error){console.warn("Busca Fisch HUB: Bestiário indisponível",error);}
+ })());
+ tasks.push((async()=>{
+  const cards=[...document.querySelectorAll("#extraMutationList .mutation-entry")];
+  if(cards.length){
+   for(const card of cards){const name=card.querySelector("h4")?.textContent?.trim()||"";if(name)add({type:"mutation",name,category:"Mutação",aliases:["mutation","mutations","mutacao","mutacoes"],description:card.querySelector("p")?.textContent?.trim()||""});}
    return;
   }
-  let all=[];
-  try{all=await fetchFullBestiary();}
-  catch(error){console.warn("Busca global: Bestiário indisponível; mantendo busca nas demais categorias",error);}
-  const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
-  const exactLocation=locations.find(x=>normalizeSearchText(x)===normalized);
-  const fish=exact(all);
-  if(exactLocation||fish){await openBestiarySearchResult(q);return;}
-  // Se não houver correspondência exata, comparar nomes de todas as categorias.
-  const candidates=[
-   ...rods.map(x=>({name:x.name,type:"rod",item:x})),
-   ...gearCatalogs.flatMap(c=>c.items.map(x=>({name:x.name,type:"gear",item:x,cat:c.cat}))),
-   ...mutations.map(x=>({name:x.name,type:"mutation",item:x})),
-   ...all.map(x=>({name:x.name,type:"fish",item:x})),
-   ...locations.map(x=>({name:x,type:"location",item:x}))
-  ];
-  const match=bestSearchMatch(q,candidates.map(x=>x.name));
-  if(match){
-   const candidate=candidates.find(x=>x.name===match.value);
-   if(candidate.type==="rod"){await routeRod(candidate.item);return;}
-   if(candidate.type==="gear"){await routeGear(candidate.cat,candidate.item);return;}
-   if(candidate.type==="mutation"){
-    openView("mutacoes");
-    $("extraMutationSearch").value=candidate.name;
-    $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
-    $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
-    return;
-   }
-   if(candidate.type==="fish"||candidate.type==="location"){await openBestiarySearchResult(candidate.name);return;}
-  }
-  // Última etapa local: consultar a página com o próprio nome pesquisado.
-  // Só adiciona ao Bestiário quando a página tem campos que identificam um peixe.
   try{
-   const wikiFish=await fetchFishEntryByTitle(q);
-   if(wikiFish){
-    if(!bestiaryCache){
-     try{bestiaryCache=await fetchFullBestiary();}catch{bestiaryCache=[];}
-    }
-    const key=normalizeSearchText(wikiFish.name);
-    if(!bestiaryCache.some(x=>normalizeSearchText(x.name)===key))bestiaryCache.push(wikiFish);
-    await openBestiarySearchResult(wikiFish.name);
-    return;
+   const data=await fetchWikiPage("Mutations");
+   const doc=new DOMParser().parseFromString(data.html||"","text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
+   for(const table of root.querySelectorAll("table")){
+    const rows=[...table.querySelectorAll("tr")];if(rows.length<2)continue;
+    let hi=-1,headers=[];
+    for(let i=0;i<Math.min(5,rows.length);i++){const cells=[...rows[i].querySelectorAll("th,td")].map(plainCell);if(cells.some(x=>/mutation|name/i.test(x))){hi=i;headers=cells;break;}}
+    if(hi<0)continue;
+    const nameCol=Math.max(0,headers.findIndex(x=>/mutation|name/i.test(x)));
+    for(const row of rows.slice(hi+1)){const cells=[...row.querySelectorAll("th,td")];const name=plainCell(cells[nameCol]);if(name&&!/^(mutation|name)$/i.test(name))add({type:"mutation",name,category:"Mutação",aliases:["mutation","mutations","mutacao","mutacoes"],description:cells.map((c,i)=>i===nameCol?"":((headers[i]||"")+": "+plainCell(c))).filter(Boolean).join(" · ")});}
    }
-  }catch(error){console.warn("Busca global: consulta direta da ficha não encontrou um peixe verificável",error);}
-  $("bestiaryBook").hidden=false;
-  $("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
-  showWikiSearchFallback(q,"Não encontrei uma correspondência confirmada nos catálogos do Fisch HUB. Você pode pesquisar o mesmo termo na Fischipedia.");
+  }catch(error){console.warn("Busca Fisch HUB: não foi possível reconstruir o índice de mutações",error);}
+ })());
+ tasks.push((async()=>{
+  const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
+  for(const name of locations)add({type:"location",name,category:"Ilha / Local",aliases:["location","locations","ilha","ilhas","local","locais"],description:"Local listado no índice do Bestiário."});
+ })());
+ tasks.push((async()=>{
+  try{const events=await loadAdminEvents();for(const event of events){add({type:"adminEvent",name:event.name,category:"Admin Event",aliases:["admin abuse","admin event","admin events","event","events"],description:event.fish?.length?("Peixes listados: "+event.fish.join(", ")):"Evento listado no Bestiário."});for(const fishName of event.fish||[])add({type:"adminFish",name:fishName,category:"Peixe · Admin Event "+event.name,aliases:["admin abuse","admin event","event","events"],description:"Peixe listado durante o evento "+event.name+".",eventName:event.name});}}
+  catch(error){console.warn("Busca Fisch HUB: Admin Events indisponíveis",error);}
+ })());
+ await Promise.all(tasks);
+ if(/worm|wormhole|encant|enchant/.test(n)){
+  const localEnchants=options.some(x=>/enchant|encant/.test(hubSearchNormalize(x.category+" "+x.name)));
+  if(!localEnchants)add({type:"wiki",name:"Encantamentos na Fischipedia",category:"Fischipedia · Fonte externa",description:"Não há um catálogo próprio de encantamentos nesta versão do Fisch HUB. Abrir a página de referência.",aliases:["worm","wormhole","enchant","enchantment","encantamento","encantamentos"],url:"https://fischipedia.org/wiki/Enchantments"});
+ }
+ const dedup=new Map();
+ for(const item of options){const id=[item.type,item.cat||"",hubSearchNormalize(item.name)].join("|");const previous=dedup.get(id);if(!previous||item.score>previous.score)dedup.set(id,item);}
+ return [...dedup.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,"en",{sensitivity:"base"})).slice(0,24);
+}
+function renderHubSearchOptions(container,options,title="Opções encontradas no Fisch HUB"){
+ if(!container||!options?.length)return;
+ const wrap=document.createElement("div");wrap.className="hub-search-options";
+ const heading=document.createElement("strong");heading.className="hub-search-options-title";heading.textContent=title;wrap.appendChild(heading);
+ options.forEach(option=>{
+  const button=document.createElement("button");button.type="button";button.className="hub-search-option";
+  const name=document.createElement("span");name.className="hub-search-option-name";name.textContent=option.name;
+  const meta=document.createElement("small");meta.className="hub-search-option-meta";meta.textContent=[option.category,option.description].filter(Boolean).join(" · ").slice(0,230);
+  const action=document.createElement("b");action.textContent=option.type==="wiki"?"Abrir na Fischipedia ↗":"Ver no Fisch HUB ›";
+  button.append(name,meta,action);button.addEventListener("click",()=>openHubSearchOption(option));wrap.appendChild(button);
+ });
+ container.appendChild(wrap);
+}
+async function openHubSearchOption(option){
+ const openView=id=>document.querySelector('[data-hub-view="'+id+'"]')?.click();
+ if(option.type==="wiki"){window.open(option.url,"_blank","noopener,noreferrer");return;}
+ if(option.type==="page"){openView(option.id);return;}
+ if(option.type==="rod"){
+  openView("varas");const rod=option.item||{};
+  rodMode=rod.levelInfo?"level":rod.limited?"limited":"permanent";
+  document.querySelectorAll(".rod-tab").forEach(b=>b.classList.toggle("active",b.dataset.rodTab===rodMode));
+  $("rodSearch").value=option.name;renderRodCatalog();
+  const index=(window.currentRodItems||[]).findIndex(x=>hubSearchNormalize(x.name)===hubSearchNormalize(option.name));
+  const card=$("rodGrid").querySelector('[data-rod-index="'+index+'"]');
+  if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}return;
+ }
+ if(option.type==="gear"){
+  openView("equipamentos");await chooseGear(option.cat);
+  gearFilter="all";document.querySelectorAll(".gear-filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));
+  $("gearSearch").value=option.name;renderGear();
+  const index=currentGearItems.findIndex(x=>hubSearchNormalize(x.name)===hubSearchNormalize(option.name));
+  const card=$("gearGrid").querySelector('[data-gear-index="'+index+'"]');
+  if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}return;
+ }
+ if(option.type==="fish"||option.type==="location"){await openBestiarySearchResult(option.name);return;}
+ if(option.type==="adminEvent"||option.type==="adminFish"){
+  openView("bestiario");const events=await loadAdminEvents();const event=events.find(x=>hubSearchNormalize(x.name)===hubSearchNormalize(option.type==="adminFish"?option.eventName:option.name));
+  if(event){await openAdminAbuse();showAdminEvent(event);$("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});}return;
+ }
+ if(option.type==="mutation"){
+  openView("mutacoes");$("extraMutationSearch").value=option.name;
+  $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
+  $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
+ }
+}
+async function executeBestiarySearch(query){
+ const q=String(query||"").trim();if(!q)return;
+ $("searchSuggestion").hidden=false;
+ $("searchSuggestion").textContent="Procurando em todos os catálogos e ferramentas do Fisch HUB...";
+ try{
+  let options=await searchHubSite(q);
+  if(!options.length){
+   try{
+    const fish=await fetchFishEntryByTitle(q);
+    if(fish){
+     if(!bestiaryCache){try{bestiaryCache=await fetchFullBestiary();}catch{bestiaryCache=[];}}
+     const key=hubSearchNormalize(fish.name);
+     if(!bestiaryCache.some(x=>hubSearchNormalize(x.name)===key))bestiaryCache.push(fish);
+     options=[{type:"fish",name:fish.name,category:"Peixe · "+(fish.location||"Local não especificado"),description:[fish.rarity,fish.location,fish.bait].filter(Boolean).join(" · "),item:fish,score:1000}];
+    }
+   }catch(error){console.warn("Busca global: consulta de ficha individual não confirmou uma entidade",error);}
+  }
+  $("searchSuggestion").replaceChildren();
+  if(options.length)renderHubSearchOptions($("searchSuggestion"),options);
+  else showWikiSearchFallback(q,"Não encontrei correspondências nos catálogos e ferramentas do Fisch HUB. A Fischipedia fica como próxima opção.");
  }catch(error){
   console.error("Falha na busca global do Fisch HUB",error);
-  showWikiSearchFallback(q,"Não consegui consultar todos os catálogos locais agora. Sua pesquisa original foi preservada para continuar na Fischipedia.");
+  showWikiSearchFallback(q,"Não consegui consultar os catálogos locais agora. Você pode continuar a pesquisa na Fischipedia.");
  }
 }
 $("wikiSearch").addEventListener("submit",e=>{e.preventDefault();executeBestiarySearch($("globalSearch").value);});
@@ -1732,8 +1800,55 @@ async function runAuth(button,action,successMessage){const email=$("email"),pass
 $("loginBtn").onclick=()=>runAuth($("loginBtn"),()=>db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value}),()=>"Login realizado com sucesso.");
 $("signupBtn").onclick=()=>runAuth($("signupBtn"),()=>db.auth.signUp({email:$("email").value.trim(),password:$("password").value}),data=>data?.session?"Conta criada e conectada.":"Conta criada. Confirme o e-mail, se solicitado.");
 $("logoutBtn").onclick=async()=>{const button=$("logoutBtn");button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;currentUser=null;authUI()}catch(error){$("authStatus").textContent=error?.message||"Não foi possível sair da conta."}finally{button.disabled=false}};
-$("askForm").addEventListener("submit",async e=>{e.preventDefault();const rawQuestion=$("question").value.trim();if(!rawQuestion)return;const q=selectedHubContext==="geral"?rawQuestion:"[Contexto selecionado no Fisch HUB: "+selectedHubContext+". Priorize dados e informações desta categoria. Consulte a fonte correspondente e não invente informações.]\\n"+rawQuestion;if(!currentUser){$("authStatus").textContent="Entre na sua conta para pesquisar.";return}const b=$("askButton"),a=$("answer");b.disabled=true;b.textContent="Pesquisando...";a.className="answer show";a.textContent="Consultando a Fischipedia e procurando fontes recentes na web, TikTok e YouTube...";
-try{const {data}=await db.auth.getSession();const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":SUPA_KEY},body:JSON.stringify({task:"research",messages:[...researchConversation,{role:"user",content:q}].slice(-8)})});const result=await r.json();if(!r.ok)throw new Error(result.message||"Não foi possível concluir a pesquisa.");a.textContent=(result.content||"Não encontrei informações confirmadas.")+"\n\nModelo: "+(result.model||"IA")+" · Pesquisa: "+(result.provider||"fontes externas");researchConversation.push({role:"user",content:q},{role:"assistant",content:result.content||""});researchConversation=researchConversation.slice(-8);if(result.sources?.length){const links=document.createElement("div");links.className="sources";result.sources.forEach(s=>{const item=document.createElement("div");item.className="source-item";const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener";link.textContent=(s.source?s.source+" · ":"")+s.title+" ↗";item.appendChild(link);if(s.date){const date=document.createElement("small");date.textContent=" · "+s.date;item.appendChild(date)}if(s.snippet&&!s.snippet.startsWith("Busca direta")){const note=document.createElement("small");note.className="source-snippet";note.textContent=s.snippet;item.appendChild(note)}links.appendChild(item)});a.appendChild(links)}}catch(err){a.textContent=err.message||"Falha na pesquisa."}finally{b.disabled=false;b.textContent="Pesquisar"}});
+$("askForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const rawQuestion=$("question").value.trim();if(!rawQuestion)return;
+ const q=selectedHubContext==="geral"?rawQuestion:"[Contexto selecionado no Fisch HUB: "+selectedHubContext+". Priorize dados e informações desta categoria. Consulte a fonte correspondente e não invente informações.]\n"+rawQuestion;
+ if(!currentUser){$("authStatus").textContent="Entre na sua conta para pesquisar.";return}
+ const b=$("askButton"),a=$("answer");b.disabled=true;b.textContent="Pesquisando...";
+ a.className="answer show";a.textContent="Procurando primeiro em todos os catálogos e ferramentas do Fisch HUB...";
+ let siteOptions=[];
+ try{
+  siteOptions=await searchHubSite(rawQuestion);
+  a.replaceChildren();
+  if(siteOptions.length)renderHubSearchOptions(a,siteOptions,"Opções encontradas nos catálogos e ferramentas do Fisch HUB");
+  const siteResults=siteOptions.filter(x=>x.type!=="wiki").slice(0,24).map(x=>({
+   title:x.name,category:x.category||"",kind:x.type==="page"&&x.id==="novidades"?"local_content":x.type,
+   description:String(x.description||"").slice(0,900),
+   url:x.url||("https://ir3dl.github.io/Fisch-HUB/#"+(x.type==="fish"||x.type==="location"?"bestiario":x.type==="rod"?"varas":x.type==="gear"?"equipamentos":x.type==="mutation"?"mutacoes":x.type==="adminEvent"||x.type==="adminFish"?"bestiario":x.type==="page"?x.id:"inicio"))
+  }));
+  const {data}=await db.auth.getSession();
+  const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":SUPA_KEY},body:JSON.stringify({task:"research",messages:[...researchConversation,{role:"user",content:q}].slice(-8),siteResults})});
+  const result=await r.json();
+  a.replaceChildren();
+  if(!r.ok)throw new Error(result.message||"Não foi possível concluir a pesquisa.");
+  const answerText=document.createElement("div");answerText.textContent=(result.content||"Não encontrei informações confirmadas.")+"\n\nModelo: "+(result.model||"IA")+" · Pesquisa: "+(result.provider||"fontes do Fisch HUB");a.appendChild(answerText);
+  if(siteOptions.length)renderHubSearchOptions(a,siteOptions,"Opções encontradas nos catálogos e ferramentas do Fisch HUB");
+  else{
+   const fallback=document.createElement("p");fallback.className="source-snippet";fallback.textContent="Não encontrei uma correspondência nos catálogos locais. A pesquisa priorizou a Fischipedia como próxima fonte.";a.appendChild(fallback);
+  }
+  researchConversation.push({role:"user",content:q},{role:"assistant",content:result.content||""});researchConversation=researchConversation.slice(-8);
+  if(result.sources?.length){
+   const links=document.createElement("div");links.className="sources";
+   result.sources.forEach(s=>{
+    const item=document.createElement("div");item.className="source-item";
+    const link=document.createElement("a");link.href=s.url;link.target="_blank";link.rel="noopener";link.textContent=(s.source?s.source+" · ":"")+s.title+" ↗";item.appendChild(link);
+    if(s.date){const date=document.createElement("small");date.textContent=" · "+s.date;item.appendChild(date)}
+    if(s.snippet&&!s.snippet.startsWith("Busca direta")){const note=document.createElement("small");note.className="source-snippet";note.textContent=s.snippet;item.appendChild(note)}
+    links.appendChild(item);
+   });
+   a.appendChild(links);
+  }
+ }catch(err){
+  if(!a.querySelector(".hub-search-options")){
+   a.textContent=err.message||"Falha na pesquisa.";
+   const note=document.createElement("p");note.textContent="Não encontrei uma correspondência local confirmada. Você pode continuar pela fonte de referência:";a.appendChild(note);
+   const link=document.createElement("a");link.href="https://fischipedia.org/wiki/Special:Search?search="+encodeURIComponent(rawQuestion);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Pesquisar na Fischipedia ↗";a.appendChild(link);
+  }else{
+   const warning=document.createElement("p");warning.textContent="A busca local encontrou estas opções, mas a resposta detalhada da IA não ficou disponível: "+(err.message||"falha na pesquisa.");a.appendChild(warning);
+  }
+ }finally{b.disabled=false;b.textContent="Pesquisar"}
+});
 db.auth.onAuthStateChange((_e,s)=>{currentUser=s?.user||null;authUI()});
 
 // Catálogo de varas: os dados vêm das tabelas da página oficial Fishing Rods.
@@ -2562,14 +2677,14 @@ chooseGear("boats");
 (()=> {
  const menu=document.getElementById('hubDrawer'),toggle=document.getElementById('hubMenuToggle'),close=document.getElementById('hubMenuClose'),backdrop=document.getElementById('hubMenuBackdrop');
  if(!menu||!toggle||!close||!backdrop)return;
- const homeIds=['novidades','assistente'],toolIds=['bestiario','varas','equipamentos','comparador','mutacoes'];
+ const homeIds=['assistente'],toolIds=['novidades','bestiario','varas','equipamentos','comparador','mutacoes'];
  const setOpen=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;document.body.style.overflow=open?'hidden':'';if(open)close.focus();};
  const showView=(view,link)=>{
   document.body.classList.toggle('hub-tool-view',view!=='home');
   document.querySelectorAll('.hub-tool-active').forEach(el=>el.classList.remove('hub-tool-active'));
   const hero=document.querySelector('.hero');
   if(view==='home'){hero?.classList.remove('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.remove('hub-home-hidden'));selectedHubContext='geral';history.replaceState(null,'','#inicio');window.scrollTo({top:0,behavior:'smooth'});}
-  else{hero?.classList.add('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.add('hub-home-hidden'));const target=document.getElementById(view);if(target){target.classList.add('hub-tool-active');if(view==='bestiario'){const opener=document.getElementById('openBestiary');if(opener&&opener.getAttribute('aria-expanded')!=='true')opener.click();}}const names={bestiario:'Bestiário',varas:'Varas',equipamentos:'Barcos e equipamentos',comparador:'Comparador',mutacoes:'Mutações'};selectedHubContext=names[view]||'geral';history.replaceState(null,'','#'+view);target?.scrollIntoView({behavior:'smooth',block:'start'});}
+  else{hero?.classList.add('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.add('hub-home-hidden'));const target=document.getElementById(view);if(target){target.classList.add('hub-tool-active');if(view==='bestiario'){const opener=document.getElementById('openBestiary');if(opener&&opener.getAttribute('aria-expanded')!=='true')opener.click();}}const names={novidades:'Nova atualização',bestiario:'Bestiário',varas:'Varas',equipamentos:'Barcos e equipamentos',comparador:'Comparador',mutacoes:'Mutações'};selectedHubContext=names[view]||'geral';history.replaceState(null,'','#'+view);target?.scrollIntoView({behavior:'smooth',block:'start'});}
   menu.querySelectorAll('a').forEach(x=>x.classList.toggle('active',x===link));setOpen(false);
  };
  toggle.addEventListener('click',()=>setOpen(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setOpen(false));backdrop.addEventListener('click',()=>setOpen(false));
