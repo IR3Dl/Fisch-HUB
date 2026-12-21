@@ -115,10 +115,20 @@ header nav a:hover{color:#f0d79b}
 header .audio-control{background:#203d35;border-color:#527467;color:#e2eee7}
 header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;border-color:#82b7a4;color:#fff0c9}
 @media(max-width:720px){header{height:auto;min-height:64px;gap:10px;padding:10px 12px;flex-wrap:wrap}header nav{order:3;width:100%;justify-content:space-between;padding:5px 0 2px}header .audio-control{font-size:.7rem}}
+
+/* Bestiário: raridade, subeventos administrativos e ficha flutuante */
+.rarity-group-label{grid-column:1/-1;padding:10px 12px;background:#eaf2ec;color:#315c4b;font-size:.76rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid #d8e4dc}
+.admin-root{font-weight:900!important;color:#a16b22!important;background:#fff8e8!important;border:1px solid #ead6a6!important}
+.admin-event-list{display:grid;gap:3px;margin:2px 0 10px 8px;padding-left:7px;border-left:1px solid #dfc88f}
+.admin-event-tab{font-size:.72rem!important;padding:7px 8px!important;display:flex;justify-content:space-between;gap:5px}
+.admin-event-tab small{opacity:.65}
+.admin-event-hint{font-size:.68rem;color:#8a948b;padding:7px 4px;line-height:1.4}
+.fish-detail{box-shadow:0 18px 55px #071a1640;border:1px solid #a9c6b5;background:#fffefa}
+.fish-pop-image{width:100%;max-width:190px;max-height:160px;object-fit:contain;display:block;margin:0 auto 12px}
 </style>
 </head>
 <body><div class="ocean-bubbles" aria-hidden="true"><span style="--x:5%;--size:17px;--duration:19s;--delay:-4s;--drift:28px"></span><span style="--x:14%;--size:30px;--duration:25s;--delay:-15s;--drift:-34px"></span><span style="--x:25%;--size:12px;--duration:17s;--delay:-8s;--drift:22px"></span><span style="--x:36%;--size:23px;--duration:22s;--delay:-19s;--drift:-26px"></span><span style="--x:48%;--size:39px;--duration:28s;--delay:-11s;--drift:34px"></span><span style="--x:59%;--size:15px;--duration:18s;--delay:-2s;--drift:-20px"></span><span style="--x:69%;--size:27px;--duration:24s;--delay:-17s;--drift:26px"></span><span style="--x:80%;--size:13px;--duration:16s;--delay:-7s;--drift:-22px"></span><span style="--x:91%;--size:34px;--duration:26s;--delay:-21s;--drift:30px"></span><span style="--x:97%;--size:19px;--duration:21s;--delay:-12s;--drift:-18px"></span></div><div class="wrap">
-<header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario">Bestiários</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><audio id="oceanAudioPlayer" preload="none" loop src="https://www.roblox.com/asset/?id=1836416985"></audio></div></header>
+<header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario">Bestiários</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><audio id="oceanAudioPlayer" preload="auto" playsinline loop src="https://assetdelivery.roblox.com/v1/asset/?id=1836416985"></audio></div></header>
 <main>
 <section class="hero"><h1>Seu guia de pesca,<br>sem enrolação.</h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. As pesquisas da IA usam exclusivamente informações da Fisch Wiki.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
 
@@ -128,6 +138,8 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 <div class="book-shell">
 <aside class="book-side" id="bookSide">
 <div class="book-side-title">Índice do Bestiário</div>
+<button class="book-tab admin-root" data-admin-root>⚡ Admin Abuse</button>
+<div class="admin-event-list" id="adminEventList"><div class="admin-event-hint">Carregue para ver todos os eventos administrativos.</div></div>
 <button class="book-tab active" data-location="All">✦ All · Todas as áreas</button>
 <button class="book-tab" data-location="Regionless">Regionless · Sem região</button>
 <div class="book-side-title">Ilhas e locais</div>
@@ -207,6 +219,77 @@ function setBestiaryLocation(loc){
 
 let bestiaryCache=null,bestiaryLoadPromise=null;
 const RARITY_ORDER=["Trash","Common","Uncommon","Unusual","Rare","Legendary","Mythical","Exotic","Secret","Relic","Fragment","Gemstone","Extinct","Seed","Limited","Apex","Nuclear","Special","Divine Secret"];
+let adminEventCache=null,selectedAdminEvent=null,adminEventFish=[];
+function visibleBestiaryFish(){
+ const filter=$("fishFilter").value.trim().toLowerCase();
+ const rank=x=>{const i=RARITY_ORDER.indexOf(x.rarity);return i<0?999:i;};
+ return lastFishResults.filter(x=>(x.name+" "+x.location+" "+x.rarity).toLowerCase().includes(filter)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
+}
+async function loadAdminEvents(){
+ if(adminEventCache)return adminEventCache;
+ $("adminEventList").innerHTML='<div class="admin-event-hint">Consultando todos os Admin Events…</div>';
+ const data=await fetchWikiPage("Admin events");
+ const doc=new DOMParser().parseFromString(data.html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
+ const nodes=[...root.querySelectorAll("h2,h3,h4,table")].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+ const events=[];
+ for(let i=0;i<nodes.length;i++){
+  const h=nodes[i];if(!/^H[234]$/.test(h.tagName))continue;
+  const name=plainCell(h).replace(/\s*\[edit\].*$/i,"").trim();
+  if(!name||/^(overview|admin event list|admin event info|contents|references|notes)$/i.test(name))continue;
+  let fish=[];
+  for(let j=i+1;j<nodes.length&&!/^H[234]$/.test(nodes[j].tagName);j++){
+   const table=nodes[j];if(table.tagName!=="TABLE")continue;
+   const trs=[...table.querySelectorAll("tr")];
+   for(let k=0;k<trs.length;k++){
+    const cells=[...trs[k].querySelectorAll("th,td")],idx=cells.findIndex(c=>/^fish$/i.test(plainCell(c)));
+    if(idx<0)continue;
+    const content=trs[k+1]?.querySelectorAll("th,td")[idx];if(!content)continue;
+    fish=[...content.querySelectorAll("li")].map(plainCell).filter(Boolean);
+    if(!fish.length)fish=plainCell(content).split(/[,;\n]/).map(x=>x.trim()).filter(x=>x&&!/^(none|fish)$/i.test(x));
+    break;
+   }
+   if(fish.length)break;
+  }
+  fish=[...new Set(fish)].filter(x=>!/^(none|n\/a|unknown)$/i.test(x));
+  if(fish.length)events.push({name,fish});
+ }
+ adminEventCache=events;
+ $("adminEventList").innerHTML=events.length?events.map((e,i)=>'<button class="book-tab admin-event-tab" data-admin-event="'+i+'">'+escapeBookText(e.name)+' <small>'+e.fish.length+'</small></button>').join(""):'<div class="admin-event-hint">Não encontrei a lista de peixes na página de eventos.</div>';
+ return events;
+}
+function showAdminEvent(event){
+ selectedAdminEvent=event.name;adminEventFish=event.fish.map(name=>({name,location:"Admin Events",rarity:"Admin Event",bait:"Ver ficha individual",conditions:"Disponível durante "+event.name,weight:"Consultar ficha individual",description:"Peixe listado no evento "+event.name+".",catchTools:""}));
+ $("bookTitle").textContent="Admin Abuse · "+event.name;
+ $("bookSubtitle").textContent="Peixes que podem aparecer neste evento. Um mesmo peixe pode aparecer em vários Admin Events.";
+ $("bookCount").textContent=adminEventFish.length+" entradas neste evento";
+ $("bookCompletion").textContent="Lista por evento";
+ $("fishGrid").innerHTML=adminEventFish.map((f,i)=>'<button class="fish-card admin-fish-card" data-admin-fish-index="'+i+'"><span class="fish-unknown">⚡</span><strong>'+escapeBookText(f.name)+'</strong><small class="rarity">Admin Event</small></button>').join("");
+ $("fishDetail").hidden=true;
+}
+async function openAdminAbuse(){
+ $("bookTitle").textContent="Admin Abuse";
+ $("bookSubtitle").textContent="Escolha um evento para ver os peixes disponíveis nele.";
+ $("fishGrid").innerHTML='<div class="book-loading">Carregando a lista completa de Admin Events…</div>';
+ document.querySelectorAll(".book-tab[data-location]").forEach(b=>b.classList.remove("active"));
+ try{const events=await loadAdminEvents();$("fishGrid").innerHTML=events.length?'<div class="book-loading">Escolha um evento na lista Admin Abuse à esquerda.</div>':'<div class="book-loading">Nenhum evento foi encontrado.</div>';$("bookCount").textContent=events.length+" eventos";$("bookCompletion").textContent="Admin Abuse";}
+ catch(e){$("fishGrid").innerHTML='<div class="book-loading">'+escapeBookText(e.message)+'</div>';}
+ $("fishDetail").hidden=true;
+}
+async function showAdminFishDetail(f,anchor){
+ const detail=$("fishDetail");showFishDetail(f,anchor);
+ try{
+  const data=await fetchWikiPage(f.name),doc=new DOMParser().parseFromString(data.html,"text/html");
+  const root=doc.querySelector(".mw-parser-output")||doc.body,info=[];
+  const table=[...root.querySelectorAll("table")].find(t=>/rarity/i.test(t.textContent)&&/preferred bait/i.test(t.textContent));
+  if(table)for(const tr of table.querySelectorAll("tr")){const cells=[...tr.querySelectorAll("th,td")];if(cells.length>=2)info.push([plainCell(cells[0]),plainCell(cells[1])]);}
+  const img=root.querySelector("img");let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
+  if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
+  if(detail.hidden)return;
+  const extra=info.filter(([k])=>!/name|image/i.test(k));
+  if(image)detail.insertAdjacentHTML("afterbegin",'<img src="'+escapeBookText(image)+'" alt="'+escapeBookText(f.name)+'" class="fish-pop-image">');
+  if(extra.length){const dl=detail.querySelector("dl");dl.innerHTML=extra.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v)+"</dd>").join("")+dl.innerHTML;}
+ }catch(e){/* Mantém a ficha básica do evento se a página individual não existir. */}
+}
 const LOCATION_GROUPS={"Atlantis":["Ethereal Abyss Pool","Kraken Pool","Poseidon's Pool","Sunken Depths Pool","Zeus's Pool"],"Desolate Deep":["Brine Pool","Crimson Cavern","Desolate Deep","Desolate Pocket","Luminescent Cavern"],"Lost Jungle":["Forgotten Temple","Living Garden","Mossjaw Rest","Nectar Den","Toxic Grove"],"Mariana's Veil":["Abyssal Zenith","Calm Zone","Challenger's Deep","Obsidian Trench","Veil of the Forsaken","Volcanic Vents"],"Mushgrove Swamp":["Alligator Marsh","Carrot Garden","Guard Tower","Keeper's Secret"],"Northern Expedition":["Boreal Pines","Cryogenic Canal","Frigid Cavern","Frozen Furnace","Glacial Grotto","Nevermoor","Northern Summit","Overgrowth Caves","Snowburrow"],"Roslit Bay":["Roslit Hamlet","Roslit Pond","Roslit Volcano"],"Snowcap Island":["Astral Cavern","Blue Moon","Snowburrow","Snowcap Cave","Upper Snowcap"],"Statue of Sovereignty":["Enchanted Crevice","Keeper's Altar","Sovereignty Mines"],"Tidefall":["Collapsed Ruins","Coral Bastion","Crowned Ruins","Sunken Reliquary","Tidefall Castle"],"Vertigo":["Aether","The Depths","Vertigo Caves","Vertigo Dip"],"Wrath of Olympus":["Apollo's Song of Light","Bellona's Frenzy of War","Hades' Underworld of Indefinite","Olympian Fissure","Poseidon's Storm of Floods","Zeus' Thunder of Chaos"]};
 const LOCATION_ALIASES={
  "Atlantis":["Atlantis","Sunken Depths Pool","Ethereal Abyss Pool","Poseidon's Pool","Zeus's Pool","Kraken Pool"],
@@ -303,11 +386,14 @@ async function loadBestiaryFish(){
  }
 }
 function renderBestiaryFish(){
- const filter=$("fishFilter").value.trim().toLowerCase();
- const items=lastFishResults.filter(x=>(x.name+" "+x.location+" "+x.rarity).toLowerCase().includes(filter)).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
- $("fishGrid").innerHTML=items.map((x,i)=>'<button class="fish-card" data-fish-index="'+i+'">'+(x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.name)+'" onerror="this.style.display=\'none\'">':'<span class="fish-unknown">🐟</span>')+'<strong>'+escapeBookText(x.name)+'</strong><small class="rarity">'+escapeBookText(x.rarity)+'</small></button>').join("")||'<div class="book-loading">Nenhum peixe encontrado com esse filtro.</div>';
+ const items=visibleBestiaryFish();let html="",lastRarity=null;
+ items.forEach((x,i)=>{
+  if(x.rarity!==lastRarity){lastRarity=x.rarity;html+='<div class="rarity-group-label">'+escapeBookText(lastRarity)+'</div>';}
+  html+='<button class="fish-card" data-fish-index="'+i+'">'+(x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.name)+'" onerror="this.style.display=\'none\'">':'<span class="fish-unknown">🐟</span>')+'<strong>'+escapeBookText(x.name)+'</strong><small class="rarity">'+escapeBookText(x.rarity)+'</small></button>';
+ });
+ $("fishGrid").innerHTML=html||'<div class="book-loading">Nenhum peixe encontrado com esse filtro.</div>';
  $("bookCount").textContent=items.length+" peixes • "+(fishMode==="limited"?"bestiário limitado":"bestiário normal");
- $("bookCompletion").textContent="Ordem alfabética";
+ $("bookCompletion").textContent="Por raridade · A–Z";
 }
 async function resolveCatchTools(f){
  if(f.catchTools)return f.catchTools;
@@ -350,21 +436,35 @@ function catchToolLabel(value){
  if(/not specified|unknown/.test(v))return "Método não informado pela Wiki";
  return value||"Verificando método...";
 }
-function showFishDetail(f){
+function showFishDetail(f,anchor){
  const detail=$("fishDetail");detail.hidden=false;
+ detail.style.position="fixed";detail.style.zIndex="100";detail.style.width="min(350px, calc(100vw - 24px))";detail.style.maxHeight="min(72vh,560px)";detail.style.overflowY="auto";
+ const rect=anchor?.getBoundingClientRect();const width=Math.min(350,window.innerWidth-24);
+ let left=rect?Math.max(12,Math.min(rect.left,window.innerWidth-width-12)):Math.max(12,(window.innerWidth-width)/2);
+ let top=rect?rect.bottom+8:80;if(top+300>window.innerHeight-12&&rect)top=Math.max(12,rect.top-320);
+ detail.style.left=left+"px";detail.style.top=top+"px";detail.style.margin="0";
  const img=f.image?'<img src="'+escapeBookText(f.image)+'" alt="'+escapeBookText(f.name)+'" style="width:100%;max-width:190px;max-height:160px;object-fit:contain;display:block;margin:0 auto 12px">':"";
  const rows=[["Raridade",f.rarity],["Localização",f.location],["Peso",f.weight||"Não informado na tabela do Bestiário"],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"A Wiki não forneceu uma descrição para esta entrada."]];
  detail.innerHTML=img+"<h4>"+escapeBookText(f.name)+"</h4><dl>"+rows.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v||"Não informado")+"</dd>").join("")+"</dl><a href='"+BESTIARY_WIKI+"/wiki/"+encodeURIComponent(f.name.replace(/ /g,"_"))+"' target='_blank' rel='noopener'>Ver método e ficha na Fisch Wiki ↗</a>";
  resolveCatchTools(f).then(value=>{if(detail.hidden)return;const dd=[...detail.querySelectorAll("dd")];const dt=[...detail.querySelectorAll("dt")];const idx=dt.findIndex(x=>x.textContent==="Método de captura");if(idx>=0&&dd[idx])dd[idx].textContent=catchToolLabel(value);});
 }
 $("bookSide").addEventListener("click",e=>{
+ const adminRoot=e.target.closest("[data-admin-root]");if(adminRoot){openAdminAbuse();return;}
+ const adminEvent=e.target.closest("[data-admin-event]");if(adminEvent){const ev=adminEventCache?.[Number(adminEvent.dataset.adminEvent)];if(ev)showAdminEvent(ev);return;}
  const loc=e.target.closest("[data-location]");if(loc){setBestiaryLocation(loc.dataset.location);return}
  const toggle=e.target.closest("[data-toggle]");if(toggle){const g=$(toggle.dataset.toggle);g.classList.toggle("open");const ch=toggle.querySelector(".chev");if(ch)ch.textContent=g.classList.contains("open")?"−":"＋";}
 });
 $("recentIslands").addEventListener("click",e=>{const b=e.target.closest("[data-location]");if(b)setBestiaryLocation(b.dataset.location)});
 document.querySelectorAll(".fish-mode").forEach(b=>b.addEventListener("click",()=>{fishMode=b.dataset.mode;document.querySelectorAll(".fish-mode").forEach(x=>x.classList.toggle("active",x===b));setBestiaryLocation(selectedBestiary)}));
 $("fishFilter").addEventListener("input",renderBestiaryFish);
-$("fishGrid").addEventListener("click",e=>{const card=e.target.closest("[data-fish-index]");if(!card)return;const filter=$("fishFilter").value.trim().toLowerCase();const rank=x=>{const i=RARITY_ORDER.indexOf(x.rarity);return i<0?999:i;};const items=lastFishResults.filter(x=>(x.name+" "+x.location+" "+x.rarity).toLowerCase().includes(filter)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));const f=items[Number(card.dataset.fishIndex)];if(f)showFishDetail(f);});
+$("fishGrid").addEventListener("click",e=>{
+ const adminCard=e.target.closest("[data-admin-fish-index]");if(adminCard){const f=adminEventFish[Number(adminCard.dataset.adminFishIndex)];if(f)showAdminFishDetail(f,adminCard);return;}
+ const card=e.target.closest("[data-fish-index]");if(!card)return;
+ const f=visibleBestiaryFish()[Number(card.dataset.fishIndex)];if(f)showFishDetail(f,card);
+});
+document.addEventListener("pointerdown",e=>{const detail=$("fishDetail");if(!detail.hidden&&!detail.contains(e.target)&&!e.target.closest(".fish-card"))detail.hidden=true;});
+window.addEventListener("scroll",()=>{$("fishDetail").hidden=true;},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("fishDetail").hidden=true;});
 function searchWiki(q){q=q.trim();if(q)window.open(wiki+"/wiki/Special:Search?search="+encodeURIComponent(q),"_blank");}
 $("wikiSearch").addEventListener("submit",e=>{e.preventDefault();searchWiki($("globalSearch").value)});
 function authUI(){const on=!!currentUser;$("loginBtn").hidden=on;$("signupBtn").hidden=on;$("logoutBtn").hidden=!on;$("email").hidden=on;$("password").hidden=on;$("authStatus").textContent=on?"Conectado: "+(currentUser.email||"conta"):"A Wiki pode ser consultada sem login.";$("askButton").disabled=!on}
@@ -494,7 +594,7 @@ oceanAudioToggle.addEventListener("click",async()=>{
   oceanAudioPlayer.pause();stopAmbientMusic();updateOceanAudio();return;
  }
  oceanAudioFailed=false;oceanAudioLabel.textContent="Carregando música…";oceanAudioToggle.disabled=true;
- try{oceanAudioPlayer.volume=.22;await oceanAudioPlayer.play();}
+ try{oceanAudioPlayer.volume=.22;oceanAudioPlayer.currentTime=0;await oceanAudioPlayer.play();}
  catch(e){
   oceanAudioFailed=true;
   try{await startAmbientMusic();oceanAudioFailed=false;}
