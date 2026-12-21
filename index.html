@@ -814,7 +814,17 @@ main{display:block}
 #encantamentos .extra-head{background:transparent!important}
 @media(max-width:600px){#encantamentos .enchant-panel{padding:12px!important}.enchant-tab{font-size:.78rem;padding:8px 10px}}
 </style>
-</head>
+<style>
+.rod-enchants{margin:16px 0;padding:14px;border:1px solid rgba(123,195,211,.24);border-radius:13px;background:rgba(6,25,37,.42)}
+.rod-enchants h5{margin:0 0 5px;color:#bdebf1;font-size:1rem}
+.rod-enchants>p{margin:0 0 12px;color:#9dbbc5;font-size:.78rem;line-height:1.5}
+.rod-enchant-options{display:grid;gap:9px}
+.rod-enchant-option{padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(151,215,238,.16)}
+.rod-enchant-option strong{display:block;color:#e3f7fa;font-size:.86rem;margin-bottom:5px}
+.rod-enchant-option p{margin:0;color:#c6dce2;font-size:.8rem;line-height:1.5;white-space:pre-line}
+.rod-enchant-option small{display:block;margin-top:6px;color:#90b7c2;font-size:.7rem}
+.rod-enchant-source{display:inline-block;margin-top:10px;color:#9fe1f0;text-decoration:underline;font-size:.77rem}
+</style></head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
 <svg class="ocean-fish" style="--depth:42%;--swim:45s;--delay:-29s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -2095,14 +2105,56 @@ function renderRodCatalog(){
  window.currentRodItems=items;
  $("rodGrid").insertAdjacentHTML("beforeend",'<div class="hub-wiki-category-link"><a href="'+ROD_WIKI+'" target="_blank" rel="noopener">Abrir todas as varas na Fischipedia ↗</a></div>');
 }
+let rodEnchantRequest=0;
+function extractRodEnchantRecommendations(html){
+ const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
+ const headings=[...root.querySelectorAll("h2,h3,h4,h5,h6")];
+ const target=headings.find(h=>/best enchant|recommended enchant|enchantments|enchants/i.test((h.textContent||"").replace(/\[edit\]/gi,"").trim()));
+ if(!target)return {items:[],section:"",found:false};
+ const level=Number(target.tagName.slice(1)),parts=[];
+ let node=target.closest(".mw-heading")||target;
+ while(node){
+  node=node.nextElementSibling;if(!node)break;
+  const heading=node.matches?.("h2,h3,h4,h5,h6")?node:node.querySelector?.("h2,h3,h4,h5,h6");
+  if(heading&&Number(heading.tagName.slice(1))<=level)break;
+  if(node.matches?.("ul,ol"))for(const li of node.querySelectorAll(":scope > li"))parts.push(li.innerText.trim());
+  if(node.matches?.("table"))for(const tr of node.querySelectorAll("tr")){const cells=[...tr.querySelectorAll("th,td")].map(c=>c.innerText.trim()).filter(Boolean);if(cells.length)parts.push(cells.join(" · "));}
+  if(node.matches?.("p")){const t=node.innerText.trim();if(t)parts.push(t);}
+ }
+ const clean=parts.map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x&&!/^(enchantments?|best enchantments?)$/i.test(x));
+ const seen=new Set(),items=clean.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
+ return {items:items.slice(0,8),section:target.innerText.trim(),found:true};
+}
+async function loadRodEnchantRecommendations(r,request){
+ const target=$("rodEnchantRecommendations");if(!target)return;
+ try{
+  const data=await fetchWikiPage(r.name);
+  const result=extractRodEnchantRecommendations(data.html);
+  if(request!==rodEnchantRequest||selectedRod?.name!==r.name)return;
+  if(!result.found||!result.items.length){
+   target.innerHTML='<p>A ficha individual não apresentou uma seção de melhores encantamentos reconhecível. Não vamos adivinhar uma recomendação.</p><a class="rod-enchant-source" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Conferir a ficha desta vara na Fischipedia ↗</a>';
+   return;
+  }
+  const items=result.items;
+  target.innerHTML='<div class="rod-enchant-options">'+items.slice(0,2).map((item,index)=>'<article class="rod-enchant-option"><strong>'+(index+1)+". "+(/sovereign|power burst/i.test(item)?"Sovereign / Power Burst":index===0?"Melhor opção indicada pela Wiki":"Segunda opção indicada pela Wiki")+'</strong><p>'+rodEsc(item)+'</p></article>').join("")+'</div>'+
+   (items.length>2?'<small>Outras opções mencionadas na ficha: '+items.slice(2).map(rodEsc).join(" · ")+'</small>':"")+
+   '<a class="rod-enchant-source" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Fonte: ficha individual na Fischipedia ↗</a>';
+ }catch(error){
+  if(request!==rodEnchantRequest)return;
+  target.innerHTML='<p>Não foi possível carregar as recomendações agora. Consulte a ficha individual para ver a seção de encantamentos.</p><a class="rod-enchant-source" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Abrir Fischipedia ↗</a>';
+ }
+}
 function showRodDetail(r){
  selectedRod=r;renderRodCatalog();
+ const request=++rodEnchantRequest;
  const stat=(label,value)=>'<div class="rod-stat"><small>'+label+'</small><b>'+rodEsc(value||"Não informado")+'</b></div>';
  $("rodDetail").innerHTML='<div class="rod-detail-head">'+(r.image?'<img src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'">':'<span class="rod-icon">🎣</span>')+'<div><h4>'+rodEsc(r.name)+'</h4><div class="rod-location">📍 '+rodEsc(r.location)+'</div><span class="rod-badge '+(r.limited?'limited':'permanent')+'">'+(r.limited?'LIMITADA / EXCLUSIVA':'PERMANENTE')+'</span>'+(r.levelInfo?'<span class="rod-badge">NÍVEL '+rodEsc(r.levelInfo)+'</span>':'')+'</div></div>'+
  '<div class="rod-stats">'+stat("Velocidade da isca",r.lure)+stat("Sorte",r.luck)+stat("Controle",r.control)+stat("Resiliência",r.resilience)+stat("Peso máximo",r.maxkg)+'</div>'+
  '<div class="rod-detail-section"><h5>⚡ Passiva / habilidade</h5><p>'+rodEsc(r.ability)+'</p></div>'+
+ '<section class="rod-enchants"><h5>✦ Melhores encantamentos para esta vara</h5><p>Recomendações consultadas na ficha individual da Fischipedia, sem separar por vara permanente ou limitada.</p><div id="rodEnchantRecommendations"><p>Consultando as recomendações…</p></div></section>'+
  '<div class="rod-detail-section"><h5>🧭 Como conseguir</h5><p>'+rodEsc(r.price)+'. A localização ou requisito exibido é o indicado pela tabela da Wiki; abra a ficha para ver instruções adicionais, caso existam.</p></div>'+
  '<a class="rod-wiki-link" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Ver como obter na Fischipedia ↗</a>';
+ loadRodEnchantRecommendations(r,request);
 }
 async function initRodCatalog(){
  $("rodGrid").innerHTML='<div class="rod-loading">⚓ Consultando a Fischipedia e montando o arsenal…</div>';
