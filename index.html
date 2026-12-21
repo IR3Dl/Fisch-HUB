@@ -2787,11 +2787,9 @@ chooseGear("boats");
  const sources=[
   {page:"Enchantments",url:"Enchantments"},
   {page:"Cosmic Relic",url:"Cosmic_Relic"},
-  {page:"Sovereign Relic",url:"Sovereign_Relic"},
-  {page:"Song of the Deep",url:"Song_of_the_Deep"},
-  {page:"Invincible Relic",url:"Invincible_Relic"}
+  {page:"Sovereign Relic",url:"Sovereign_Relic"}
  ];
- const aliases={
+  const aliases={
   "Anomalous":["Anômalo","Anomala","Anomalo"],
   "Herculean":["Hercúleo","Herculeo"],
   "Immortal":["Imortal"],
@@ -2808,17 +2806,17 @@ chooseGear("boats");
   "Sea King":["Rei do Mar"],
   "Abyssal":["Abissal"],
   "Quality":["Qualidade"],
-  "Hasty":["Apressado","Rapido"],
+  "Hasty":["Apressado","Rápido","Rapido"],
   "Swift":["Veloz"],
   "Scrapper":["Sucateiro"],
   "Mutated":["Mutado"],
   "Wormhole":["Buraco de Minhoca"],
   "Storming":["Tempestuoso"],
   "Breezed":["Ventoso"],
-  "Blessed":["Abençoado"],
-  "Ghastly":["Fantasmagorico"],
+  "Blessed":["Abençoado","Abençoada"],
+  "Ghastly":["Fantasmagórico","Fantasmagorico"],
   "Noir":["Sombrio"],
-  "Hexed":["Enfeiticado"],
+  "Hexed":["Enfeitiçado","Enfeiticado"],
   "Greedy":["Ganancioso"],
   "Ferocious":["Feroz"],
   "Scavenger":["Catador"],
@@ -2868,12 +2866,14 @@ chooseGear("boats");
  function recipeFor(category,section,relic){
   const h=section.toLowerCase();
   if(category==="sovereign"){
-   if(/3 pillars|three pillars|3 pillar/.test(h))return "Combinação: Enchant Relic + Exalted Relic + Cosmic Relic + Sovereign Relic. Ative os três pilares durante o Power Burst.";
-   if(/2 pillars|two pillars|2 pillar/.test(h))return "Combinação: Enchant Relic + Exalted Relic + Sovereign Relic. Ative dois pilares durante o Power Burst.";
-   return "Combinação: Enchant Relic + Sovereign Relic. Ative o primeiro pilar durante o Power Burst.";
+   if(/3 pillars|three pillars|3 pillar/.test(h))return "3 pilares (Spirit): Enchant Relic + Exalted Relic + Cosmic Relic + Sovereign Relic.";
+   if(/2 pillars|two pillars|2 pillar/.test(h))return "2 pilares (Might): Enchant Relic + Exalted Relic + Sovereign Relic.";
+   if(/1 pillar|one pillar/.test(h))return "1 pilar (Crown): Enchant Relic + Sovereign Relic.";
+   return "A combinação depende da quantidade de pilares ativados durante o Power Burst.";
   }
   if(category==="limited"||category==="quest"){
-   return "Relíquia secundária necessária: "+(relic||"verifique a ficha da Sovereign Relic")+". Requer Keeper's Level 4 ou superior e uso junto de uma Sovereign Relic.";
+   const required=(relic||"").trim();
+   return "Efeito secundário: requer Keeper's Level 4 ou superior. Durante o Power Burst, coloque "+(required?required:"a relíquia indicada na ficha") +" em um pilar secundário e use uma Sovereign Relic. Pode ser combinado com o encantamento Sovereign principal.";
   }
   return "";
  }
@@ -2928,11 +2928,11 @@ chooseGear("boats");
    catalog.push(...parsePage(result.value.data.html,result.value.source.page));
   }
   const seen=new Set();
-  catalog=catalog.filter(x=>{if(/twisted relic/i.test(x.relic))return false;const key=normalize(x.name)+"|"+normalize(x.effect)+"|"+x.category+"|"+normalize(x.relic);if(seen.has(key))return false;seen.add(key);return true;});
+  catalog=catalog.filter(x=>{const key=normalize(x.name)+"|"+normalize(x.effect)+"|"+x.category+"|"+normalize(x.relic);if(seen.has(key))return false;seen.add(key);return true;});
   loaded=true;
   $("enchantSources").innerHTML=sources.map(x=>'<a href="'+wiki+encodeURIComponent(x.url)+'" target="_blank" rel="noopener">'+esc(x.page)+' na Fischipedia ↗</a>').join("");
   render();
-  $("enchantResultsMeta").textContent=catalog.length+" encantamento(s) lidos de "+loadedPages.length+"/"+sources.length+" páginas da Fischipedia.";
+  $("enchantResultsMeta").textContent=catalog.length+" encantamento(s) encontrados · "+loadedPages.length+"/"+sources.length+" páginas da Fischipedia carregadas.";
  }
  $("enchantSearch").addEventListener("input",render);
  $("enchantFilters").addEventListener("click",e=>{
