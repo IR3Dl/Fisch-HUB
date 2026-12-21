@@ -642,7 +642,54 @@ input::placeholder,textarea::placeholder{color:#93aabd!important}input:focus,tex
 .mutation-accordion[open]>summary{border-radius:16px 16px 0 0;border-bottom-color:transparent}.mutation-accordion[open]>summary:after{content:"−"}.mutation-accordion>.extra-panel{border-radius:0 0 16px 16px}
 footer{color:#b7cbd9;border-top:1px solid rgba(145,194,220,.2)}footer a{color:#8de5f4}
 @media(max-width:760px){.wrap{width:calc(100% - 24px)}header{gap:10px;flex-wrap:wrap;padding:10px 0}header nav{order:3;width:100%;overflow-x:auto;padding:2px 0 5px;justify-content:flex-start}.hero{margin:14px 0;padding:25px 19px;border-radius:18px}.section{padding:24px 0}.head{align-items:flex-start;flex-direction:column}.update-grid{grid-template-columns:1fr}.extra-tools{padding:0 12px}.extra-panel{padding:14px}.mutation-accordion>summary{padding:15px}.gear-layout{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}</style>
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}/* ===== Crystal Cove · PDA de exploração ===== */
+body:before{
+ background:
+  linear-gradient(180deg,rgba(2,10,17,.12) 0%,rgba(2,10,17,.25) 48%,rgba(2,10,17,.62) 100%),
+  url("https://progameguides.com/wp-content/uploads/2025/09/Featured-All-8-Fishes-in-Crystal-Cove-100-Bestiary-%E2%80%93-Fisch.jpg?fit=1200%2C675") center 34%/cover no-repeat;
+}
+body:after{background:linear-gradient(90deg,rgba(3,15,24,.1),transparent 45%,rgba(3,15,24,.18))}
+main{display:block}
+.pda-layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:20px;align-items:start;margin:10px 0 34px}
+.pda-rail{position:sticky;top:16px;display:flex;flex-direction:column;gap:7px;padding:16px 12px;border:1px solid rgba(151,202,226,.26);border-radius:18px;background:rgba(4,18,29,.84);box-shadow:0 18px 45px rgba(0,0,0,.3);backdrop-filter:blur(15px)}
+.pda-rail-label{padding:2px 10px 9px;color:#8de5f4;font-size:.68rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.pda-rail a{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid transparent;border-radius:10px;color:#c6d8e5;font-size:.88rem;transition:background .18s,border-color .18s,color .18s}
+.pda-rail a:hover,.pda-rail a:focus-visible{background:rgba(37,105,130,.28);border-color:rgba(126,216,237,.28);color:#fff;outline:none}
+.pda-rail a span{width:21px;text-align:center;color:#8de5f4}
+.pda-rail-note{margin:8px 7px 2px;padding:12px 10px;border-top:1px solid rgba(151,202,226,.18);color:#aebfcd;font-size:.74rem;line-height:1.5}
+.pda-content{min-width:0}
+.pda-content>.section:first-child{padding-top:12px}
+.pda-content .section{scroll-margin-top:18px}
+.pda-content .extra-tools{scroll-margin-top:18px}
+.pda-layout .book-shell{margin-top:12px}
+.pda-layout .rod-book,.pda-layout .gear-book{overflow:hidden}
+.pda-layout .extra-tools{max-width:none;padding:0;margin:28px 0}
+.pda-layout .mutation-accordion{margin-top:12px}
+.pda-layout .layout{align-items:start}
+.pda-layout .auth{position:sticky;top:16px}
+.hero{position:relative;overflow:hidden;min-height:280px;display:flex;flex-direction:column;justify-content:center;margin:24px 0 20px;padding:clamp(30px,5vw,64px);background:linear-gradient(90deg,rgba(3,15,25,.62),rgba(3,15,25,.22) 75%),linear-gradient(0deg,rgba(3,15,25,.22),transparent);border:1px solid rgba(177,224,244,.28);box-shadow:0 24px 65px rgba(0,0,0,.28)}
+.hero h1{max-width:720px;font-size:clamp(2.4rem,6vw,4.4rem)}
+.hero p{max-width:620px;font-size:1rem;color:#edf7ff;text-shadow:0 2px 12px rgba(0,0,0,.65)}
+.pda-content .head{padding-bottom:10px;border-bottom:1px solid rgba(153,202,226,.16)}
+.pda-content .paper,.pda-content .extra-panel{background:rgba(5,19,31,.79)!important}
+.pda-content .rod-book,.pda-content .gear-book{background:rgba(5,19,31,.83)!important}
+.pda-content .update-card{background:rgba(5,19,31,.79)!important}
+@media(max-width:820px){
+ .pda-layout{grid-template-columns:1fr;gap:12px}
+ .pda-rail{position:relative;top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:10px}
+ .pda-rail-label,.pda-rail-note{grid-column:1/-1}
+ .pda-rail a{justify-content:center;padding:9px 5px;font-size:.78rem;gap:6px}
+ .pda-rail a span{width:auto}
+ .pda-content>.section:first-child{padding-top:14px}
+ .pda-layout .auth{position:static}
+}
+@media(max-width:480px){
+ .hero{min-height:250px;padding:24px 18px;background:linear-gradient(90deg,rgba(3,15,25,.48),rgba(3,15,25,.18)),linear-gradient(0deg,rgba(3,15,25,.2),transparent)}
+ .hero p{font-size:.9rem}
+ .pda-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pda-rail-label,.pda-rail-note{grid-column:1/-1}
+}
+</style>
 </head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -729,7 +776,19 @@ footer{color:#b7cbd9;border-top:1px solid rgba(145,194,220,.2)}footer a{color:#8
 </div></div><div class="wrap">
 <header><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
-<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section>
+<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
+ <aside class="pda-rail" aria-label="Navegação de exploração">
+  <div class="pda-rail-label">PDA · Fisch Hub</div>
+  <a href="#novidades"><span>⌂</span> Central</a>
+  <a href="#bestiario"><span>▤</span> Bestiário</a>
+  <a href="#varas"><span>⚓</span> Arsenal de varas</a>
+  <a href="#equipamentos"><span>◇</span> Equipamentos</a>
+  <a href="#comparador"><span>⇄</span> Comparador</a>
+  <a href="#mutacoes"><span>✧</span> Mutações</a>
+  <a href="#assistente"><span>⌕</span> Assistente IA</a>
+  <div class="pda-rail-note">REGISTRO DE EXPLORAÇÃO<br>Catálogos, locais e descobertas reunidos em um só painel.</div>
+ </aside>
+ <div class="pda-content">
 
 <section class="section" id="novidades">
 <div class="head"><h2>Nova atualização</h2><p>Novidades sem retirar nada do Bestiário.</p></div>
@@ -808,7 +867,8 @@ footer{color:#b7cbd9;border-top:1px solid rgba(145,194,220,.2)}footer a{color:#8
 <div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fisch Wiki e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fisch Wiki + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
 <aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><input id="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
 </div></section>
-</main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fisch.wiki/" target="_blank" rel="noopener">Fisch Wiki ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
+</div>
+</div></main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fisch.wiki/" target="_blank" rel="noopener">Fisch Wiki ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
 </div>
 <script>
 
