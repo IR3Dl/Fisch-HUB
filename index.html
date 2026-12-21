@@ -2127,9 +2127,29 @@ function renderRodCatalog(){
  const q=$("rodSearch").value.trim().toLowerCase();
  const items=(rodCache||[]).filter(r=>(rodMode==="level"?!!r.levelInfo:r.limited===(rodMode==="limited"))&&(r.name+" "+r.location+" "+r.requirements+" "+r.price).toLowerCase().includes(q));
  $("rodTotal").textContent=items.length+(rodMode==="level"?" varas com requisito de nível":" varas nesta categoria");
- $("rodGrid").innerHTML=items.length?items.map((r,i)=>'<button class="rod-card '+(selectedRod?.name===r.name?'active':'')+'" data-rod-index="'+i+'">'+(r.image?'<img loading="lazy" src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'" onerror="this.style.display=\'none\'">':'<span class="rod-icon">🎣</span>')+'<strong>'+rodEsc(r.name)+'</strong><small>'+(r.levelInfo?'Nível '+rodEsc(r.levelInfo):rodEsc(r.location))+'</small></button>').join(""):'<div class="rod-empty">Nenhuma vara encontrada nesta categoria.</div>';
+ $("rodGrid").innerHTML=items.length?items.map((r,i)=>'<button class="rod-card '+(selectedRod?.name===r.name?'active':'')+'" data-rod-index="'+i+'">'+(r.image?'<img loading="lazy" src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="rod-icon" hidden>🎣</span>':'<span class="rod-icon" data-rod-image-name="'+rodEsc(r.name)+'">🎣</span>')+'<strong>'+rodEsc(r.name)+'</strong><small>'+(r.levelInfo?'Nível '+rodEsc(r.levelInfo):rodEsc(r.location))+'</small></button>').join(""):'<div class="rod-empty">Nenhuma vara encontrada nesta categoria.</div>';
  window.currentRodItems=items;
  $("rodGrid").insertAdjacentHTML("beforeend",'<div class="hub-wiki-category-link"><a href="'+ROD_WIKI+'" target="_blank" rel="noopener">Abrir todas as varas na Fischipedia ↗</a></div>');
+ queueMissingRodImages();
+}
+const rodImageRequests=new Map();
+async function fillMissingRodImage(card){
+ const placeholder=card.querySelector(".rod-icon[data-rod-image-name]");if(!placeholder)return;
+ const name=placeholder.dataset.rodImageName,key=normalizeSearchText(name);
+ let request=rodImageRequests.get(key);
+ if(!request){request=fetchWikiItemImage(name).catch(()=> "");rodImageRequests.set(key,request);}
+ const src=await request;if(!src||!document.body.contains(card))return;
+ const current=card.querySelector(".rod-icon[data-rod-image-name]");if(!current||current.dataset.rodImageName!==name)return;
+ const img=document.createElement("img");img.loading="lazy";img.alt=name;img.src=src;
+ img.onerror=()=>{img.hidden=true;const fallback=document.createElement("span");fallback.className="rod-icon";fallback.textContent="🎣";img.after(fallback);};
+ current.replaceWith(img);
+}
+function queueMissingRodImages(){
+ const cards=[...$("rodGrid").querySelectorAll(".rod-card")].filter(card=>card.querySelector(".rod-icon[data-rod-image-name]"));
+ if(!cards.length)return;
+ if(typeof IntersectionObserver==="undefined"){cards.slice(0,10).forEach(card=>fillMissingRodImage(card));return;}
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);fillMissingRodImage(entry.target);}},{rootMargin:"450px"});
+ cards.forEach(card=>observer.observe(card));
 }
 let rodEnchantRequest=0;
 function extractRodEnchantRecommendations(html){
