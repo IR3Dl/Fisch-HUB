@@ -2220,12 +2220,12 @@ const oceanAudioToggle=$("oceanAudioToggle"),oceanAudioPanel=$("oceanAudioPanel"
  const oceanTrackIds=["vDj3tRUJwsY","y4DlzZ6KRYM","NAG-q24RR6s","WkR8pzQEZ3E","sMNc8EaM5v4"];
  let oceanPlayer=null,oceanReady=false,oceanStarted=false;
  const oceanPlay=$("oceanPlay"),oceanMute=$("oceanMute");
- function oceanTrackLabel(){if(!oceanReady)return;try{const d=oceanPlayer.getVideoData();oceanTrackName.textContent=d?.title||"Playlist aleatória · "+oceanTrackIds.length+" músicas";}catch(e){}}
+ function oceanTrackLabel(){if(!oceanReady)return;try{const d=oceanPlayer.getVideoData();oceanTrackName.textContent=d?.title||"Faixa da playlist · "+oceanTrackIds.length+" músicas";}catch(e){}}
  function oceanPlayLabel(){if(!oceanReady)return;oceanPlay.textContent=oceanPlayer.getPlayerState()===YT.PlayerState.PLAYING?"Pausar":"Tocar";}
  function initOceanPlayer(){
   if(oceanPlayer||!window.YT||!YT.Player)return;
   oceanPlayer=new YT.Player("oceanAudioPlayer",{width:"1",height:"1",videoId:oceanTrackIds[0],playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,enablejsapi:1,origin:location.origin},events:{
-   onReady:()=>{oceanReady=true;oceanPlayer.mute();oceanPlayer.setVolume(45);oceanPlayer.loadPlaylist(oceanTrackIds,Math.floor(Math.random()*oceanTrackIds.length),0);oceanPlayer.setLoop(true);oceanPlayer.setShuffle(true);oceanTrackLabel();oceanPlayLabel();},
+   onReady:()=>{oceanReady=true;oceanPlayer.mute();oceanPlayer.setVolume(45);oceanPlayer.loadPlaylist(oceanTrackIds,0,0);oceanPlayer.setShuffle(false);oceanPlayer.setLoop(true);oceanTrackLabel();oceanPlayLabel();},
    onStateChange:()=>{oceanTrackLabel();oceanPlayLabel();},
    onAutoplayBlocked:()=>{oceanAudioStatus.textContent="Toque em Tocar para iniciar.";},
    onError:()=>{oceanAudioStatus.textContent="Uma faixa não pôde ser reproduzida.";}
