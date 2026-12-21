@@ -2383,7 +2383,7 @@ accessories:[
 async function loadGear(cat){
  if(GEAR_STATIC[cat]&&!["harpoons","spears"].includes(cat))return await loadStaticGear(cat);
  if(gearCache[cat])return gearCache[cat];
-  let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
+  let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){if(["harpoons","spears"].includes(cat))return await loadStaticGear(cat);throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,items=[],seen=new Set();let heading="Catálogo geral";
  for(const node of [...root.querySelectorAll("h2,h3,h4,table")]){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
