@@ -840,13 +840,12 @@ function plainCell(el){return (el?.textContent||"").replace(/\[edit\]/gi,"").rep
 async function fetchFullBestiary(){
  if(bestiaryCache)return bestiaryCache;if(bestiaryLoadPromise)return bestiaryLoadPromise;
  bestiaryLoadPromise=(async()=>{
-  const json=await fetchWikiPage("Bestiary");
-  const html=json.html;
+  const json=await fetchWikiPage("Bestiary"),html=json.html;
   if(!html)throw Error("A Wiki não entregou o conteúdo do Bestiário.");
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,rows=[];
   let currentRarity="Unknown",currentSection="";
   const knownPlaces=[...Object.keys(LOCATION_ALIASES),...Object.values(LOCATION_ALIASES).flat()];
-  const nodes=[...root.querySelectorAll("h2,h3,h4,table")].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+  const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
   for(const node of nodes){
    if(/^H[234]$/.test(node.tagName)){
     const heading=plainCell(node).replace(/\s*\[edit\].*$/i,"").trim();
@@ -857,66 +856,67 @@ async function fetchFullBestiary(){
    }
    const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
    let headerRow=-1,headers=[];
-   for(let ri=0;ri<Math.min(4,trs.length);ri++){
-    const candidate=[...trs[ri].querySelectorAll("th,td")].map(x=>plainCell(x).toLowerCase());
+   for(let ri=0;ri<Math.min(5,trs.length);ri++){
+    const candidate=[...trs[ri].querySelectorAll("th,td")].map(x=>plainCell(x).toLowerCase().replace(/:$/,""));
     if(candidate.some(x=>/^(name|fish name)$/.test(x))){headerRow=ri;headers=candidate;break;}
    }
    if(headerRow<0)continue;
    const ni=headers.findIndex(x=>/^(name|fish name)$/.test(x));
-   const li=headers.findIndex(x=>/^locations?$/.test(x));
-   const bi=headers.findIndex(x=>/^(bait|obtainment|preferred bait)$/.test(x));
-   const pi=headers.findIndex(x=>/preference|condition|weather|season|time/.test(x));
-   const wi=headers.findIndex(x=>/weight|average kg|average weight|max kg/.test(x));
-   const di=headers.findIndex(x=>/description/.test(x));
-   const ai=headers.findIndex(x=>/appearance|image|picture/.test(x));
-   const ti=headers.findIndex(x=>/catchable tools?|obtainable tools?|tools|method|catch method/.test(x));
+   const index=patterns=>headers.findIndex(x=>patterns.test(x));
+   const li=index(/^locations?$/),bi=index(/^(bait|obtainment|preferred bait)$/),pi=index(/preference|condition|weather|season|time/),wi=index(/weight|average kg|average weight|max kg/),di=index(/description/),ai=index(/appearance|image|picture/),ti=index(/catchable tools?|obtainable tools?|tools|method|catch method/),ri=index(/^rarity$/);
    for(const tr of trs.slice(headerRow+1)){
     const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=ni)continue;
     const name=plainCell(cells[ni]);if(!name||/^(name|fish name)$/i.test(name))continue;
     const loc=(li>=0?plainCell(cells[li]):"")||currentSection;
-    const imgEl=(ai>=0?cells[ai]?.querySelector("img"):null)||tr.querySelector("img");
+    const imageCell=ai>=0?cells[ai]:null,imgEl=imageCell?.querySelector("img")||tr.querySelector("img");
     let image=imgEl?.getAttribute("data-src")||imgEl?.getAttribute("src")||"";
     if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
-    const rarity=currentRarity;
-    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",weight:wi>=0?plainCell(cells[wi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):"",isLimited:rarity==="Limited"});
+    const rarity=(ri>=0?plainCell(cells[ri]):"")||currentRarity;
+    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",weight:wi>=0?plainCell(cells[wi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):"",isLimited:/^limited$/i.test(rarity)});
    }
   }
   if(!rows.length)throw Error("Não consegui reconhecer as tabelas do Bestiário na Fisch Wiki. Use o link oficial desta ilha abaixo.");
-  const seen=new Set();bestiaryCache=rows.filter(x=>{const k=x.name+"|"+x.location+"|"+x.rarity;if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
+  const seen=new Set();bestiaryCache=rows.filter(x=>{const k=(x.name+"|"+x.location+"|"+x.rarity).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
  })().finally(()=>{bestiaryLoadPromise=null;});
  return bestiaryLoadPromise;
-}async function fetchLocationBestiary(location){
+}
+async function fetchLocationBestiary(location){
  const data=await fetchWikiPage(location),html=data.html||(typeof data?.parse?.text==="string"?data.parse.text:data?.parse?.text?.["*"]);
  if(!html)throw Error("A página da ilha não trouxe o Bestiário.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,rows=[];
- let rarity="Unknown",insideBestiary=false;
+ let rarity="Unknown",insideBestiary=false,seenBestiary=false;
  const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
  for(const node of nodes){
   if(/^H[234]$/.test(node.tagName)){
    const h=plainCell(node).replace(/\s*\[edit\].*$/i,"").trim();
-   if(/^bestiary$/i.test(h)){insideBestiary=true;rarity="Unknown";continue;}
-   if(insideBestiary&&/^(trash|common|uncommon|unusual|rare|legendary|mythical|exotic|secret|limited|extinct|apex|nuclear|special|divine secret)$/i.test(h)){rarity=h;continue;}
-   if(insideBestiary&&/^(notes|trivia|gallery|mutations|obtainment|overview|changelogs)$/i.test(h)){insideBestiary=false;continue;}
+   if(/^bestiary$/i.test(h)){insideBestiary=true;seenBestiary=true;rarity="Unknown";continue;}
+   if(insideBestiary&&RARITY_ORDER.some(x=>x.toLowerCase()===h.toLowerCase())){rarity=h;continue;}
+   if(insideBestiary&&/^(notes|trivia|gallery|mutations|obtainment|overview|changelogs|references)$/i.test(h)){insideBestiary=false;continue;}
+   if(insideBestiary&&/^h[23]$/i.test(node.tagName))insideBestiary=false;
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
   let hr=-1,heads=[];
-  for(let k=0;k<Math.min(4,trs.length);k++){
-   const candidate=[...trs[k].querySelectorAll("th,td")].map(c=>plainCell(c).toLowerCase());
+  for(let k=0;k<Math.min(5,trs.length);k++){
+   const candidate=[...trs[k].querySelectorAll("th,td")].map(c=>plainCell(c).toLowerCase().replace(/:$/,""));
    if(candidate.some(x=>/^(fish name|name)$/.test(x))){hr=k;heads=candidate;break;}
   }
   if(hr<0)continue;
-  const ni=heads.findIndex(x=>/^(fish name|name)$/.test(x)),ri=heads.findIndex(x=>/^rarity$/.test(x)),bi=heads.findIndex(x=>/^(bait|preferred bait)$/.test(x)),ti=heads.findIndex(x=>/^(time|weather|season)$/.test(x));
-  const ai=heads.findIndex(x=>/appearance|image/.test(x));
+  const ni=heads.findIndex(x=>/^(fish name|name)$/.test(x)),ri=heads.findIndex(x=>/^rarity$/.test(x)),bi=heads.findIndex(x=>/^(bait|preferred bait|obtainment)$/.test(x)),ai=heads.findIndex(x=>/appearance|image|picture/.test(x)),li=heads.findIndex(x=>/^locations?$/.test(x));
+  // Ignore ordinary location tables. Accept tables explicitly inside Bestiary,
+  // or unmistakable fish tables carrying a Rarity column.
+  if(!insideBestiary&&!(ri>=0&&/fish name/i.test(heads.join(" "))))continue;
   for(const tr of trs.slice(hr+1)){
    const cells=[...tr.querySelectorAll("th,td")],name=plainCell(cells[ni]);
    if(!name||/^(fish name|name)$/i.test(name))continue;
    const img=(ai>=0?cells[ai]?.querySelector("img"):null)||tr.querySelector("img");
    let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
    if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
-   rows.push({name,location,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:ti>=0?plainCell(cells[ti]):"Not specified",weight:"Not specified",description:"",rarity:ri>=0?plainCell(cells[ri]):rarity,image,catchTools:"",isLimited:(ri>=0?plainCell(cells[ri]):rarity)==="Limited"});
+   const fishRarity=(ri>=0?plainCell(cells[ri]):"")||rarity;
+   rows.push({name,location:(li>=0?plainCell(cells[li]):"")||location,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:"Not specified",weight:"Not specified",description:"",rarity:fishRarity,image,catchTools:"",isLimited:/^limited$/i.test(fishRarity)});
   }
  }
+ if(!rows.length&&!seenBestiary)throw Error("A página não apresentou uma seção Bestiary reconhecível.");
  return rows;
 }
 function locationMatches(fish,loc){
