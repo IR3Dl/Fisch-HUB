@@ -1510,6 +1510,8 @@ $("fishFilter").addEventListener("input",()=>{
    if(!bestiaryCache.some(f=>normalizeSearchText(f.name)===key))bestiaryCache.push(found);
    const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
    const tab=locations.find(loc=>locationMatches(found,loc))||"All";
+   fishMode=found.isLimited||found.rarity==="Limited"?"limited":"permanent";
+   document.querySelectorAll(".fish-mode").forEach(button=>button.classList.toggle("active",button.dataset.mode===fishMode));
    $("fishFilter").value=found.name;
    await setBestiaryLocation(tab);
    renderBestiaryFish();
