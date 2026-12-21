@@ -799,20 +799,23 @@ main{display:block}
 @media(max-width:680px){.compare-passives-grid{grid-template-columns:1fr}}
 </style>
 <style>
-#encantamentos .enchant-panel{background:rgba(4,18,29,.48)!important;border:1px solid rgba(169,218,238,.18)!important;border-radius:16px;padding:16px!important;backdrop-filter:blur(5px)}
-.enchant-tabs,.enchant-relic-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
-.enchant-tab,.enchant-relic-tab{border:1px solid rgba(151,215,238,.25);border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.06);color:#e8f6fb;font-weight:750;cursor:pointer}
-.enchant-tab.active,.enchant-relic-tab.active{background:rgba(63,157,180,.25);border-color:#79c8d7;color:#fff}
-.enchant-controls{margin:10px 0}
+#encantamentos .enchant-panel{background:rgba(4,18,29,.42)!important;border:1px solid rgba(169,218,238,.18)!important;border-radius:16px;padding:16px!important;backdrop-filter:blur(5px)}
+#encantamentos .enchant-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#encantamentos #enchantSearch{width:100%;box-sizing:border-box}
+.enchant-filters{display:flex;gap:7px;flex-wrap:wrap}
+.enchant-filter{border:1px solid rgba(151,215,238,.23);border-radius:999px;padding:7px 11px;background:rgba(255,255,255,.045);color:#d9edf2;font-size:.76rem;font-weight:700;cursor:pointer}
+.enchant-filter.active{background:rgba(63,157,180,.25);border-color:#79c8d7;color:#fff}
+.enchant-results-meta{margin:12px 0 9px;color:#96b7c2;font-size:.75rem}
 .enchant-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.enchant-group-heading{grid-column:1/-1;margin:12px 0 0;color:#a9dce6;font-size:.88rem;font-weight:800}
 .enchant-entry{padding:13px 14px;border:1px solid rgba(151,215,238,.2);border-radius:12px;background:rgba(5,20,31,.42);color:#e8f4f7}
-.enchant-entry h4{margin:0 0 7px;color:#b9e8ee;font-size:1rem}
-.enchant-entry p{margin:0;color:#d2e0e6;font-size:.86rem;line-height:1.55;white-space:pre-line}
-.enchant-entry small{display:block;margin-top:8px;color:#91b5c2;font-size:.72rem}
-.enchant-source-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.enchant-source-links a{color:#9fe1f0;text-decoration:underline;font-size:.8rem}
-#encantamentos .extra-head{background:transparent!important}
-@media(max-width:600px){#encantamentos .enchant-panel{padding:12px!important}.enchant-tab{font-size:.78rem;padding:8px 10px}}
+.enchant-entry h4{margin:0 0 7px;color:#c6edf2;font-size:.98rem}
+.enchant-entry p{margin:0;color:#d2e0e6;font-size:.84rem;line-height:1.55;white-space:pre-line}
+.enchant-entry small{display:block;margin-top:8px;color:#91b5c2;font-size:.73rem;line-height:1.5}
+.enchant-entry .enchant-recipe{color:#f0d49b}
+.enchant-source-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.enchant-source-links a{color:#9fe1f0;text-decoration:underline;font-size:.78rem}
+@media(max-width:600px){#encantamentos .enchant-panel{padding:12px!important}.enchant-filter{font-size:.72rem;padding:7px 9px}}
 </style>
 <style>
 .rod-enchants{margin:16px 0;padding:14px;border:1px solid rgba(123,195,211,.24);border-radius:13px;background:rgba(6,25,37,.42)}
@@ -1010,19 +1013,25 @@ main{display:block}
 </details>
 
 <section class="extra-tools" id="encantamentos">
- <div class="extra-head"><h2>Encantamentos</h2><p>Consulte os efeitos por tipo de relíquia. As informações são extraídas da Fischipedia, sem completar dados ausentes por suposição.</p></div>
+ <div class="extra-head"><h2>Encantamentos</h2><p>Todos os encantamentos em um só catálogo, organizados pela relíquia que os concede. Pesquise pelo nome em português ou inglês.</p></div>
  <div class="extra-panel enchant-panel">
-  <div class="enchant-tabs" role="group" aria-label="Tipo de encantamento">
-   <button type="button" class="enchant-tab active" data-enchant-group="permanent">Relíquias permanentes</button>
-   <button type="button" class="enchant-tab" data-enchant-group="limited">Relíquias limitadas</button>
-   <button type="button" class="enchant-tab" data-enchant-group="sovereign">Sovereign / Power Burst</button>
+  <div class="enchant-toolbar">
+   <input class="extra-search" id="enchantSearch" type="search" autocomplete="off" placeholder="Buscar encantamento… (ex.: Imortal, Immortal, Sovereign)">
+   <div class="enchant-filters" id="enchantFilters" role="group" aria-label="Filtrar encantamentos">
+    <button type="button" class="enchant-filter active" data-enchant-filter="all">Todos</button>
+    <button type="button" class="enchant-filter" data-enchant-filter="permanent">Normais</button>
+    <button type="button" class="enchant-filter" data-enchant-filter="exalted">Exaltados</button>
+    <button type="button" class="enchant-filter" data-enchant-filter="cosmic">Cósmicos</button>
+    <button type="button" class="enchant-filter" data-enchant-filter="sovereign">Sovereign</button>
+    <button type="button" class="enchant-filter" data-enchant-filter="limited">Limitados</button>
+    <button type="button" class="enchant-filter" data-enchant-filter="quest">Missões</button>
+   </div>
   </div>
-  <div class="enchant-controls"><input class="extra-search" id="enchantSearch" type="search" placeholder="Pesquisar encantamento ou efeito…"></div>
-  <div class="enchant-relic-tabs" id="enchantRelicTabs"></div>
-  <div class="enchant-list" id="enchantList"><div class="extra-empty">Preparando o catálogo de encantamentos…</div></div>
+  <div class="enchant-results-meta" id="enchantResultsMeta">Carregando catálogo…</div>
+  <div class="enchant-list" id="enchantList"><div class="extra-empty">Consultando a Fischipedia…</div></div>
   <div class="enchant-source-links" id="enchantSources"></div>
  </div>
-</section>
+</section>>
 
 </div>
 </div></main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fischipedia.org/" target="_blank" rel="noopener">Fischipedia ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
@@ -2774,85 +2783,165 @@ chooseGear("boats");
 
 <script>
 (()=>{
- const byId=id=>document.getElementById(id);
- const groups={
-  permanent:[
-   {label:"Relíquia Encantada",page:"Enchantments",filter:"regular"},
-   {label:"Relíquia Exaltada",page:"Enchantments",filter:"exalted"},
-   {label:"Relíquia Cósmica",page:"Cosmic Relic",filter:"all"},
-   {label:"Relíquia Retorcida",page:"Twisted Relic",filter:"all"},
-  ],
-  limited:[
-   {label:"Encantamentos de relíquias limitadas",page:"Sovereign Relic",filter:"limited"}
-  ],
-  sovereign:[
-   {label:"Combinações Power Burst",page:"Sovereign Relic",filter:"all"}
-  ]
+ const $=id=>document.getElementById(id),wiki="https://fischipedia.org/wiki/";
+ const sources=[
+  {page:"Enchantments",url:"Enchantments"},
+  {page:"Cosmic Relic",url:"Cosmic_Relic"},
+  {page:"Sovereign Relic",url:"Sovereign_Relic"},
+  {page:"Song of the Deep",url:"Song_of_the_Deep"},
+  {page:"Invincible Relic",url:"Invincible_Relic"}
+ ];
+ const aliases={
+  "Anomalous":["Anômalo","Anomala","Anomalo"],
+  "Herculean":["Hercúleo","Herculeo"],
+  "Immortal":["Imortal"],
+  "Mystical":["Místico","Mistico"],
+  "Sea Overlord":["Senhor dos Mares","Dominador dos Mares"],
+  "Quantum":["Quântico","Quantico"],
+  "Piercing":["Perfurante"],
+  "Steady":["Estável","Estavel"],
+  "Lucky":["Sortudo"],
+  "Divine":["Divino"],
+  "Resilient":["Resiliente"],
+  "Controlled":["Controlado"],
+  "Unbreakable":["Inquebrável","Inquebravel"],
+  "Sea King":["Rei do Mar"],
+  "Abyssal":["Abissal"],
+  "Quality":["Qualidade"],
+  "Hasty":["Apressado","Rapido"],
+  "Swift":["Veloz"],
+  "Scrapper":["Sucateiro"],
+  "Mutated":["Mutado"],
+  "Wormhole":["Buraco de Minhoca"],
+  "Storming":["Tempestuoso"],
+  "Breezed":["Ventoso"],
+  "Blessed":["Abençoado"],
+  "Ghastly":["Fantasmagorico"],
+  "Noir":["Sombrio"],
+  "Hexed":["Enfeiticado"],
+  "Greedy":["Ganancioso"],
+  "Ferocious":["Feroz"],
+  "Scavenger":["Catador"],
+  "Blessed Song":["Canção Abençoada","Cancao Abençoada"],
+  "Sanctified":["Santificado"],
+  "Unshakeable":["Inabalável","Inabalavel"],
+  "Twisted":["Retorcido"],
+  "Steady Crown":["Coroa Estável","Coroa Estavel"],
+  "Glimmering Crown":["Coroa Cintilante"],
+  "Stonewake Crown":["Coroa Stonewake"],
+  "Immortal Might":["Poder Imortal"],
+  "Swift Might":["Poder Veloz"],
+  "Magnitude Might":["Poder Magnitude"],
+  "Menacing Spirit":["Espírito Ameaçador","Espirito Ameacador"],
+  "Starforged Spirit":["Espírito Forjado nas Estrelas","Espirito Forjado nas Estrelas"],
+  "Propensity Spirit":["Espírito Propenso","Espirito Propenso"],
+  "Cupid":["Cupido"],
+  "Eerie":["Sinistro"],
+  "Festive":["Festivo"],
+  "Frightful":["Assustador"],
+  "Santa":["Papai Noel"],
+  "Spooky":["Arrepiante"],
+  "Valentine's":["Dia dos Namorados"]
  };
- const wiki="https://fischipedia.org/wiki/";
- const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let activeGroup="permanent",activeIndex=0,cache={};
- const pageUrl=p=>wiki+encodeURIComponent(p.replace(/ /g,"_"));
- function getSection(table){
-  let el=table.previousElementSibling;
-  while(el){
-   const heading=/^H[1-6]$/.test(el.tagName)?el:el.matches?.(".mw-heading")?el.querySelector("h1,h2,h3,h4,h5,h6"):el.querySelector?.(".mw-heading h1,.mw-heading h2,.mw-heading h3,.mw-heading h4,.mw-heading h5,.mw-heading h6");
-   if(heading)return heading.textContent.trim();
-   el=el.previousElementSibling;
-  }
-  return table.querySelector("caption")?.textContent?.trim()||"Encantamentos";
+ const normalize=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let catalog=[],filter="all",loaded=false,loadedPages=[];
+ function distance(a,b){
+  if(Math.abs(a.length-b.length)>2)return 99;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const row=[i];for(let j=1;j<=b.length;j++)row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=row;}
+  return prev[b.length];
  }
- function parseTables(html,filter){
+ function getCategory(section,page){
+  const h=section.toLowerCase();
+  if(page==="Sovereign Relic"){
+   if(/limited relic/.test(h))return "limited";
+   if(/quest relic/.test(h))return "quest";
+   if(/pillar|sovereign/.test(h))return "sovereign";
+  }
+  if(/exalted/.test(h))return "exalted";
+  if(/cosmic/.test(h)||page==="Cosmic Relic")return "cosmic";
+  if(/sovereign|crown|might|spirit/.test(h))return "sovereign";
+  if(/song of the deep|invincible/.test(h)||page==="Song of the Deep"||page==="Invincible Relic")return "quest";
+  return "permanent";
+ }
+ function recipeFor(category,section,relic){
+  const h=section.toLowerCase();
+  if(category==="sovereign"){
+   if(/3 pillars|three pillars|3 pillar/.test(h))return "Combinação: Enchant Relic + Exalted Relic + Cosmic Relic + Sovereign Relic. Ative os três pilares durante o Power Burst.";
+   if(/2 pillars|two pillars|2 pillar/.test(h))return "Combinação: Enchant Relic + Exalted Relic + Sovereign Relic. Ative dois pilares durante o Power Burst.";
+   return "Combinação: Enchant Relic + Sovereign Relic. Ative o primeiro pilar durante o Power Burst.";
+  }
+  if(category==="limited"||category==="quest"){
+   return "Relíquia secundária necessária: "+(relic||"verifique a ficha da Sovereign Relic")+". Requer Keeper's Level 4 ou superior e uso junto de uma Sovereign Relic.";
+  }
+  return "";
+ }
+ function parsePage(html,page){
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,out=[];
-  for(const table of root.querySelectorAll("table")){
-   const rows=[...table.querySelectorAll("tr")];if(rows.length<2)continue;
-   const header=[...rows[0].querySelectorAll("th,td")].map(x=>x.textContent.trim());
-   const nameIdx=header.findIndex(x=>/name|enchant|encantamento/i.test(x));
-   const effectIdx=header.findIndex(x=>/effect|description|details|efeito/i.test(x));
-   const relicIdx=header.findIndex(x=>/relic needed|required relic|relic/i.test(x));
+  let section=page==="Cosmic Relic"?"Cosmic Enchantments":page;
+  const nodes=[...root.querySelectorAll("h2,h3,h4,h5,h6,table")];
+  for(const node of nodes){
+   if(/^H[2-6]$/.test(node.tagName)){section=(node.textContent||"").replace(/\[edit\]/gi,"").trim()||section;continue;}
+   const rows=[...node.querySelectorAll("tr")];if(rows.length<2)continue;
+   let headerRow=rows.find(r=>r.querySelectorAll("th").length>=2)||rows[0];
+   let headers=[...headerRow.querySelectorAll("th,td")].map(c=>c.innerText.trim().toLowerCase());
+   const nameIdx=headers.findIndex(x=>/^(name|enchant|enchantment|enchants|encantamento)$/i.test(x)||/enchant(ment)? name/.test(x));
+   const effectIdx=headers.findIndex(x=>/effect|effects|description|details|efeito/.test(x));
+   const relicIdx=headers.findIndex(x=>/relic needed|required relic|relic required|relic/.test(x));
    if(nameIdx<0||effectIdx<0)continue;
-   const section=getSection(table).toLowerCase();
-   if(filter==="regular"&&!/regular|normal|standard/i.test(section))continue;
-   if(filter==="exalted"&&!/exalted/i.test(section))continue;
-   if(filter==="limited"&&!/limited relic enchantments/i.test(section))continue;
-   for(const row of rows.slice(1)){
-    const cells=[...row.querySelectorAll("th,td")].map(x=>x.innerText.trim());
+   const category=getCategory(section,page);
+   for(const row of rows){if(row===headerRow)continue;
+    const cells=[...row.querySelectorAll("th,td")].map(c=>c.innerText.trim());
     if(cells.length<=Math.max(nameIdx,effectIdx))continue;
     const name=cells[nameIdx],effect=cells[effectIdx],relic=relicIdx>=0?cells[relicIdx]:"";
-    if(!name||!effect||/^(name|enchant)$/i.test(name))continue;
-    out.push({name,effect,relic,section});
+    if(!name||!effect||/^(name|enchant|enchantment)$/i.test(name))continue;
+    out.push({name,effect,relic,section,category,page,recipe:recipeFor(category,section,relic)});
    }
   }
-  const seen=new Set();return out.filter(x=>{const k=x.name.toLowerCase()+"|"+x.effect.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
+  return out;
  }
  function render(){
-  const items=groups[activeGroup],selected=items[activeIndex]||items[0],q=byId("enchantSearch").value.trim().toLowerCase();
-  byId("enchantRelicTabs").innerHTML=items.map((x,i)=>'<button type="button" class="enchant-relic-tab '+(i===activeIndex?"active":"")+'" data-enchant-index="'+i+'">'+esc(x.label)+'</button>').join("");
-  const key=selected.page+"|"+selected.filter,entries=cache[key]||[];
-  const filtered=entries.filter(x=>(x.name+" "+x.effect+" "+x.section).toLowerCase().includes(q));
-  byId("enchantList").innerHTML=filtered.length?filtered.map(x=>'<article class="enchant-entry"><h4>'+esc(x.name)+'</h4><p>'+esc(x.effect)+'</p>'+(x.relic?'<small>Relíquia necessária: '+esc(x.relic)+'</small>':'<small>'+esc(x.section)+'</small>')+'</article>').join(""):'<div class="extra-empty">'+(cache[key]?"Nenhuma tabela reconhecível com encantamentos foi encontrada nesta página. Consulte a fonte oficial abaixo.":"Consultando a Fischipedia…")+'</div>';
-  const pages=[...new Set(items.map(x=>x.page))];
-  byId("enchantSources").innerHTML=pages.map(p=>'<a href="'+pageUrl(p)+'" target="_blank" rel="noopener">Abrir '+esc(p)+' na Fischipedia ↗</a>').join("");
+  const q=normalize($("enchantSearch").value),matched=catalog.filter(item=>{
+   if(filter!=="all"&&item.category!==filter)return false;
+   if(!q)return true;
+   const terms=[item.name,...(aliases[item.name]||[])].map(normalize);
+   return terms.some(term=>term.includes(q)||q.includes(term)||(q.length>=4&&distance(q,term)<= (q.length>=9?2:1)));
+  });
+  const order=["permanent","exalted","cosmic","sovereign","limited","quest"];
+  const labels={permanent:"Encantamentos normais",exalted:"Encantamentos da Relíquia Exaltada",cosmic:"Encantamentos da Relíquia Cósmica",sovereign:"Encantamentos da Sovereign Relic",limited:"Encantamentos de relíquias limitadas",quest:"Encantamentos de relíquias de missão"};
+  const chunks=[];
+  for(const cat of order){const items=matched.filter(x=>x.category===cat);if(!items.length)continue;
+   chunks.push('<h3 class="enchant-group-heading">'+labels[cat]+'</h3>');
+   chunks.push(items.map(x=>'<article class="enchant-entry"><h4>'+esc(x.name)+'</h4><p>'+esc(x.effect)+'</p>'+(x.relic?'<small>Relíquia exigida: '+esc(x.relic)+'</small>':'')+(x.recipe?'<small class="enchant-recipe">'+esc(x.recipe)+'</small>':'')+'<small>Fonte: <a href="'+wiki+encodeURIComponent(x.page.replace(/ /g,"_"))+'" target="_blank" rel="noopener">'+esc(x.page)+'</a> · '+esc(x.section)+'</small></article>').join(""));
+  }
+  $("enchantList").innerHTML=chunks.length?chunks.join(""):'<div class="extra-empty">'+(loaded?"Nenhum encantamento encontrado. Confira a escrita ou limpe o filtro.":"Carregando encantamentos…")+'</div>';
+  $("enchantResultsMeta").textContent=q?matched.length+" encantamento(s) encontrado(s) pelo nome.":matched.length+" encantamento(s) no catálogo.";
  }
- async function loadSelected(){
-  const selected=groups[activeGroup][activeIndex]||groups[activeGroup][0],key=selected.page+"|"+selected.filter;
-  render();if(cache[key])return;
-  try{
-   const data=await fetchWikiPage(selected.page);
-   cache[key]=parseTables(data.html,selected.filter);
-  }catch(e){cache[key]=[];}
+ async function loadCatalog(){
+  $("enchantList").innerHTML='<div class="extra-empty">Carregando encantamentos da Fischipedia…</div>';
+  const results=await Promise.allSettled(sources.map(async source=>({source,data:await fetchWikiPage(source.page)})));
+  catalog=[];
+  for(let i=0;i<results.length;i++){
+   const result=results[i];if(result.status!=="fulfilled")continue;
+   loadedPages.push(result.value.source.page);
+   catalog.push(...parsePage(result.value.data.html,result.value.source.page));
+  }
+  const seen=new Set();
+  catalog=catalog.filter(x=>{if(/twisted relic/i.test(x.relic))return false;const key=normalize(x.name)+"|"+normalize(x.effect)+"|"+x.category+"|"+normalize(x.relic);if(seen.has(key))return false;seen.add(key);return true;});
+  loaded=true;
+  $("enchantSources").innerHTML=sources.map(x=>'<a href="'+wiki+encodeURIComponent(x.url)+'" target="_blank" rel="noopener">'+esc(x.page)+' na Fischipedia ↗</a>').join("");
   render();
+  $("enchantResultsMeta").textContent=catalog.length+" encantamento(s) lidos de "+loadedPages.length+"/"+sources.length+" páginas da Fischipedia.";
  }
- document.querySelectorAll("[data-enchant-group]").forEach(btn=>btn.addEventListener("click",()=>{
-  activeGroup=btn.dataset.enchantGroup;activeIndex=0;
-  document.querySelectorAll("[data-enchant-group]").forEach(x=>x.classList.toggle("active",x===btn));loadSelected();
- }));
- byId("enchantRelicTabs").addEventListener("click",e=>{
-  const btn=e.target.closest("[data-enchant-index]");if(!btn)return;
-  activeIndex=Number(btn.dataset.enchantIndex);loadSelected();
+ $("enchantSearch").addEventListener("input",render);
+ $("enchantFilters").addEventListener("click",e=>{
+  const button=e.target.closest("[data-enchant-filter]");if(!button)return;
+  filter=button.dataset.enchantFilter;
+  document.querySelectorAll("[data-enchant-filter]").forEach(x=>x.classList.toggle("active",x===button));
+  render();
  });
- byId("enchantSearch").addEventListener("input",render);
- loadSelected();
+ loadCatalog();
 })();
 </script>
 <script>
