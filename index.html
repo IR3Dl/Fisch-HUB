@@ -610,159 +610,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .extra-source{display:block;margin-top:12px;font-size:.76rem;color:var(--accent,#70d9cc)}
 @media(max-width:600px){.extra-tools{padding:0 14px}.extra-panel{padding:14px}.mutation-list{grid-template-columns:1fr}.extra-controls>*{width:100%}}
 
-/* ===== Fisch Hub · redesign de leitura e navegação ===== */
-:root{
- color-scheme:dark;
- --bg:#071820;--paper:#102832;--ink:#f1f8f8;--muted:#b5cbd0;--line:#31515b;
- --teal:#63dfca;--teal2:#173e43;--gold:#f0c978;--shadow:0 16px 42px #020b10a8;
- --panel:#112e38;--panel-soft:#163943;--focus:#8af0df;
-}
-html{scroll-padding-top:88px}
-body{background:radial-gradient(ellipse at 50% -12%,#164451 0,transparent 43%),linear-gradient(180deg,#081b24 0%,#0a2029 54%,#071820 100%);color:var(--ink);font-size:15px;line-height:1.6}
-body:before{opacity:.24}
-.wrap{width:min(1160px,calc(100% - 38px))}
-header{position:sticky;top:0;z-index:50;height:auto;min-height:72px;gap:18px;padding:10px 0;background:#081c24eF;border-bottom:1px solid #31515b;backdrop-filter:blur(16px)}
-.brand{font-size:1rem;color:#f5fbfb;letter-spacing:.09em}.brand .hime-mark{color:#75e5d1}
-.brand .fish{width:38px;height:29px}.brand .fish path{fill:#63dfca}
-nav{align-items:center;gap:clamp(10px,2.2vw,25px);color:#d2e5e8;font-weight:700}
-nav a{padding:8px 0;transition:color .18s ease}nav a:hover,nav a:focus-visible{color:#79ead7}
-.audio-control{border:1px solid #456a73;background:#12333d;color:#eaf8f8;border-radius:999px;padding:9px 13px}
-.hero{position:relative;isolation:isolate;overflow:hidden;margin:28px 0 22px;padding:clamp(28px,5vw,58px);border:1px solid #3c6670;border-radius:24px;background:linear-gradient(112deg,#0d303bF2 0%,#123d48e8 55%,#174b50d9 100%);box-shadow:var(--shadow)}
-.hero:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-100px;top:-150px;border:1px solid #8ce8d322;border-radius:50%;box-shadow:0 0 0 35px #8ce8d311,0 0 0 75px #8ce8d309}
-.hero .eyebrow,.hero .hero-kicker{color:#9cf2df}
-h1{color:#f5fbfa;font-size:clamp(2.35rem,6vw,4.4rem);line-height:1.04;letter-spacing:-.055em}
-h1 strong{color:#7ce8d5;text-shadow:0 4px 24px #45c9b733}
-.hero p{max-width:690px;color:#d0e4e7;font-size:1rem}
-.search{max-width:760px;gap:9px;padding:7px;background:#071d25;border:1px solid #50717a;border-radius:14px;box-shadow:0 10px 25px #03111780}
-.search input{background:transparent;color:#f5fbfb;font-size:.96rem}.search input::placeholder{color:#a9c1c7}
-.btn{background:#5bd6c2;color:#06252b;font-weight:850;border:1px solid #8af0df;box-shadow:0 5px 16px #2dc5b32b;transition:transform .18s,filter .18s}
-.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.section{padding:30px 0;scroll-margin-top:90px}
-.head{margin-bottom:18px;align-items:center}
-.head h2,.extra-head h2{font-size:clamp(1.3rem,2.5vw,1.75rem);letter-spacing:-.035em;color:#f3f9f8}
-.head p{color:#b7cbd0;font-size:.88rem}
-.paper,.fishsearch,.ask,.auth{background:linear-gradient(145deg,#14323c,#102832);border:1px solid #345660;border-radius:17px;box-shadow:0 10px 28px #020d1280}
-.update-grid{gap:14px}
-.update-card{padding:20px 22px;transition:transform .2s,border-color .2s}
-.update-card:hover{transform:translateY(-2px);border-color:#5d9a99}
-.update-card h3{color:#f2d89b;font-family:inherit;font-size:1.12rem}
-.update-card p,.update-card li{color:#c6d9dc;line-height:1.65}
-.update-kicker{color:#7ce8d5}
-.update-card a,.rod-wiki-link,.extra-source{color:#8af0df}
-.expiry{border-color:#a58b51;background:#382f1b;color:#f5dfaa}
-.bestgrid{gap:14px}.region{background:#112e38;border:1px solid #345660;border-radius:14px}
-.region summary{color:#f0f8f7;padding:17px 19px}.region summary small{color:#b9cdd1}
-.island{background:#183943;border-color:#42636a;color:#e6f3f3}.island:hover{background:#20515a;border-color:#70d6c7;color:#fff}
-.fishsearch h3,.ask h3,.auth h3{color:#f1f8f8}.fishsearch p,.ask p,.auth p{color:#bfd1d5}
-.fishsearch input,.ask textarea,.auth input,.book-search,.rod-search{background:#071c24!important;color:#f4fbfa!important;border:1px solid #45636b!important;border-radius:10px}
-input::placeholder,textarea::placeholder{color:#9eb8be!important;opacity:1}
-input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #7ce8d5;outline-offset:3px}
-.answer{background:#071d25;border:1px solid #42636c;color:#f1f8f8;border-radius:12px;line-height:1.7}
-.sources a{color:#8af0df}
-.status,.small{color:#b9cdd1}
-footer{border-color:#34535d;color:#b7cbd0}
-footer a{color:#85e7d6}
-.book-shell{border:1px solid #466872;background:#0c222b;box-shadow:var(--shadow);border-radius:16px}
-.book-side{background:linear-gradient(180deg,#102d37,#0d242d);border-color:#365761}
-.book-side-title{color:#9adfd5}
-.book-tab{color:#d9e9e9;border-radius:9px}.book-tab:hover{background:#1c4149;color:#fff}
-.book-tab.active{background:#20535a;color:#a5f5e6;box-shadow:inset 3px 0 #70e3d1}
-.book-tab.child{color:#c1d5d8}
-.book-main{background:linear-gradient(145deg,#102a34,#0d232c);color:#eff8f7}
-.book-heading{border-color:#3b5b64}.book-heading h3{font-family:inherit;color:#f4fbfa}
-.book-heading p,.book-status{color:#b7cbd0}
-.fish-mode{background:#183943;border-color:#45656d;color:#d8e9e9}
-.fish-mode.active{background:#61d8c5;border-color:#61d8c5;color:#06252a}
-.fish-grid{background:#355963;border-color:#355963;gap:1px}
-.fish-card{background:#122f39;color:#f3f9f8;transition:background .16s}
-.fish-card:hover,.fish-card.selected{background:#1c4a51;outline-color:#77e4d3}
-.fish-card strong{color:#f1f8f8}
-.fish-card small{color:#c1d4d8}
-.fish-unknown{background:#1d414a;color:#c2d9dc}
-.fish-detail{background:#14323c;border-color:#42636c;color:#eff8f7}
-.fish-detail h4{color:#f5dda5}.fish-detail p,.fish-detail dd{color:#d2e2e4}
-.fish-detail dt{color:#f1d08a}
-.recent-chip{background:#14323c;border-color:#45656d;color:#e6f3f3}
-.recent-chip:hover{background:#20515a;color:#fff}
-.rod-book{background:linear-gradient(145deg,#102e38,#0b2029);border:1px solid #456b73;border-radius:18px;box-shadow:var(--shadow)}
-.rod-intro{background:radial-gradient(ellipse at 85% 20%,#3a817877,transparent 45%),linear-gradient(115deg,#17434b,#102c36);border-color:#456b73}
-.rod-kicker{color:#f2d18b}.rod-intro h3{color:#f5e4b9;font-family:inherit}
-.rod-intro p{color:#d0e3e4}
-.rod-tab{background:#173943;border-color:#45646c;color:#e4f2f1}
-.rod-tab.active{background:#f0ce82;border-color:#f0ce82;color:#182b2d}
-.rod-total{color:#c2d5d8}
-.rod-card{background:linear-gradient(150deg,#1b4149,#122f38);border-color:#3e626a;color:#f2f9f8}
-.rod-card:hover,.rod-card.active{background:linear-gradient(150deg,#24565b,#193d45);border-color:#83e8d6}
-.rod-card strong{color:#f4fbfa!important;text-shadow:none!important}
-.rod-card small{color:#d1e4e5!important}
-.rod-detail{background:linear-gradient(160deg,#183d45,#102b34);border-color:#4a6d72;color:#f0f8f7}
-.rod-detail-head h4{color:#f5e4b9!important;text-shadow:none!important}
-.rod-location,.rod-detail-empty{color:#c6d9dc}
-.rod-stat{background:#102a33;border-color:#3e6068}.rod-stat small{color:#b9ced1}.rod-stat b{color:#f4e6c3}
-.rod-detail-section h5{color:#f0d18c}.rod-detail-section p{color:#d8e7e7}
-.rod-loading,.rod-empty{color:#c6d9dc;border-color:#4c6c72}
-.rod-wiki-link{background:#70dfcc;color:#08262c}
-.gear-book{background:linear-gradient(145deg,#102c36,#0b2029);border-color:#42646d;border-radius:18px;box-shadow:var(--shadow)}
-.gear-cover{background:radial-gradient(ellipse at 85% 15%,#387a7b88,transparent 42%),linear-gradient(120deg,#173f49,#102c36);border-color:#42646d}
-.gear-cover h3,.gear-cover strong{color:#f4e2b4}
-.gear-cover p,.gear-toolbar,.gear-summary{color:#c4d9dc}
-.gear-tab,.gear-filter{background:#173943;border:1px solid #45656d;color:#e1eeee}
-.gear-tab.active,.gear-filter.active{background:#60d7c4;color:#06262c;border-color:#60d7c4}
-.gear-search{background:#071c24;color:#f4fbfa;border-color:#45636b}
-.gear-card{background:#14343d;border-color:#3d626a;color:#f2f9f8}
-.gear-card:hover,.gear-card.active{background:#1d4b52;border-color:#7be5d4}
-.gear-card strong{color:#f2f9f8}
-.gear-detail{background:linear-gradient(160deg,#173a43,#102a33);border-color:#45666d;color:#f0f8f7}
-.gear-detail h4{color:#f4e2b4}.gear-detail-block h5{color:#f0d18c}.gear-detail-block p{color:#d7e6e7}
-.gear-wiki{background:#70dfcc;color:#08262c}
-.gear-empty,.gear-empty-list,.gear-loading{color:#c7dadd}
-.extra-tools{padding:28px 0;scroll-margin-top:90px}
-.extra-head{margin-bottom:16px}.extra-head h2{margin:0}
-.extra-head p{color:#bed1d4}
-.extra-panel{padding:20px;background:linear-gradient(145deg,#14343e,#102832);border:1px solid #3c626b;border-radius:17px;box-shadow:0 10px 28px #020d1280}
-.extra-controls{gap:10px}
-.extra-controls select,.extra-controls input,.extra-controls button{min-height:43px;border-radius:10px}
-.extra-controls select,.extra-controls input{background:#071d25!important;color:#f2f9f8!important;border:1px solid #496a72!important}
-.extra-controls button{background:#60d7c4;color:#06262c;font-weight:850}
-.extra-empty{background:#0a2029;border:1px dashed #4b7077;color:#c7dadd;border-radius:12px;padding:20px}
-.extra-table-wrap{border:1px solid #42636c;border-radius:12px;overflow:auto}
-.extra-table{width:100%;border-collapse:collapse;background:#0c242d;color:#edf7f6}
-.extra-table th{background:#1b4650;color:#f5e4b9;text-align:left;padding:12px}
-.extra-table td{padding:11px 12px;border-top:1px solid #31515b;color:#dcebec}
-.extra-table tr:nth-child(even) td{background:#112f39}
-.mutation-list{gap:12px}
-.mutation-entry{background:#0e2933;border:1px solid #3a6069;border-radius:12px;padding:15px;color:#eef7f6}
-.mutation-entry h4{color:#a0f0df!important}.mutation-entry p{color:#c8dcdf!important}
-.extra-source{color:#8af0df}
-.layout{gap:16px}
-.ask,.auth{padding:20px}
-.ask textarea{min-height:120px}
-.askrow{gap:12px}
-.askrow .btn{min-width:125px}
-.auth{align-self:start}
-.answer.show{padding:16px}
-.ocean-life{opacity:.22;pointer-events:none}
-.ocean-bubbles{opacity:.2;pointer-events:none}
-.fishing-scene{opacity:.88}
-@media(max-width:760px){
- .wrap{width:calc(100% - 24px)}
- header{gap:10px;flex-wrap:wrap;padding:10px 0}
- header nav{order:3;width:100%;overflow-x:auto;padding:2px 0 5px;justify-content:flex-start}
- .brand{font-size:.9rem}
- .hero{margin:16px 0 12px;padding:27px 20px;border-radius:18px}
- .hero p{font-size:.92rem}
- .section{padding:23px 0}
- .head{align-items:flex-start}
- .update-grid{grid-template-columns:1fr}
- .extra-panel{padding:14px}
- .rod-intro{padding:18px}.rod-boat{font-size:2.4rem}
-}
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-
-</style>
+/* ===== Crystal Cove · interface imersiva ===== */
+:root{color-scheme:dark;--bg:#07121c;--paper:rgba(9,22,34,.88);--ink:#f2f7ff;--muted:#bdc9d8;--line:rgba(151,190,220,.22);--teal:#77d8ed;--teal2:#173b50;--gold:#f0c978;--shadow:0 18px 48px rgba(0,0,0,.38);--panel:rgba(8,25,39,.9);--accent:#86e2f3}
+html{background:#06111b;scroll-padding-top:18px}
+body{background:#06111b;color:var(--ink);position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(180deg,rgba(3,12,22,.56),rgba(3,13,23,.72) 42%,rgba(3,13,23,.91)),url("https://progameguides.com/wp-content/uploads/2025/09/Featured-All-8-Fishes-in-Crystal-Cove-100-Bestiary-%E2%80%93-Fisch.jpg?fit=1200%2C675") center 35%/cover no-repeat;transform:scale(1.02)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 10%,rgba(48,119,160,.18),transparent 55%)}
+.ocean-life,.ocean-bubbles,.fishing-scene{display:none!important}
+.wrap{width:min(1160px,calc(100% - 36px))}
+header{min-height:70px;height:auto;position:relative;z-index:5;border-bottom:1px solid rgba(170,211,235,.2);background:rgba(4,15,26,.72);backdrop-filter:blur(16px)}
+.brand{color:#f4f8ff}.brand span{color:#8ce4f3}.brand .fish{filter:drop-shadow(0 0 9px rgba(90,211,235,.35))}
+nav{color:#c4d4e4}nav a:hover{color:#8ce4f3}
+.audio-control,.audio-control-wrap .audio-control{background:rgba(15,43,60,.86);color:#dff7ff;border:1px solid rgba(142,215,239,.24)}
+.hero{margin:24px 0 20px;padding:clamp(28px,5vw,58px);border:1px solid rgba(165,218,240,.24);border-radius:24px;background:linear-gradient(115deg,rgba(4,17,30,.9),rgba(8,32,48,.72));box-shadow:0 24px 70px rgba(0,0,0,.32);backdrop-filter:blur(13px)}
+.hero h1{color:#f5f9ff;text-shadow:0 3px 24px rgba(0,0,0,.45)}.hero h1 strong{color:#8be4f2}.hero p{color:#d0deeb;max-width:680px}
+.search{background:rgba(4,18,29,.92);border:1px solid rgba(145,207,231,.3);box-shadow:0 12px 35px rgba(0,0,0,.24)}.search input{background:transparent;color:#f5fbff}.search input::placeholder{color:#9fb5c6}
+.btn{background:#287f9b;color:#fff;border:1px solid rgba(153,226,244,.24)}.btn:hover{background:#3298b5;filter:none}
+.section{padding:34px 0}.head h2,.extra-head h2{color:#f4f8ff}.head p,.extra-head p{color:#c2d2df}
+.paper,.update-card,.rod-card,.gear-card,.ask,.auth,.extra-panel,.bestiary-book,.gear-detail{background:rgba(7,22,35,.88)!important;color:#edf6ff;border:1px solid rgba(148,194,220,.22)!important;box-shadow:0 16px 42px rgba(0,0,0,.25);backdrop-filter:blur(12px)}
+.paper p,.paper li,.gear-note,.small{color:#c5d4e1}.paper h3,.paper h4,.update-card h3{color:#f4f8ff}.paper a,.update-card a,.extra-source{color:#8de5f4}
+.update-kicker{color:#8de5f4}.update-grid{gap:16px}
+input,textarea,select,.extra-select,.extra-search{background:rgba(3,15,26,.88)!important;color:#f2f8ff!important;border-color:rgba(145,194,220,.3)!important}
+input::placeholder,textarea::placeholder{color:#93aabd!important}input:focus,textarea:focus,select:focus{outline:2px solid rgba(105,210,235,.35);border-color:#75d8ed!important}
+.gear-tabs,.gear-toolbar,.gear-filters{color:#d6e5f1}.gear-tab,.gear-filter{background:rgba(10,31,46,.9);color:#d8e8f3;border-color:rgba(145,194,220,.25)}.gear-tab.active,.gear-filter.active{background:#1d627b;color:#fff;border-color:#79d9ec}
+.gear-summary,.gear-empty,.gear-loading{color:#c4d4e1}
+.extra-tools{margin:34px auto;max-width:1160px;padding:0 18px}.extra-panel{padding:20px}.extra-panel h3{color:#f2f8ff}.extra-panel>p{color:#c3d2df}
+.extra-select,.extra-search{border-radius:11px}.extra-table-wrap{border-color:rgba(145,194,220,.24)}.extra-table th{background:#12364a;color:#9ce9f4}.extra-table td{color:#e2edf5}.extra-table td:first-child{color:#b7cbd9}
+.extra-empty{color:#c4d4e1;border-color:rgba(145,194,220,.26)}.mutation-entry{background:rgba(3,15,26,.78);border-color:rgba(145,194,220,.22)}.mutation-entry h4{color:#a2eaf5!important}.mutation-entry p{color:#c8d9e6!important}
+.mutation-accordion{padding:0}.mutation-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;padding:18px 20px;border:1px solid rgba(145,194,220,.22);border-radius:16px;background:rgba(7,22,35,.88);backdrop-filter:blur(12px)}
+.mutation-accordion>summary::-webkit-details-marker{display:none}.mutation-accordion>summary .mutation-summary-copy{display:block}.mutation-accordion>summary strong{display:block;font-size:1.2rem;color:#f2f8ff}.mutation-accordion>summary small{display:block;margin-top:4px;color:#c1d2df;font-size:.86rem}.mutation-accordion>summary:after{content:"＋";font-size:1.5rem;color:#8de5f4;flex:0 0 auto}
+.mutation-accordion[open]>summary{border-radius:16px 16px 0 0;border-bottom-color:transparent}.mutation-accordion[open]>summary:after{content:"−"}.mutation-accordion>.extra-panel{border-radius:0 0 16px 16px}
+footer{color:#b7cbd9;border-top:1px solid rgba(145,194,220,.2)}footer a{color:#8de5f4}
+@media(max-width:760px){.wrap{width:calc(100% - 24px)}header{gap:10px;flex-wrap:wrap;padding:10px 0}header nav{order:3;width:100%;overflow-x:auto;padding:2px 0 5px;justify-content:flex-start}.hero{margin:14px 0;padding:25px 19px;border-radius:18px}.section{padding:24px 0}.head{align-items:flex-start;flex-direction:column}.update-grid{grid-template-columns:1fr}.extra-tools{padding:0 12px}.extra-panel{padding:14px}.mutation-accordion>summary{padding:15px}.gear-layout{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}</style>
 </head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -915,15 +795,15 @@ footer a{color:#85e7d6}
   <div id="extraCompareResult"><div class="extra-empty">Carregando os catálogos para comparação…</div></div>
  </div>
 </section>
-<section class="extra-tools" id="mutacoes">
- <div class="extra-head"><h2>Enciclopédia de mutações</h2><p>Consulte nomes, efeitos e multiplicadores publicados pela Fisch Wiki.</p></div>
+<details class="extra-tools mutation-accordion" id="mutacoes">
+ <summary class="extra-head"><span class="mutation-summary-copy"><strong>Enciclopédia de mutações</strong><small>Consulte nomes, efeitos e multiplicadores publicados pela Fisch Wiki.</small></span></summary>
  <div class="extra-panel">
   <h3>Arquivo de mutações</h3><p>Os dados são extraídos da página oficial. Informações ausentes não serão completadas por suposição.</p>
   <div class="extra-controls"><input class="extra-search" id="extraMutationSearch" type="search" placeholder="Pesquisar mutação, efeito ou multiplicador…"></div>
   <div class="mutation-list" id="extraMutationList"><div class="extra-empty">Consultando a Fisch Wiki…</div></div>
   <a class="extra-source" href="https://fisch.wiki/wiki/Mutations" target="_blank" rel="noopener">Consultar a página de mutações na Fisch Wiki ↗</a>
  </div>
-</section>
+</details>
 <section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Wiki como fonte principal, complementada por pesquisas recentes na web, TikTok e YouTube.</p></div><div class="layout">
 <div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A pesquisa começa pela Fisch Wiki e procura outras fontes recentes quando ela não basta. A IA acompanha correções e continuações do mesmo assunto. Quando você muda de tema, ela começa uma pesquisa nova.</p><form id="askForm"><textarea id="question" maxlength="3000" required aria-label="Sua pergunta sobre Fisch" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fisch Wiki + web recente + TikTok + YouTube</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
 <aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><input id="password" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
