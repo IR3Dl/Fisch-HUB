@@ -1550,10 +1550,10 @@ gliders:[
 ["Cash Cruisin'","Shop / Robux limitado","Air Speed 25 · bundle Robux, não está à venda.",true]
 ],
 boots:[
-["GlimmerSuit Boots","Quest","+10 walk speed em terra e acelera o planar; missão de Dr. Crookspine com Boots, RocketFuel e Speed Core.",false],
+["GlimmerSuit Boots","Quest · Bota de corrida","+10 walk speed em terra e aumenta a velocidade ao planar; missão de Dr. Crookspine com Boots, RocketFuel e Speed Core. Pode ser combinada com uma bota pesada.",false],
 ["Celestial Waders","Quest / nível","+11 walk speed; nível 1800.",false],
-["Dune Boots","Quest","+24 walk speed na areia; linha de missão de Petri em Dunehaven.",false],
-["Winter Boots","Quest","+8 walk speed na neve; entregar Meg's Spine e Meg's Fang a Marvin em Boreal Pines.",false],
+["Dune Boots","Quest · Bota pesada","+24 walk speed na areia; recompensa da missão Cacti Pulp de Petri em Dunehaven. É uma bota pesada, pode ser usada junto com uma bota de corrida.",false],
+["Winter Boots","Quest · Bota pesada","+8 walk speed na neve; entregar Meg's Spine e Meg's Fang a Marvin em Boreal Pines. É uma bota pesada, pode ser usada junto com uma bota de corrida.",false],
 ["Dutchman's Treads","Limitadas","+11 walk speed; 150 Hex Energy durante FischFright 3, evento encerrado.",true],
 ["Amphibian Boots","Maestria limitada","+28 walk speed após 3 segundos e saltos maiores; MiguRod Mastery, indisponível.",true],
 ["Soulwalker","Maestria limitada","+28 walk speed acumulável; Noiseform Mastery, indisponível.",true],
@@ -1660,6 +1660,7 @@ async function loadGear(cat){
   for(const [name,heading,info,limited] of deepHarpoons)if(!items.some(x=>x.name.toLowerCase()===name.toLowerCase()))items.push({name,heading,fields:{"Função / obtenção":info,"Disponibilidade":limited?"Limitado · Fischmas 3 (2026)":"Conforme quest permanente"},image:"",rarity:"",limited,url:gearUrl("harpoon-guns")});
  }
  if(cat==="spears"&&!items.some(x=>x.name.toLowerCase()==="prism spear"))items.push({name:"Prism Spear",heading:"The Deep · Quest",fields:{"Função / obtenção":"Lança adicionada em The Deep. Pode ser encantada; atributos específicos ainda precisam de confirmação na Wiki."},image:"",rarity:"",limited:false,url:gearUrl("Spear Fishing")});
+ if(cat==="spears"&&!items.some(x=>x.name.toLowerCase()==="icicle impaler"))items.push({name:"Icicle Impaler",heading:"Limitadas · Fischmas 3 (2026)",fields:{"Função / obtenção":"Lança sazonal vendida por 1.000 Peppermints no evento Fischmas 3, próxima ao Express Operator, na região do Polo Norte.","Disponibilidade":"Limitada · Fischmas 3 (2026) até o fim do evento."},image:"",rarity:"",limited:true,url:gearUrl("Spear Fishing")});
  if(cat==="baits"){
   const currentBaits=[
    ["Candy Cane Cluster","Fischmas 3 · limitado","Isca sazonal de Fischmas 3; obtida em caixas, presentes, Ornament Rush e calendário.",true],
