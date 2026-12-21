@@ -154,6 +154,7 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 .school svg:nth-child(2n){width:clamp(12px,1.7vw,23px);opacity:.32;animation-delay:-1s}
 .school svg:nth-child(3n){animation-delay:-2s}
 @keyframes school-cross{from{transform:translateX(0)}to{transform:translateX(145vw)}}
+.school-reverse{animation-direction:reverse}
 @keyframes fish-bob{from{translate:0 -4px}to{translate:0 5px}}
 .jelly{width:clamp(28px,4vw,55px);animation:jelly-drift var(--speed,24s) ease-in-out infinite;animation-delay:var(--delay,0s);opacity:.52}
 .jelly svg{overflow:visible}
@@ -163,10 +164,12 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 .shark{width:clamp(75px,11vw,145px);top:56%;left:-22vw;opacity:.36;animation:shark-cruise 34s linear infinite;animation-delay:-11s}
 @keyframes shark-cruise{0%{transform:translateX(0) scaleX(1)}48%{transform:translateX(110vw) scaleX(1)}50%{transform:translateX(110vw) scaleX(-1)}100%{transform:translateX(220vw) scaleX(-1)}}
 .prey{width:clamp(19px,2.5vw,34px);top:59%;left:-25vw;opacity:.48;animation:prey-run 34s linear infinite;animation-delay:-11.4s}
-@keyframes prey-run{0%{transform:translateX(0)}48%{transform:translateX(108vw)}100%{transform:translateX(218vw)}}
+@keyframes prey-run{0%{transform:translateX(0);opacity:.48}46%{transform:translateX(103vw);opacity:.48}49%{transform:translateX(108vw);opacity:0}100%{transform:translateX(218vw);opacity:0}}
 .big-fish{width:clamp(58px,8vw,105px);top:34%;left:-15vw;opacity:.32;animation:big-fish-run 47s linear infinite;animation-delay:-28s}
 @keyframes big-fish-run{0%{transform:translateX(0) scaleX(1)}49%{transform:translateX(115vw) scaleX(1)}51%{transform:translateX(115vw) scaleX(-1)}100%{transform:translateX(230vw) scaleX(-1)}}
 .deep-jelly{width:clamp(25px,3vw,44px);left:78%;animation-delay:-13s;animation-duration:29s}
+.eel{width:clamp(75px,10vw,130px);top:81%;left:-20vw;opacity:.3;animation:eel-cruise 43s linear infinite;animation-delay:-23s}
+@keyframes eel-cruise{0%{transform:translateX(0) scaleX(1)}48%{transform:translateX(110vw) scaleX(1)}50%{transform:translateX(110vw) scaleX(-1)}100%{transform:translateX(220vw) scaleX(-1)}}
 .seabed{position:relative;width:100vw;height:145px;margin:4px 0 0;margin-left:calc((100% - 100vw)/2);overflow:hidden;isolation:isolate;background:linear-gradient(180deg,transparent 0%,#163a32 22%,#8a7047 24%,#c5a66b 48%,#80633f 100%);border-top:1px solid #5d9982}
 .seabed:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 12% 65%,#e4cc8b88 0 2px,transparent 3px),radial-gradient(ellipse at 28% 78%,#f2d99b99 0 3px,transparent 4px),radial-gradient(ellipse at 62% 60%,#e8ce8b88 0 2px,transparent 3px),radial-gradient(ellipse at 86% 80%,#f2d99b88 0 3px,transparent 4px);background-size:95px 55px,130px 60px,115px 48px,150px 70px;opacity:.8}
 .seaweed{position:absolute;bottom:37px;width:42px;height:88px;transform-origin:bottom center;animation:weed-sway 4.5s ease-in-out infinite alternate}
