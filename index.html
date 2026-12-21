@@ -827,6 +827,21 @@ main{display:block}
 .rod-enchant-option p{margin:0;color:#c6dce2;font-size:.8rem;line-height:1.5;white-space:pre-line}
 .rod-enchant-option small{display:block;margin-top:6px;color:#90b7c2;font-size:.7rem}
 .rod-enchant-source{display:inline-block;margin-top:10px;color:#9fe1f0;text-decoration:underline;font-size:.77rem}
+</style>
+<style id="hub-music-style">
+#hubMusic{position:fixed;z-index:80;right:16px;bottom:16px;width:min(264px,calc(100vw - 24px));padding:11px;border:1px solid rgba(130,213,231,.3);border-radius:16px;background:rgba(5,22,34,.96);box-shadow:0 12px 38px rgba(0,0,0,.38);backdrop-filter:blur(14px);color:#e9f8fb}
+#hubMusic .hm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#hubMusic .hm-title{font-size:.84rem;font-weight:800;color:#b9edf3}
+#hubMusic .hm-status{font-size:.68rem;color:#9cbac5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+#hubMusic .hm-player{width:200px;height:200px;max-width:100%;margin:0 auto 9px;overflow:hidden;border-radius:10px;background:#07131b}
+#hubMusic .hm-player iframe{width:200px;height:200px;border:0;display:block}
+#hubMusic .hm-controls{display:flex;align-items:center;justify-content:center;gap:8px}
+#hubMusic button{border:1px solid rgba(151,215,238,.24);border-radius:10px;padding:8px 11px;background:rgba(255,255,255,.08);color:#e9f8fb;font-weight:700;cursor:pointer}
+#hubMusic button:hover{background:rgba(116,208,225,.18)}
+#hubMusic .hm-main{background:#b9edf3;color:#09212b;border:0;min-width:82px}
+#hubMusic .hm-collapse{padding:4px 8px;font-size:.78rem}
+#hubMusic.is-collapsed .hm-player,#hubMusic.is-collapsed .hm-status,#hubMusic.is-collapsed .hm-controls{display:none}
+@media(max-width:520px){#hubMusic{right:8px;bottom:8px;width:244px;padding:9px}}
 </style></head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -1036,6 +1051,17 @@ main{display:block}
 </div>
 </div></main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fischipedia.org/" target="_blank" rel="noopener">Fischipedia ↗</a><small class="site-credit">Criado por <a href="https://discord.gg/spU5n2qd" target="_blank" rel="noopener noreferrer" aria-label="ReD no Discord"><strong>ReD</strong></a></small></footer>
 </div>
+
+<aside id="hubMusic" aria-label="Playlist de música">
+ <div class="hm-head"><div><div class="hm-title">♫ Trilha do Fisch HUB</div><div class="hm-status" id="hmStatus">Preparando playlist…</div></div><button class="hm-collapse" id="hmCollapse" type="button" aria-label="Recolher playlist">−</button></div>
+ <div class="hm-player"><div id="hubMusicPlayer"></div></div>
+ <div class="hm-controls">
+  <button id="hmPrev" type="button" aria-label="Música anterior">⏮</button>
+  <button id="hmPlay" class="hm-main" type="button">Tocar</button>
+  <button id="hmNext" type="button" aria-label="Pular música">⏭</button>
+  <button id="hmMute" type="button" aria-label="Ativar ou desativar som">🔊</button>
+ </div>
+</aside>
 <script>
 
 const BESTIARY_WIKI="https://fischipedia.org";
@@ -3060,4 +3086,36 @@ chooseGear("boats");
 })();
 </script>
 
-</body></html>
+
+<script id="hub-music-script">
+(()=>{
+ const ids=["vDj3tRUJwsY","y4DlzZ6KRYM","NAG-q24RR6s","WkR8pzQEZ3E","sMNc8EaM5v4"];
+ const $=id=>document.getElementById(id),box=$("hubMusic"),status=$("hmStatus"),play=$("hmPlay"),mute=$("hmMute");
+ if(!box)return;
+ let player=null,ready=false;
+ const label=()=>{if(!ready)return;try{const d=player.getVideoData();status.textContent=d&&d.title?d.title:"Playlist aleatória · "+ids.length+" músicas";}catch(e){}};
+ const setPlayLabel=()=>{if(!ready)return;play.textContent=player.getPlayerState()===YT.PlayerState.PLAYING?"Pausar":"Tocar";};
+ const init=()=>{
+  if(player||!window.YT||!YT.Player)return;
+  player=new YT.Player("hubMusicPlayer",{width:"200",height:"200",videoId:ids[0],playerVars:{autoplay:1,controls:0,playsinline:1,rel:0,enablejsapi:1,origin:location.origin},events:{
+   onReady:()=>{ready=true;player.mute();player.setVolume(45);player.setLoop(true);player.setShuffle(true);player.playVideo();label();setPlayLabel();},
+   onStateChange:e=>{label();setPlayLabel();if(e.data===YT.PlayerState.ENDED)player.setShuffle(true);},
+   onAutoplayBlocked:()=>{status.textContent="Toque em Tocar para iniciar";play.textContent="Tocar";},
+   onError:()=>{status.textContent="Uma faixa não pôde ser incorporada pelo YouTube";}
+  }});
+ };
+ const loadApi=()=>{
+  if(window.YT&&YT.Player){init();return;}
+  if(document.querySelector('script[data-hub-youtube-api]'))return;
+  const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.dataset.hubYoutubeApi="1";document.head.appendChild(tag);
+  const prior=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{if(typeof prior==="function")prior();init();};
+ };
+ $("hmPlay").addEventListener("click",()=>{if(!ready)return;if(player.getPlayerState()===YT.PlayerState.PLAYING){player.pauseVideo();play.textContent="Tocar";}else{player.unMute();player.playVideo();play.textContent="Pausar";}});
+ $("hmNext").addEventListener("click",()=>{if(ready){player.nextVideo();player.unMute();mute.textContent="🔊";}});
+ $("hmPrev").addEventListener("click",()=>{if(ready){player.previousVideo();player.unMute();mute.textContent="🔊";}});
+ $("hmMute").addEventListener("click",()=>{if(!ready)return;if(player.isMuted()){player.unMute();mute.textContent="🔊";}else{player.mute();mute.textContent="🔇";}});
+ $("hmCollapse").addEventListener("click",()=>{box.classList.toggle("is-collapsed");$("hmCollapse").textContent=box.classList.contains("is-collapsed")?"+":"−";});
+ loadApi();
+})();
+</script></body></html>
