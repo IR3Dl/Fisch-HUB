@@ -903,7 +903,69 @@ async function fetchFullBestiary(){
     rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",weight:wi>=0?plainCell(cells[wi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):"",isLimited:/^limited$/i.test(rarity)});
    }
   }
-  if(!rows.length)throw Error("Não consegui reconhecer as tabelas do Bestiário na Fisch Wiki. Use o link oficial desta ilha abaixo.");
+  // Current 2.15 Frozen Furnace catches and Fischmas 3 entries.
+  // These are supplemental only when the older global Bestiary table has not yet indexed them.
+  const currentEntries=[
+   ["Frigid Barnacles","Frozen Furnace","Trash","Magnet","Any weather · Any time · Any season",false],
+   ["Packed Ice","Frozen Furnace","Trash","Magnet","Any weather · Any time · Any season",false],
+   ["Arctic Grayling","Frozen Furnace","Common","Insect","Day · Winter / Spring",false],
+   ["Crappie","Frozen Furnace","Common","Minnow","Winter",false],
+   ["Channel Catfish","Frozen Furnace","Uncommon","Worm","Night · Winter",false],
+   ["Brook Trout","Frozen Furnace","Unusual","Insect","Autumn / Winter",false],
+   ["Brown Trout","Frozen Furnace","Unusual","Minnow","Night · Winter",false],
+   ["Silver Pike","Frozen Furnace","Rare","Minnow","Day · Winter",false],
+   ["Kokanee Salmon","Frozen Furnace","Legendary","Shrimp","Winter",false],
+   ["Glacial Ice","Frozen Furnace","Mythical","Ice Flakes","Foggy · Winter",false],
+   ["Dry Ice","Frozen Furnace","Exotic","Ice Flakes","Windy · Night · Winter",false],
+   ["Furred Salmon","Frozen Furnace","Secret","Sapphire Krill","Windy · Night · Winter",false],
+   ["Furred Trout","Frozen Furnace","Secret","Mist Worms","Windy · Day · Winter",false],
+   ["Nevermoor Chunk","Frozen Furnace","Secret","Ice Flakes","Rain · Night · Winter",false],
+   ["Candy Cane Cocoa","Northstar Village","Limited","Candy Cane Cluster","Rain · Winter",true],
+   ["Carrot Nose","Northstar Village","Limited","Any","Clear · Winter",true],
+   ["Chestnut Chub","Northstar Village","Limited","Any","Foggy · Winter",true],
+   ["Christmas Lights","Northstar Village","Limited","Any","Foggy · Winter",true],
+   ["Christmas Tree Trout","Northstar Village","Limited","Any","Clear · Winter",true],
+   ["Cinnamon Cod","Northstar Village","Limited","Gingerbread Grub","Rain · Winter",true],
+   ["Coal Cod","Northstar Village","Limited","Any","Stormy · Winter",true],
+   ["Evergreen Eel","Northstar Village","Limited","Mistletoe Cluster","Rain · Winter",true],
+   ["Flying Fruitcake Fish","Northstar Village","Limited","Gingerbread Grub","Windy · Winter",true],
+   ["Garland Grouper","Northstar Village","Limited","Mistletoe Cluster","Windy · Winter",true],
+   ["Ginger Snapper","Northstar Village","Limited","Gingerbread Grub","Clear · Winter",true],
+   ["Holiday Bait Crate","Northstar Village","Limited","Magnet","Clear · Winter",true],
+   ["Holiday Present","Northstar Village","Limited","Magnet","Clear · Winter",true],
+   ["Holiday Relic","Northstar Village","Limited","Any","Clear · Winter",true],
+   ["Jackfish in a Box","Northstar Village","Limited","Any","Rain / Stormy · Winter",true],
+   ["Marshmallow Mahi","Northstar Village","Limited","Any","Rain · Winter",true],
+   ["Mistletoe Mullet","Northstar Village","Limited","Mistletoe Cluster","Clear · Winter",true],
+   ["Molasses Cookie","Northstar Village","Limited","Gingerbread Grub","Clear · Winter",true],
+   ["Northstar Present","Northstar Village","Limited","Magnet","Clear · Winter",true],
+   ["Peppermint Perch","Northstar Village","Limited","Candy Cane Cluster","Clear · Winter",true],
+   ["Pinecone","Northstar Village","Limited","Any","Windy · Winter",true],
+   ["Ribboned Relic","Northstar Village","Limited","Any","Clear · Winter",true],
+   ["Santa Walrus","Northstar Village","Limited","Mistletoe Cluster","Windy · Winter",true],
+   ["Snowball Pufferfish","Northstar Village","Limited","Any","Windy · Winter",true],
+   ["Snowglobe Sculpin","Northstar Village","Limited","Any","Foggy · Winter",true],
+   ["St. Nautilus","Northstar Village","Limited","Any","Clear · Winter",true],
+   ["Sugar Cookie","Northstar Village","Limited","Gingerbread Grub","Clear · Winter",true],
+   ["Workshop Present","Northstar Village","Limited","Magnet","Clear · Winter",true],
+   ["Northstar Shark","Northstar Village","Limited","Northstar Bait","Clear · Day · Winter",true],
+   ["Krampus Kraken","Northstar Village","Limited","Northstar Bait","Stormy · Night · Winter",true],
+   ["Hollyfrost Serpent","Northstar Village","Limited","Northstar Bait","Foggy · Winter",true],
+   ["Peppermint Mocha","Northstar Village","Limited","Candy Cane Cluster","Rain · Night · Winter",true],
+   ["Oarfishnament","Northstar Village","Limited","Mistletoe Bait","Conditions not fully confirmed",true],
+   ["Figgy Flounder","Northstar Village","Limited","Any","Conditions not fully confirmed",true],
+   ["Peppermint Fisch","Northstar Village","Limited","Candy Cane Cluster","Conditions not fully confirmed",true],
+   ["Perchsent","Northstar Village","Limited","Any","Conditions not fully confirmed",true],
+   ["Reindory","Northstar Village","Limited","Mistletoe Cluster","Foggy · Night · Winter",true]
+  ];
+  const currentKeys=new Set(rows.map(x=>(x.name+"|"+x.location).toLowerCase()));
+  for(const [name,location,rarity,bait,conditions,isLimited] of currentEntries){
+   const key=(name+"|"+location).toLowerCase();
+   if(currentKeys.has(key))continue;
+   rows.push({name,location,rarity,bait,conditions,weight:"Not specified",description:"Entrada suplementar de atualização recente; consulte a ficha individual para detalhes adicionais.",image:"",catchTools:"",isLimited});
+   currentKeys.add(key);
+  }
+   if(!rows.length)throw Error("Não consegui reconhecer as tabelas do Bestiário na Fisch Wiki. Use o link oficial desta ilha abaixo.");
   const seen=new Set();bestiaryCache=rows.filter(x=>{const k=(x.name+"|"+x.location+"|"+x.rarity).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
  })().finally(()=>{bestiaryLoadPromise=null;});
  return bestiaryLoadPromise;
