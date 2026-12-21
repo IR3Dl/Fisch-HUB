@@ -361,7 +361,20 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 .gear-stat>span{grid-row:span 2;font-size:1.25rem}.gear-stat small{color:#a7baad;font-size:.66rem}.gear-stat b{color:#f1e6c8;font-size:.92rem}
 .gear-card img,.gear-detail-head img{object-fit:contain}
 @media(max-width:420px){.gear-stat-grid{gap:6px}.gear-stat{padding:8px}}
-</style></head>
+</style>
+<style>
+/* Hero centralizado e legível sobre o cenário do oceano */
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:min(100% - 24px,980px);margin:18px auto 30px;padding:34px 28px 30px!important;min-height:0!important;border:1px solid rgba(117,218,203,.55)!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(7,34,43,.88),rgba(9,53,58,.78))!important;box-shadow:0 18px 48px rgba(0,18,28,.3),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero:after{right:5%;top:10px;opacity:.2;font-size:clamp(3rem,8vw,6rem)}
+.hero:before{color:rgba(112,218,202,.17)}
+.hero h1{width:100%;max-width:100%!important;margin:0 0 12px!important;font-size:clamp(2.15rem,6vw,3.7rem);line-height:1.08;letter-spacing:-.045em;color:#8ee8d6!important;text-shadow:0 3px 18px rgba(0,0,0,.5)!important}
+.hero h1 strong{font-weight:950;color:#ffdc91!important;text-shadow:0 3px 18px rgba(0,0,0,.55)}
+.hero p{width:100%;max-width:690px!important;margin:0 auto 20px!important;padding:0!important;color:#e0f0ec!important;font-size:clamp(.9rem,2vw,1rem);line-height:1.65;text-shadow:0 1px 5px rgba(0,0,0,.45)}
+.hero .search{width:min(100%,700px);max-width:700px!important;margin:0 auto;position:relative;z-index:3}
+@media(max-width:720px){.hero{width:calc(100% - 20px);margin:12px auto 24px;padding:28px 17px 22px!important;min-height:0!important}.hero h1{max-width:100%!important;font-size:clamp(2rem,9vw,2.8rem)}.hero p{max-width:100%!important;padding:0!important;font-size:.88rem}.hero:after{right:4%;top:4px;opacity:.14}.hero .search{max-width:100%!important}}
+@media(max-width:460px){.hero{min-height:0!important}.hero h1{max-width:100%!important;font-size:2.05rem}.hero p{padding:0!important}.hero .search{max-width:100%!important}}
+</style>
+</head>
 <body><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
 <svg class="ocean-fish" style="--depth:42%;--swim:45s;--delay:-29s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -430,7 +443,7 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 </div></div><div class="wrap">
 <header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario" id="openBestiary">Bestiário</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
-<section class="hero"><h1>Seu guia de pesca,<br>sem enrolação.</h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
+<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
 
 <section class="section" id="bestiario">
 <div class="head"><h2>Bestiário</h2><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
