@@ -1514,7 +1514,7 @@ function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|hal
 function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("data-lazy-src")||i?.getAttribute("data-original")||i?.getAttribute("src")||i?.getAttribute("data-srcset")||i?.getAttribute("srcset")||"";u=u.split(",")[0].trim().split(/\s+/)[0];if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
 const GEAR_STATIC={
 gliders:[
-["Glider","Dinheiro (C$)","900 C$ · Air Speed 0 · planador básico.",false],
+["Glider","Dinheiro (C$)","900 C$ · Air Speed 0 · planador básico e mais barato do jogo; pode ser comprado em Roslit Bay, Desolate Pocket ou Ancient Isle (em Roslit custa 900 C$).",false],
 ["Advanced Glider","Dinheiro (C$)","10.000 C$ · Air Speed 12 · Glacial Grotto, último acampamento da Northern Expedition.",false],
 ["Elite Glider","Quest / nível","Air Speed 18 · recompensa ao alcançar nível 1100.",false],
 ["Cloud Glider","Quest","Air Speed 21 · missão de Aero em Skycrest; exige Swiftness Charm.",false],
@@ -1638,6 +1638,8 @@ async function loadGear(cat){
    }
   }
  }
+ if(cat==="lanterns"&&!items.some(x=>x.name.toLowerCase()==="prisma lantern"))items.push({name:"Prisma Lantern",heading:"Maestria limitada · Castbound",fields:{"Obtenção":"Recompensa da missão Anger da maestria da Castbound (capturar 50 peixes Fury).","Disponibilidade":"Limitada · Castbound é uma vara limitada; a maestria não pode ser iniciada por novos jogadores enquanto a vara estiver indisponível."},image:"",rarity:"",limited:true,url:gearUrl("Castbound")});
+ if(cat==="bobbers"&&!items.some(x=>x.name.toLowerCase()==="gemidium bobber"))items.push({name:"Gemidium Bobber",heading:"Maestria limitada · Castbound",fields:{"Obtenção":"Recompensa da missão Like a Boss da maestria da Castbound (3 capturas perfeitas de Rotbloom).","Disponibilidade":"Limitada · Castbound é uma vara limitada; a maestria não pode ser iniciada por novos jogadores enquanto a vara estiver indisponível."},image:"",rarity:"",limited:true,url:gearUrl("Castbound")});
  if(cat==="harpoons"){
   const known=["Steady Harpoon Gun","Fungal Harpoon Gun","Frost Biter","Crystal Crasher","Great Dream Walker","Trident Striker","Relic Piercer","Titanic Scalder","Cusk Shot"];
   const headings=[...root.querySelectorAll("h2,h3,h4")];
