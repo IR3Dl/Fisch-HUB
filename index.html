@@ -1647,6 +1647,14 @@ async function loadGear(cat){
    if(Object.keys(fields).length)items.push({name,heading:"Arpões",fields,image:"",rarity:"",limited:false,url:gearUrl("harpoon-guns")});
   }
  }
+ if(cat==="harpoons"){
+  const deepHarpoons=[
+   ["Scrap-Cannon","The Deep · Quest","Arpão adicionado em The Deep. Pode receber bônus de Stat Chips instalados no Deep Survey Device; atributos completos ainda precisam de conferência individual."],
+   ["Sightless Oracle","The Deep · Quest","Arpão de The Deep, associado à exploração das áreas profundas. Pode receber Stat Chips do Survey Device; atributos completos ainda precisam de conferência individual."]
+  ];
+  for(const [name,heading,info] of deepHarpoons)if(!items.some(x=>x.name.toLowerCase()===name.toLowerCase()))items.push({name,heading,fields:{"Função / obtenção":info},image:"",rarity:"",limited:false,url:gearUrl("harpoon-guns")});
+ }
+ if(cat==="spears"&&!items.some(x=>x.name.toLowerCase()==="prism spear"))items.push({name:"Prism Spear",heading:"The Deep · Quest",fields:{"Função / obtenção":"Lança adicionada em The Deep. Pode ser encantada; atributos específicos ainda precisam de confirmação na Wiki."},image:"",rarity:"",limited:false,url:gearUrl("Spear Fishing")});
  if(cat==="baits"){
   const currentBaits=[
    ["Candy Cane Cluster","Fischmas 3 · limitado","Isca sazonal de Fischmas 3; obtida em caixas, presentes, Ornament Rush e calendário.",true],
