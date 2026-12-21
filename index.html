@@ -238,6 +238,35 @@ body{background:linear-gradient(180deg,#164d70 0%,#145276 32%,#0d4667 68%,#0b354
 .ambient-fish svg{display:block;width:100%;height:auto;overflow:visible}
 .ambient-fish.predator{opacity:.68;filter:drop-shadow(0 4px 7px #00111d80)}
 @media(prefers-reduced-motion:reduce){.ambient-fish{display:none!important}}
+
+/* Mar contínuo que acompanha toda a página */
+body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d70 0%,#145276 32%,#0d4667 68%,#0b354e 100%)}
+.ocean-life{position:absolute!important;inset:0!important;height:100%!important;min-height:100%!important;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#b4e5ed48,transparent 42%),linear-gradient(180deg,#367c9b25,#062d4d20)}
+.ocean-life:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(108deg,transparent 0 9%,#b8e6e91a 10%,transparent 12% 24%);opacity:.32;pointer-events:none}
+.ocean-life:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(178deg,transparent 0 115px,#a5e0e21c 116px,#a5e0e200 119px,transparent 165px);background-size:100% 330px;animation:deep-current 17s linear infinite;pointer-events:none}
+@keyframes deep-current{to{background-position:0 330px}}
+.seabed{position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:clamp(140px,20vh,210px)!important;margin:0!important;z-index:1;background:linear-gradient(180deg,transparent 0%,#806b4a 19%,#b99b65 39%,#d3b77e 69%,#94734b 100%)!important;border-top:1px solid #b8d3b080}
+.wrap,footer{position:relative;z-index:2}
+.ambient-fish{z-index:1}
+.fishing-scene{position:absolute;right:1.5%;top:8px;width:min(43%,390px);height:235px;z-index:2;pointer-events:none;filter:drop-shadow(0 10px 18px #001c2d55)}
+.fishing-scene svg{width:100%;height:100%;overflow:visible}
+.fishing-scene .scene-water{animation:water-ripple 3s ease-in-out infinite alternate}
+@keyframes water-ripple{to{transform:translateX(12px);opacity:.55}}
+.fishing-rod{transform-origin:270px 115px;animation:rod-idle 3.8s ease-in-out infinite}
+@keyframes rod-idle{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
+.fishing-float{transform-origin:383px 151px;animation:float-bob 2.8s ease-in-out infinite}
+@keyframes float-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.caught-fish{opacity:0;transform:translate(382px,158px) scale(.3);transform-origin:center}
+.fishing-scene.bite .fishing-float{animation:float-bite .5s ease-in-out infinite}
+@keyframes float-bite{50%{transform:translateY(12px) scale(.8)}}
+.fishing-scene.reeling .fishing-rod{animation:rod-reel .8s ease-in-out infinite alternate}
+@keyframes rod-reel{to{transform:rotate(-17deg)}}
+.fishing-scene.reeling .caught-fish{opacity:1;animation:fish-catch 1.15s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes fish-catch{0%{transform:translate(382px,158px) scale(.3)}45%{transform:translate(345px,100px) scale(1.05)}100%{transform:translate(307px,65px) scale(.85)}}
+.fishing-status{position:absolute;right:7%;bottom:2px;color:#c6e8dc;font-size:.72rem;letter-spacing:.02em;text-shadow:0 1px 5px #001c2d}
+@media(max-width:720px){.fishing-scene{width:47%;height:180px;right:-1%;top:5px;opacity:.92}.fishing-status{font-size:.62rem;right:0;bottom:0}.hero h1,.hero p,.hero .search{max-width:62%;position:relative;z-index:3}.hero .search{max-width:100%}.hero p{font-size:.82rem}}
+@media(max-width:460px){.fishing-scene{width:54%;height:145px;top:0;right:-3%;opacity:.72}.fishing-status{display:none}.hero h1{max-width:75%;font-size:2rem}.hero p{max-width:100%;padding-top:72px}.hero .search{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.ocean-life:after,.scene-water,.fishing-rod,.fishing-float{animation:none!important}}
 </style>
 </head>
 <body><div class="ocean-life" aria-hidden="true">
@@ -262,7 +291,23 @@ body{background:linear-gradient(180deg,#164d70 0%,#145276 32%,#0d4667 68%,#0b354
 </div></div><div class="ocean-bubbles" aria-hidden="true"><span style="--x:5%;--size:17px;--duration:19s;--delay:-4s;--drift:28px"></span><span style="--x:14%;--size:30px;--duration:25s;--delay:-15s;--drift:-34px"></span><span style="--x:25%;--size:12px;--duration:17s;--delay:-8s;--drift:22px"></span><span style="--x:36%;--size:23px;--duration:22s;--delay:-19s;--drift:-26px"></span><span style="--x:48%;--size:39px;--duration:28s;--delay:-11s;--drift:34px"></span><span style="--x:59%;--size:15px;--duration:18s;--delay:-2s;--drift:-20px"></span><span style="--x:69%;--size:27px;--duration:24s;--delay:-17s;--drift:26px"></span><span style="--x:80%;--size:13px;--duration:16s;--delay:-7s;--drift:-22px"></span><span style="--x:91%;--size:34px;--duration:26s;--delay:-21s;--drift:30px"></span><span style="--x:97%;--size:19px;--duration:21s;--delay:-12s;--drift:-18px"></span></div><div class="wrap">
 <header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario">Bestiários</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
-<section class="hero"><h1>Seu guia de pesca,<br>sem enrolação.</h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
+<section class="hero"><div class="fishing-scene" id="fishingScene" aria-label="Animação de um pescador pescando no mar">
+<svg viewBox="0 0 430 250" role="img" aria-label="Barco pequeno com pescador segurando uma vara">
+<defs><linearGradient id="boatHull" x2="0" y2="1"><stop stop-color="#d8b879"/><stop offset="1" stop-color="#8e613c"/></linearGradient><linearGradient id="sail" x2="1" y2="1"><stop stop-color="#fff1ce"/><stop offset="1" stop-color="#d9c59b"/></linearGradient></defs>
+<path class="scene-water" d="M8 202q26-12 52 0t52 0 52 0 52 0 52 0 52 0 52 0 52 0" fill="none" stroke="#73c6c3" stroke-width="4" stroke-linecap="round"/>
+<path d="M104 174q108 20 220 0l-27 43q-83 22-164 0z" fill="url(#boatHull)" stroke="#f1d5a0" stroke-width="3"/>
+<path d="M156 177V70l88 107z" fill="url(#sail)" stroke="#c5ad7d" stroke-width="3"/>
+<path d="M156 70V179M244 177 156 70" stroke="#8f7c5b" stroke-width="3"/>
+<path d="M264 175V113" stroke="#d8bd8a" stroke-width="8" stroke-linecap="round"/>
+<circle cx="264" cy="99" r="13" fill="#d6a36b"/><path d="M251 94q11-20 26-3l-2 10h-24z" fill="#f0d4a2"/>
+<path d="M253 111q-8 23 4 47l24 14 10-8-18-20 5-27z" fill="#2c746d"/>
+<path d="M260 130 238 151M278 129 299 145" stroke="#d6a36b" stroke-width="8" stroke-linecap="round"/>
+<g class="fishing-rod" id="fishingRod"><path d="M270 115Q316 77 353 31" fill="none" stroke="#b9a17a" stroke-width="4" stroke-linecap="round"/><path d="M353 31Q379 79 383 151" fill="none" stroke="#d7eee7" stroke-width="1.5" stroke-dasharray="3 3"/></g>
+<g class="fishing-float" id="fishingFloat"><path d="M383 151v12" stroke="#f6e8c9" stroke-width="2"/><ellipse cx="383" cy="168" rx="7" ry="10" fill="#e9a35b" stroke="#fff1d4" stroke-width="2"/></g>
+<g class="caught-fish" id="caughtFish"><path d="M0 14 8 3l4 9q14-10 28 0-14 14-28 3L8 26z" fill="#f4bd65"/><circle cx="32" cy="11" r="2" fill="#173a4a"/></g>
+<path d="M121 175q90 15 188 0" fill="none" stroke="#6b4b34" stroke-width="4"/>
+</svg><div class="fishing-status" id="fishingStatus">O pescador está procurando um bom lugar...</div>
+</div><h1>Seu guia de pesca,<br>sem enrolação.</h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
 
 <section class="section" id="bestiario">
 <div class="head"><h2>Bestiário</h2><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
@@ -804,7 +849,7 @@ chooseGear("boats");
   el.innerHTML='<svg viewBox="0 0 120 70" aria-hidden="true"><path d="'+shape+'" fill="'+color+'" stroke="'+fin+'" stroke-width="2"/><path d="M51 14 61 2 72 18M54 55 66 67 76 52" fill="'+fin+'" opacity=".85"/><path d="M34 25q-7 10 0 21" fill="none" stroke="'+fin+'" stroke-width="3"/><circle cx="94" cy="29" r="'+(predator?3.2:2.5)+'" fill="#102c35"/><circle cx="95" cy="28" r="1" fill="#fff"/></svg>';
   ocean.appendChild(el);
   const direction=Math.random()<.5?-1:1;
-  const f={el,predator,x:rand(-innerWidth,innerWidth),y:rand(innerHeight*.08,innerHeight*.82),vx:rand(.35,1.25)*direction,vy:rand(-.28,.28),speed:predator?rand(1.5,2.25):rand(.45,1.35),phase:rand(0,7),nextHunt:performance.now()+rand(700,2600),huntingUntil:0,target:null};
+  const f={el,predator,x:rand(-innerWidth,innerWidth),y:rand(90,Math.max(120,document.documentElement.scrollHeight-190)),vx:rand(.35,1.25)*direction,vy:rand(-.28,.28),speed:predator?rand(1.5,2.25):rand(.45,1.35),phase:rand(0,7),nextHunt:performance.now()+rand(700,2600),huntingUntil:0,target:null};
   el.style.opacity=rand(predator?.48:.28,predator?.76:.64).toFixed(2);fish.push(f);return f;
  }
  for(let i=0;i<24;i++)makeFish();
@@ -812,7 +857,7 @@ chooseGear("boats");
  let last=performance.now();
  function tick(now){
   if(document.hidden){requestAnimationFrame(tick);return;}
-  const dt=Math.min(2,(now-last)/16.67||1);last=now;const w=innerWidth,h=innerHeight,prey=fish.filter(f=>!f.predator);
+  const dt=Math.min(2,(now-last)/16.67||1);last=now;const w=innerWidth,h=Math.max(innerHeight,document.documentElement.scrollHeight),prey=fish.filter(f=>!f.predator);
   for(const f of fish){
    if(f.predator){
     if(now>f.nextHunt&&!f.target){f.target=prey[Math.floor(Math.random()*prey.length)];f.huntingUntil=now+rand(2200,4300);f.nextHunt=now+rand(4800,8500);}
@@ -830,6 +875,31 @@ chooseGear("boats");
   requestAnimationFrame(tick);
  }
  requestAnimationFrame(tick);
+})();
+
+/* Pescaria automática: espera variável, fisgada aleatória e recolhimento animado. */
+(()=>{
+ const scene=document.getElementById("fishingScene"),status=document.getElementById("fishingStatus");
+ if(!scene||!status||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const messages=["O pescador está esperando uma fisgada...","A boia está balançando na correnteza...","Tem peixes passando por aqui..."];
+ const setState=(state,label)=>{scene.classList.remove("bite","reeling");if(state)scene.classList.add(state);status.textContent=label;};
+ const loop=async()=>{
+  while(scene.isConnected){
+   setState("",messages[Math.floor(Math.random()*messages.length)]);
+   await wait(3500+Math.random()*10500);
+   if(!scene.isConnected)return;
+   setState("bite","Uma fisgada! Ele sentiu alguma coisa!");
+   await wait(650+Math.random()*950);
+   if(!scene.isConnected)return;
+   setState("reeling","Pescou! Olha o peixinho vindo!");
+   await wait(1450);
+   if(!scene.isConnected)return;
+   setState("","Peixe devolvido ao mar. Vamos tentar de novo!");
+   await wait(1700+Math.random()*1800);
+  }
+ };
+ loop();
 })();
 </script>
 </body></html>
