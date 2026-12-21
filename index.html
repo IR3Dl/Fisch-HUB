@@ -327,6 +327,11 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 .fish-card:hover,.fish-card.selected{background:rgba(226,244,235,.78)!important}
 .search{background:rgba(255,255,255,.76)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .fish-mode{background:rgba(241,244,241,.72)!important}
+
+/* O livro fica recolhido para deixar o oceano e a animação visíveis. */
+#bestiaryBook[hidden]{display:none!important}
+.fishing-scene{top:44px!important}
+@media(max-width:720px){.fishing-scene{top:38px!important}}
 </style>
 </head>
 <body><div class="ocean-life" aria-hidden="true">
@@ -385,14 +390,14 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 <div class="fishing-status" id="fishingStatus">O pescador está procurando um bom lugar...</div>
 </svg>
 </div></div><div class="wrap">
-<header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario">Bestiários</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
+<header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario" id="openBestiary">Bestiário</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
 <section class="hero"><h1>Seu guia de pesca,<br>sem enrolação.</h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
 
 <section class="section" id="bestiario">
 <div class="head"><h2>Bestiário</h2><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
 <div class="recent-strip" id="recentIslands" aria-label="Ilhas recentes" hidden></div>
-<div class="book-shell">
+<div class="book-shell" id="bestiaryBook" hidden>
 <aside class="book-side" id="bookSide">
 <div class="book-side-title">Índice do Bestiário</div>
 <button class="book-tab admin-root" data-admin-root>⚡ Admin Abuse</button>
@@ -1006,6 +1011,18 @@ chooseGear("boats");
   }
  };
  loop();
+})();
+</script>
+
+<script>
+(()=>{
+ const link=document.getElementById("openBestiary");
+ const book=document.getElementById("bestiaryBook");
+ if(!link||!book)return;
+ link.addEventListener("click",()=>{
+  book.hidden=false;
+  requestAnimationFrame(()=>book.scrollIntoView({behavior:"smooth",block:"start"}));
+ });
 })();
 </script>
 </body></html>
