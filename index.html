@@ -16,28 +16,78 @@ header{height:70px;display:flex;align-items:center;justify-content:space-between
 .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.7fr);gap:13px}.ask{padding:19px}.ask h3{margin:0 0 5px}.ask p{color:var(--muted);font-size:.86rem;margin:0 0 13px}.ask textarea{width:100%;min-height:95px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}.askrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.small{font-size:.76rem;color:var(--muted)}.answer{display:none;margin-top:14px;padding:14px;border-radius:10px;background:#f5f8f7;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.answer.show{display:block}.sources{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sources a{font-size:.8rem;color:var(--teal);text-decoration:underline}.auth{padding:17px}.auth h3{margin:0 0 6px}.auth p{font-size:.82rem;color:var(--muted)}.auth input{width:100%;margin:4px 0;border:1px solid var(--line);border-radius:8px;padding:9px}.auth button{margin:5px 5px 0 0}.status{font-size:.75rem;color:var(--muted);margin-top:9px}.rods{display:flex;gap:10px;flex-wrap:wrap}.rodlink{padding:12px 15px}.rodlink b{display:block}.rodlink span{font-size:.8rem;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:23px 0;margin-top:25px;color:var(--muted);font-size:.78rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:720px){nav{gap:12px;font-size:.82rem}.bestgrid,.layout{grid-template-columns:1fr}.hero{padding-top:38px}}@media(max-width:460px){.wrap{width:calc(100% - 22px)}nav{gap:10px}nav a{font-size:.76rem}.head{display:block}.head p{margin-top:4px}.search button{padding:10px 11px}.fishsearch form{flex-direction:column}.fishsearch .btn{width:100%}}
+
+/* Livro do Bestiário */
+.book-shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:570px;overflow:hidden;border:1px solid #d8e2dc;border-radius:15px;background:#fbfcfa;box-shadow:0 12px 36px #18352a12}
+.book-side{background:#edf2ee;border-right:1px solid #d8e2dc;padding:12px 9px;max-height:690px;overflow:auto}
+.book-side-title{font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:#75847d;font-weight:850;padding:8px 10px}
+.book-tab{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:0;border-radius:7px;background:transparent;padding:9px 10px;color:#33463d;font-weight:700;font-size:.83rem;cursor:pointer;margin:2px 0}
+.book-tab:hover{background:#e1eae3}.book-tab.active{background:#fff;color:#176e68;box-shadow:0 2px 7px #1a49320d}
+.book-tab.child{padding-left:25px;font-size:.78rem;font-weight:550}.book-tab .chev{margin-left:auto;color:#87948c}.book-group{margin:2px 0}.book-children{display:none}.book-group.open .book-children{display:block}
+.book-main{min-width:0;padding:18px 19px 16px;background:linear-gradient(135deg,#fff,#f9fbf9)}
+.book-top{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-bottom:13px}.fish-mode{border:1px solid #d6e0d9;border-radius:7px;background:#f1f4f1;padding:8px 13px;color:#5d6b63;font-size:.77rem;font-weight:800;cursor:pointer}.fish-mode.active{background:#273b37;color:white;border-color:#273b37}
+.book-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 0 13px}.book-heading h3{font-size:1.25rem;letter-spacing:-.035em;margin:0}.book-heading p{font-size:.75rem;color:#7b8981;margin:3px 0 0}
+.book-search{width:100%;border:1px solid #dfe7e1;background:#fff;border-radius:7px;padding:9px 11px;outline:0;margin-bottom:12px;font-size:.83rem}.book-search:focus{border-color:#7aafa3}
+.fish-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#e2e9e3;border:1px solid #e2e9e3}
+.fish-card{border:0;background:#fff;min-width:0;min-height:115px;padding:11px 6px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+.fish-card:hover,.fish-card.selected{background:#edf7f2;outline:1px solid #9fc8b9;outline-offset:-1px}
+.fish-unknown{width:42px;height:42px;border-radius:50%;background:#eef2ee;color:#98a59d;display:grid;place-items:center;font-size:1.2rem}
+.fish-card strong{font-size:.72rem;line-height:1.25;font-weight:700;overflow-wrap:anywhere}.fish-card small{font-size:.64rem;color:#849188}
+.book-status{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#7b8981;font-size:.7rem}
+.fish-detail{margin-top:12px;border:1px solid #dce7df;border-radius:9px;padding:13px;background:white}.fish-detail h4{margin:0 0 6px;font-size:.95rem}.fish-detail p{margin:0;color:#66756d;font-size:.8rem}.fish-detail a{display:inline-block;margin-top:8px;color:#167d77;font-size:.78rem;text-decoration:underline}
+.book-loading{grid-column:1/-1;background:white;padding:28px 14px;text-align:center;color:#78877e;font-size:.82rem}
+.recent-strip{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}.recent-chip{flex:0 0 auto;border:1px solid #dce5df;background:white;border-radius:7px;padding:7px 10px;font-size:.76rem;color:#52645a;cursor:pointer}.recent-chip:hover{border-color:#91bdb0;color:#167d77}
+@media(max-width:650px){.book-shell{grid-template-columns:128px minmax(0,1fr);min-height:500px}.book-side{padding:8px 5px}.book-tab{font-size:.7rem;padding:8px 6px;gap:4px}.book-tab.child{padding-left:12px;font-size:.67rem}.book-main{padding:12px 9px}.fish-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fish-card{min-height:98px}.fish-card strong{font-size:.65rem}.book-top{justify-content:stretch}.fish-mode{flex:1;padding:7px 5px;font-size:.67rem}.book-heading h3{font-size:1rem}}
+@media(max-width:390px){.book-shell{grid-template-columns:112px minmax(0,1fr)}.fish-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body><div class="wrap">
 <header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario">Bestiários</a><a href="#varas">Varas</a><a href="#assistente">Pesquisa</a></nav></header>
 <main>
 <section class="hero"><div class="eyebrow">Wiki de Fisch • Roblox</div><h1>Seu guia de pesca,<br>sem enrolação.</h1><p>Encontre ilhas, bestiários, peixes e varas. As pesquisas da IA usam exclusivamente informações da Fisch Wiki.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
-<section class="section" id="bestiario"><div class="head"><h2>Bestiários</h2><p>Escolha uma região e abra a ilha.</p></div>
-<div class="bestgrid">
-<details class="paper region" open><summary>Ilhas principais <small>Áreas individuais</small></summary><div class="islands">
-<a class="island" href="https://fisch.wiki/wiki/moosewood/" target="_blank">🏝️ Moosewood ↗</a><a class="island" href="https://fisch.wiki/wiki/roslit-bay/" target="_blank">🌋 Roslit Bay ↗</a><a class="island" href="https://fisch.wiki/wiki/roslit-volcano/" target="_blank">🔥 Roslit Volcano ↗</a><a class="island" href="https://fisch.wiki/wiki/snowcap-island/" target="_blank">❄️ Snowcap Island ↗</a><a class="island" href="https://fisch.wiki/wiki/mushgrove-swamp/" target="_blank">🌿 Mushgrove Swamp ↗</a><a class="island" href="https://fisch.wiki/wiki/sunstone-island/" target="_blank">☀️ Sunstone Island ↗</a><a class="island" href="https://fisch.wiki/wiki/terrapin-island/" target="_blank">🐢 Terrapin Island ↗</a><a class="island" href="https://fisch.wiki/wiki/ancient-isle/" target="_blank">🗿 Ancient Isle ↗</a><a class="island" href="https://fisch.wiki/wiki/forsaken-shores/" target="_blank">⚓ Forsaken Shores ↗</a><a class="island" href="https://fisch.wiki/wiki/grand-reef/" target="_blank">🪸 Grand Reef ↗</a><a class="island" href="https://fisch.wiki/wiki/lost-jungle/" target="_blank">🌴 Lost Jungle ↗</a><a class="island" href="https://fisch.wiki/wiki/blue-moon/" target="_blank">🌙 Blue Moon ↗</a>
-</div></details>
-<details class="paper region"><summary>Expedição do Norte <small>Complexo com várias áreas</small></summary><div class="islands">
-<a class="island" href="https://fisch.wiki/wiki/northern-expedition/" target="_blank">🏔️ Northern Summit ↗</a><a class="island" href="https://fisch.wiki/wiki/overgrowth-caves/" target="_blank">🌱 Overgrowth Caves ↗</a><a class="island" href="https://fisch.wiki/wiki/cryogenic-canal/" target="_blank">🧊 Cryogenic Canal ↗</a><a class="island" href="https://fisch.wiki/wiki/frigid-cavern/" target="_blank">❄️ Frigid Cavern ↗</a><a class="island" href="https://fisch.wiki/wiki/glacial-grotto/" target="_blank">💎 Glacial Grotto ↗</a>
-</div></details>
-<details class="paper region"><summary>Áreas especiais <small>Regiões e locais de pesca</small></summary><div class="islands">
-<a class="island" href="https://fisch.wiki/wiki/desolate-deep/" target="_blank">🌊 Desolate Deep ↗</a><a class="island" href="https://fisch.wiki/wiki/brine-pool/" target="_blank">🧂 Brine Pool ↗</a><a class="island" href="https://fisch.wiki/wiki/the-depths/" target="_blank">🕳️ The Depths ↗</a><a class="island" href="https://fisch.wiki/wiki/vertigo/" target="_blank">🌀 Vertigo ↗</a><a class="island" href="https://fisch.wiki/wiki/ancient-archives/" target="_blank">📜 Ancient Archives ↗</a><a class="island" href="https://fisch.wiki/wiki/keepers-altar/" target="_blank">🔮 Keeper's Altar ↗</a><a class="island" href="https://fisch.wiki/wiki/atlantis/" target="_blank">🐚 Atlantis ↗</a><a class="island" href="https://fisch.wiki/wiki/abyssal-zenith/" target="_blank">🌌 Abyssal Zenith ↗</a>
-</div></details>
-<details class="paper region" open><summary>Novos bestiários <small>Atualização de 19 de dezembro de 2026</small></summary><div class="islands">
-<a class="island" href="https://fisch.wiki/wiki/Special:Search?search=Frozen%20Furnace" target="_blank">🔥 Frozen Furnace <span class="new">NOVO</span> ↗</a><a class="island" href="https://fisch.wiki/wiki/Special:Search?search=Zero%20Pocket" target="_blank">🧊 Zero Pocket <span class="new">NOVO</span> ↗</a>
-</div></details>
+
+<section class="section" id="bestiario">
+<div class="head"><h2>Bestiário</h2><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
+<div class="recent-strip" id="recentIslands" aria-label="Ilhas recentes">
+<button class="recent-chip" data-location="Moosewood">Moosewood</button><button class="recent-chip" data-location="Roslit Bay">Roslit Bay</button><button class="recent-chip" data-location="Everturn Forest">Everturn Forest</button>
 </div>
-<div class="paper fishsearch" style="margin-top:13px"><h3>Encontrar um peixe</h3><p>Pesquise o nome para abrir a ficha correspondente na Fisch Wiki, com descrição e dados de captura disponíveis.</p><form id="fishSearch"><input id="fishName" placeholder="Ex.: Aurora Trout, Megalodon, Ice Eel..."><button class="btn">Ver ficha ↗</button></form></div>
+<div class="book-shell">
+<aside class="book-side" id="bookSide">
+<div class="book-side-title">Marca-páginas</div>
+<button class="book-tab active" data-location="All">✦ Todas as áreas</button>
+<div class="book-side-title">Ilhas</div>
+<button class="book-tab" data-location="Moosewood">Moosewood</button>
+<button class="book-tab" data-location="Roslit Bay">Roslit Bay</button>
+<button class="book-tab" data-location="Roslit Volcano">Roslit Volcano</button>
+<button class="book-tab" data-location="Snowcap Island">Snowcap Island</button>
+<button class="book-tab" data-location="Mushgrove Swamp">Mushgrove Swamp</button>
+<button class="book-tab" data-location="Sunstone Island">Sunstone Island</button>
+<button class="book-tab" data-location="Terrapin Island">Terrapin Island</button>
+<button class="book-tab" data-location="Ancient Isle">Ancient Isle</button>
+<button class="book-tab" data-location="Forsaken Shores">Forsaken Shores</button>
+<button class="book-tab" data-location="Grand Reef">Grand Reef</button>
+<button class="book-tab" data-location="Lost Jungle">Lost Jungle</button>
+<button class="book-tab" data-location="The Ocean">The Ocean</button>
+<div class="book-group" id="northGroup"><button class="book-tab" data-toggle="northGroup">Expedição do Norte <span class="chev">＋</span></button><div class="book-children">
+<button class="book-tab child" data-location="Northern Summit">Northern Summit</button><button class="book-tab child" data-location="Overgrowth Caves">Overgrowth Caves</button><button class="book-tab child" data-location="Cryogenic Canal">Cryogenic Canal</button><button class="book-tab child" data-location="Frigid Cavern">Frigid Cavern</button><button class="book-tab child" data-location="Glacial Grotto">Glacial Grotto</button><button class="book-tab child" data-location="Boreal Pines">Boreal Pines</button><button class="book-tab child" data-location="Snowburrow">Snowburrow</button>
+</div></div>
+<div class="book-group" id="depthGroup"><button class="book-tab" data-toggle="depthGroup">Desolate Deep <span class="chev">＋</span></button><div class="book-children">
+<button class="book-tab child" data-location="Desolate Deep">Desolate Deep</button><button class="book-tab child" data-location="Brine Pool">Brine Pool</button><button class="book-tab child" data-location="The Depths">The Depths</button><button class="book-tab child" data-location="Vertigo">Vertigo</button><button class="book-tab child" data-location="Challenger's Deep">Challenger's Deep</button>
+</div></div>
+<div class="book-group" id="seaGroup"><button class="book-tab" data-toggle="seaGroup">Áreas especiais <span class="chev">＋</span></button><div class="book-children">
+<button class="book-tab child" data-location="Atlantis">Atlantis</button><button class="book-tab child" data-location="Atlantean Storm">Atlantean Storm</button><button class="book-tab child" data-location="Abyssal Zenith">Abyssal Zenith</button><button class="book-tab child" data-location="Calm Zone">Calm Zone</button><button class="book-tab child" data-location="Keeper's Altar">Keeper's Altar</button><button class="book-tab child" data-location="Ancient Archives">Ancient Archives</button><button class="book-tab child" data-location="Blue Moon">Blue Moon</button><button class="book-tab child" data-location="Luminescent Cavern">Luminescent Cavern</button><button class="book-tab child" data-location="Volcanic Vents">Volcanic Vents</button><button class="book-tab child" data-location="Veil of the Forsaken">Veil of the Forsaken</button>
+</div></div>
+<div class="book-side-title">Eventos e limitados</div>
+<button class="book-tab" data-location="Limited">Eventos / Limitados</button>
+</aside>
+<div class="book-main">
+<div class="book-top"><button class="fish-mode active" data-mode="permanent">Peixes permanentes</button><button class="fish-mode" data-mode="limited">Peixes limitados</button></div>
+<div class="book-heading"><div><h3 id="bookTitle">Bestiário [Todas as áreas]</h3><p id="bookSubtitle">Escolha uma ilha nos marca-páginas.</p></div></div>
+<input class="book-search" id="fishFilter" placeholder="Buscar peixe nesta página..." aria-label="Buscar peixe">
+<div class="fish-grid" id="fishGrid"><div class="book-loading">Escolha uma ilha para abrir seu bestiário.</div></div>
+<div class="book-status"><span id="bookCount">Fisch Wiki • dados consultados ao vivo</span><span id="bookCompletion"></span></div>
+<div class="fish-detail" id="fishDetail" hidden></div>
+</div></div>
 </section>
 <section class="section" id="varas"><div class="head"><h2>Varas de pesca</h2><p>Consulte atributos, requisitos e obtenção na Wiki.</p></div><div class="rods"><a class="paper rodlink" href="https://fisch.wiki/wiki/fishing-rods/" target="_blank"><b>🎣 Todas as varas</b><span>Lista completa e estatísticas ↗</span></a><a class="paper rodlink" href="https://fisch.wiki/wiki/riptide-rod/" target="_blank"><b>🌊 Riptide Rod</b><span>Requisito de nível 30 ↗</span></a></div></section>
 <section class="section" id="assistente"><div class="head"><h2>Pesquisa com IA</h2><p>Respostas limitadas à Fisch Wiki.</p></div><div class="layout">
@@ -47,7 +97,59 @@ footer{border-top:1px solid var(--line);padding:23px 0;margin-top:25px;color:var
 </main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fisch.wiki/" target="_blank">Fisch Wiki ↗</a></footer>
 </div>
 <script>
-const SUPA_URL="https://zdbblwqrsunxcslbdabc.supabase.co",SUPA_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=SUPA_URL+"/functions/v1/chat-completion",db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+
+const BESTIARY_WIKI="https://fisch.wiki";
+let selectedBestiary="All",fishMode="permanent",lastFishResults=[];
+const slugifyWiki=s=>s.trim().replace(/ /g,"_");
+function setBestiaryLocation(loc){
+ selectedBestiary=loc;
+ document.querySelectorAll(".book-tab[data-location]").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
+ $("bookTitle").textContent="Bestiário ["+(loc==="All"?"Todas as áreas":loc==="Limited"?"Eventos e limitados":loc)+"]";
+ $("bookSubtitle").textContent=fishMode==="permanent"?"Peixes permanentes desta área":"Peixes limitados e de eventos desta área";
+ $("fishGrid").innerHTML='<div class="book-loading">Consultando a Fisch Wiki...</div>';
+ $("fishDetail").hidden=true;
+ loadBestiaryFish();
+}
+async function loadBestiaryFish(){
+ const q=selectedBestiary==="All"?"Bestiary Fisch":selectedBestiary==="Limited"?"Limited fish Fisch":'"'+selectedBestiary+'" Fisch fish';
+ const params=new URLSearchParams({action:"query",list:"search",srsearch:q+" incategory:Fish",format:"json",utf8:"1",srlimit:"36",origin:"*"});
+ try{
+  const r=await fetch(BESTIARY_WIKI+"/api.php?"+params.toString());if(!r.ok)throw Error("Wiki indisponível");
+  const d=await r.json();let hits=d?.query?.search||[];
+  hits=hits.filter(x=>!/(bestiary|fishing rods|rod journal|category:|fish locations)/i.test(x.title));
+  lastFishResults=hits;
+  if(!hits.length){$("fishGrid").innerHTML='<div class="book-loading">Não encontrei uma lista confirmada para esta página na Fisch Wiki. <a href="'+BESTIARY_WIKI+'/wiki/Special:Search?search='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Abrir pesquisa na Wiki ↗</a></div>';$("bookCount").textContent="Sem resultados confirmados";return}
+  renderBestiaryFish();
+ }catch(e){$("fishGrid").innerHTML='<div class="book-loading">Não foi possível carregar a lista agora. <a href="'+BESTIARY_WIKI+'/wiki/Special:Search?search='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Consultar na Fisch Wiki ↗</a></div>';$("bookCount").textContent="Fisch Wiki indisponível";}
+}
+function renderBestiaryFish(){
+ const filter=$("fishFilter").value.trim().toLowerCase();
+ const items=lastFishResults.filter(x=>x.title.toLowerCase().includes(filter));
+ $("fishGrid").innerHTML=items.map((x,i)=>'<button class="fish-card" data-fish="'+encodeURIComponent(x.title)+'"><span class="fish-unknown">🐟</span><strong>'+escapeBookText(x.title)+'</strong><small>Ver ficha ↗</small></button>').join("")||'<div class="book-loading">Nenhum peixe com esse nome nesta página.</div>';
+ $("bookCount").textContent=items.length+" resultados • Fisch Wiki";
+ $("bookCompletion").textContent="";
+}
+function escapeBookText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("bookSide").addEventListener("click",e=>{
+ const loc=e.target.closest("[data-location]");if(loc){setBestiaryLocation(loc.dataset.location);return}
+ const toggle=e.target.closest("[data-toggle]");if(toggle){const g=$(toggle.dataset.toggle);g.classList.toggle("open");const ch=toggle.querySelector(".chev");if(ch)ch.textContent=g.classList.contains("open")?"−":"＋";}
+});
+$("recentIslands").addEventListener("click",e=>{const b=e.target.closest("[data-location]");if(b)setBestiaryLocation(b.dataset.location)});
+document.querySelectorAll(".fish-mode").forEach(b=>b.addEventListener("click",()=>{fishMode=b.dataset.mode;document.querySelectorAll(".fish-mode").forEach(x=>x.classList.toggle("active",x===b));setBestiaryLocation(selectedBestiary)}));
+$("fishFilter").addEventListener("input",renderBestiaryFish);
+$("fishGrid").addEventListener("click",async e=>{
+ const card=e.target.closest("[data-fish]");if(!card)return;
+ const name=decodeURIComponent(card.dataset.fish);document.querySelectorAll(".fish-card").forEach(x=>x.classList.toggle("selected",x===card));
+ const detail=$("fishDetail");detail.hidden=false;detail.innerHTML="<h4>"+escapeBookText(name)+"</h4><p>Carregando dados publicados na Fisch Wiki...</p>";
+ try{
+  const params=new URLSearchParams({action:"query",prop:"extracts",exintro:"1",explaintext:"1",titles:name,format:"json",origin:"*"});
+  const r=await fetch(BESTIARY_WIKI+"/api.php?"+params.toString());if(!r.ok)throw Error("Indisponível");
+  const d=await r.json(),page=Object.values(d?.query?.pages||{})[0],desc=page?.extract||"A Wiki não forneceu uma descrição resumida para este peixe.";
+  detail.innerHTML="<h4>"+escapeBookText(name)+"</h4><p>"+escapeBookText(desc.slice(0,1100))+"</p><a href='"+BESTIARY_WIKI+"/wiki/"+encodeURIComponent(slugifyWiki(name))+"' target='_blank' rel='noopener'>Abrir ficha completa na Fisch Wiki ↗</a>";
+ }catch(err){detail.innerHTML="<h4>"+escapeBookText(name)+"</h4><p>Não consegui carregar os detalhes agora.</p><a href='"+BESTIARY_WIKI+"/wiki/Special:Search?search="+encodeURIComponent(name)+"' target='_blank' rel='noopener'>Pesquisar na Fisch Wiki ↗</a>";}
+});
+setBestiaryLocation("All");
+\nconst SUPA_URL="https://zdbblwqrsunxcslbdabc.supabase.co",SUPA_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=SUPA_URL+"/functions/v1/chat-completion",db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
 let currentUser=null;const $=id=>document.getElementById(id),wiki="https://fisch.wiki";
 function searchWiki(q){q=q.trim();if(q)window.open(wiki+"/wiki/Special:Search?search="+encodeURIComponent(q),"_blank");}
 $("wikiSearch").addEventListener("submit",e=>{e.preventDefault();searchWiki($("globalSearch").value)});
