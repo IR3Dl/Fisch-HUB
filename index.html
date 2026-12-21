@@ -1582,14 +1582,15 @@ async function executeBestiarySearch(query){
   const rod=exact(rods);
   if(rod){await routeRod(rod);return;}
   const gearTabs=[...document.querySelectorAll(".gear-tab[data-gear]")];
-  const gearCatalogs=[];
-  for(const tab of gearTabs){
+  const loadedGearCatalogs=await Promise.all(gearTabs.map(async tab=>{
    const cat=tab.dataset.gear;
    try{
-    const items=await loadGear(cat);
-    gearCatalogs.push({cat,items});
-   }catch(error){console.warn("Busca global: categoria não carregada",cat,error);}
-  }
+    // Para busca, basta o nome dos itens estáticos. Não baixar imagens de todos os itens.
+    const items=GEAR_STATIC[cat]?GEAR_STATIC[cat].map(([name])=>({name})):await loadGear(cat);
+    return {cat,items};
+   }catch(error){console.warn("Busca global: categoria não carregada",cat,error);return null;}
+  }));
+  const gearCatalogs=loadedGearCatalogs.filter(Boolean);
   for(const catalog of gearCatalogs){
    const item=exact(catalog.items);
    if(item){await routeGear(catalog.cat,item);return;}
