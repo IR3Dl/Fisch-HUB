@@ -1194,7 +1194,7 @@ async function fetchRodCatalog(){
    // para códigos, Robux, níveis ou outras listas.
    if(h.includes("list of event rods")){eventMode=true;exclusiveMode=false;sectionLimited=true;}
    else if(h.includes("list of other rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
-   else if(h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(/^stage\\s*\\d+/.test(h)||h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    else if(/exclusive rods?|creator rods?/.test(h)){eventMode=false;exclusiveMode=true;sectionLimited=true;}
    else if(/^(second sea|admin event|code)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
    else if(/^(robux|black market)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
@@ -1234,9 +1234,14 @@ async function fetchRodCatalog(){
    const ability=textFor("ability","passive","passives");
    const hasData=price||ability||textFor("lure speed (%)","luck (%)","control","resilience (%)","max kg (kg)","max kg");
    if(!hasData)continue;
+   const statusText=[heading,price,requirements,...Object.values(rowMap).map(row=>rodCellText(row[col]))].join(" ").toLowerCase();
    const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",requirements:requirements||"",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode||exclusiveMode||sectionLimited};
-   // Exigências de cargo, título ou acesso exclusivo também entram em limitadas.
-   if(/content creator|youtuber|creator|developer|admin(?:istrator)?|moderator|tester|exclusive|limited|event only|event rod/i.test([heading,price,requirements].join(" ")))rod.limited=true;
+   // A disponibilidade individual prevalece sobre o nome da seção: varas
+   // removidas ou marcadas como não obtíveis nunca podem cair em Permanentes.
+   if(/no longer obtainable|unobtainable|removed|limited|event only|event rod|past event|exclusive|content creator|youtuber|developer|admin(?:istrator)?|moderator|tester/i.test(statusText))rod.limited=true;
+   if(/^(no|false|unobtainable|removed|limited)$/.test(statusText.trim()))rod.limited=true;
+   // Lullaby depende da quest de Simon, removido do jogo em julho de 2026.
+   if(/^lullaby$/i.test(name))rod.limited=true;
    seen.add(key);rods.push(rod);
   }
  }
