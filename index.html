@@ -303,7 +303,13 @@ async function loadBestiaryFish(){
   if(fishMode==="limited")items=items.filter(f=>f.isLimited||f.rarity==="Limited");
   else items=items.filter(f=>!(f.isLimited||f.rarity==="Limited"));
   lastFishResults=items;
-  if(!items.length){$("fishGrid").innerHTML='<div class="book-loading">A Wiki não lista peixes para esta página neste bestiário.</div>';$("bookCount").textContent="0 peixes confirmados";$("bookCompletion").textContent="Dados da Fisch Wiki";return;}
+  if(!items.length){
+   const slug=selectedBestiary==="Roslit Bay"||selectedBestiary==="Roslit Volcano"?"roslit-bay":selectedBestiary==="All"||selectedBestiary==="Regionless"||selectedBestiary==="Limited"?"bestiary":selectedBestiary.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+   const wikiUrl=BESTIARY_WIKI+"/wiki/"+slug+"/";
+   const label=slug==="roslit-bay"?"Abrir Bestiário oficial de Roslit ↗":"Abrir página correspondente na Fisch Wiki ↗";
+   $("fishGrid").innerHTML='<div class="book-loading">Nenhum peixe foi encontrado para esta área. Consulte a página oficial:<br><a class="book-wiki-fallback" href="'+wikiUrl+'" target="_blank" rel="noopener">'+label+'</a></div>';
+   $("bookCount").textContent="0 peixes confirmados";$("bookCompletion").textContent="Dados da Fisch Wiki";return;
+  }
   renderBestiaryFish();
  }catch(e){$("fishGrid").innerHTML='<div class="book-loading">'+escapeBookText(e.message)+'<br><a href="'+BESTIARY_WIKI+'/wiki/Bestiary/" target="_blank" rel="noopener">Abrir Bestiário ↗</a></div>';$("bookCount").textContent="Falha ao ler a Wiki";}
 }
