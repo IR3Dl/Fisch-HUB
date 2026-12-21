@@ -2240,7 +2240,7 @@ chooseGear("boats");
  const rodPassiveCache=new Map();
  let compareRenderVersion=0;
  async function translateRodPassive(text){
-  const chunks=String(text||"").match(/[\\s\\S]{1,3800}/g)||[];
+  const chunks=String(text||"").match(/[\s\\S]{1,3800}/g)||[];
   const translated=[];
   for(const chunk of chunks){
    const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t&q="+encodeURIComponent(chunk);
@@ -2255,7 +2255,7 @@ chooseGear("boats");
  }
  function extractRodPassiveText(html,rod){
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
-  const clean=t=>String(t||"").replace(/\\[edit\\]/gi,"").replace(/\\s+/g," ").trim();
+  const clean=t=>String(t||"").replace(/\[edit\]/gi,"").replace(/\s+/g," ").trim();
   const sections=[];
   for(const heading of root.querySelectorAll("h2,h3,h4")){
    const title=clean(heading.textContent);
@@ -2270,13 +2270,13 @@ chooseGear("boats");
    }
    if(parts.length)sections.push(title+": "+parts.join(" "));
   }
-  if(sections.length)return [...new Set(sections)].join("\\n\\n").slice(0,9000);
+  if(sections.length)return [...new Set(sections)].join("\n\n").slice(0,9000);
   const rows=[];
   for(const tr of root.querySelectorAll("table tr")){
    const cells=[...tr.querySelectorAll("th,td")].map(x=>clean(x.textContent));
    if(cells.length>1&&/(ability|passive|effect|mutation|progress|soul)/i.test(cells[0]))rows.push(cells[0]+": "+cells.slice(1).join(" · "));
   }
-  if(rows.length)return rows.join("\\n").slice(0,9000);
+  if(rows.length)return rows.join("\n").slice(0,9000);
   const summary=clean(rod.ability||"");
   if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))return "Resumo da habilidade na tabela geral da Fisch Wiki (a ficha individual não apresentou uma seção detalhada): "+summary;
   return "A ficha individual consultada não apresenta uma descrição de passiva identificável. Não vou inventar efeitos para esta vara.";
@@ -2285,7 +2285,7 @@ chooseGear("boats");
   if(rodPassiveCache.has(rod.name))return rodPassiveCache.get(rod.name);
   const task=(async()=>{
    let pageData=null,lastError=null;
-   const names=[rod.name,rod.name.replace(/\\s+Rod$/i,""),rod.name.replace(/\\s+rod$/i,"")+" rod"];
+   const names=[rod.name,rod.name.replace(/\s+Rod$/i,""),rod.name.replace(/\s+rod$/i,"")+" rod"];
    for(const name of [...new Set(names)]){
     try{pageData=await fetchWikiPage(name);if(pageData?.html)break;}catch(error){lastError=error;}
    }
