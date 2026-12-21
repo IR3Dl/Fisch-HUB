@@ -320,6 +320,13 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 }
 @media(prefers-reduced-motion:reduce){.fishing-scene .scene-water,.fishing-rod{animation:none!important}}
 
+
+/* Cartões translúcidos para manter o fundo do mar visível. */
+.book-main{background:rgba(255,255,255,.62)!important}
+.fish-card,.book-loading{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.fish-card:hover,.fish-card.selected{background:rgba(226,244,235,.78)!important}
+.search{background:rgba(255,255,255,.76)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.fish-mode{background:rgba(241,244,241,.72)!important}
 </style>
 </head>
 <body><div class="ocean-life" aria-hidden="true">
