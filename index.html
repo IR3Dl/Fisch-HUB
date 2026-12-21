@@ -208,6 +208,7 @@ let currentUser=null,selectedBestiary="All",fishMode="permanent",lastFishResults
 const slugifyWiki=s=>s.trim().replace(/ /g,"_");
 function escapeBookText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setBestiaryLocation(loc){
+ selectedAdminEvent=null;document.querySelector("[data-admin-root]")?.classList.remove("active");
  selectedBestiary=loc;
  document.querySelectorAll(".book-tab[data-location]").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
  $("bookTitle").textContent="Bestiário ["+(loc==="All"?"Todas as áreas":loc==="Limited"?"Eventos e limitados":loc)+"]";
@@ -277,7 +278,7 @@ function renderAdminEventMenu(){
  $("adminEventList").innerHTML=visible.length?visible.map(e=>{const i=events.indexOf(e),count=limitedMode?e.limited.length:e.permanent.length;return '<button class="book-tab admin-event-tab" data-admin-event="'+i+'">'+escapeBookText(e.name)+' <small>'+count+'</small></button>';}).join(""):'<div class="admin-event-hint">'+(limitedMode?'Nenhum peixe limitado de Admin Abuse foi encontrado.':'Nenhum Admin Event encontrado.')+'</div>';
 }
 function showAdminEvent(event){
- selectedAdminEvent=event.name;
+ selectedAdminEvent=event.name;document.querySelector("[data-admin-root]")?.classList.add("active");
  const names=fishMode==="limited"?event.limited:event.permanent;
  adminEventFish=names.map(name=>({name,location:"Admin Events",rarity:fishMode==="limited"?"Limited":"Admin Event",bait:"Ver ficha individual",conditions:"Disponível durante "+event.name,weight:"Consultar ficha individual",description:"Peixe listado no evento "+event.name+".",catchTools:""}));
  $("bookTitle").textContent="Admin Abuse · "+event.name;
@@ -288,6 +289,7 @@ function showAdminEvent(event){
  $("fishDetail").hidden=true;
 }
 async function openAdminAbuse(){
+ selectedAdminEvent=null;document.querySelector("[data-admin-root]")?.classList.add("active");
  $("bookTitle").textContent="Admin Abuse";
  $("bookSubtitle").textContent=fishMode==="limited"?"Eventos com peixes limitados.":"Todos os Admin Events, exceto os peixes limitados.";
  $("fishGrid").innerHTML='<div class="book-loading">Carregando a lista oficial de Admin Events…</div>';
