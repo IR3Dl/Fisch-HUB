@@ -2370,9 +2370,10 @@ async function loadGear(cat){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
   const rows=[...node.querySelectorAll("tr")];if(rows.length<2)continue;
   let headerRow=-1,heads=[];
-  for(let ri=0;ri<Math.min(6,rows.length);ri++){const candidate=[...rows[ri].querySelectorAll("th,td")].map(gearText);if(candidate.some(h=>/^(name|bait name|bait|bobber|title|harpoon gun|item)$/i.test(h))){headerRow=ri;heads=candidate;break;}}
-  if(headerRow<0)continue;const nameCol=heads.findIndex(h=>/^(name|bait name|bait|bobber|title|harpoon gun|item)$/i.test(h));
-  for(const tr of rows.slice(headerRow+1)){const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=nameCol)continue;const vals=heads.map((_,i)=>gearText(cells[i]));const name=vals[nameCol];if(!name)continue;const key=name.toLowerCase();
+  const isItemHeader=h=>/^(name|item name|bait name|bait type|bait|bobber name|bobber|title name|title|harpoon gun|harpoon|spear name|spear|item)$/i.test(String(h||"").replace(/\\s+/g," ").trim());
+  for(let ri=0;ri<Math.min(8,rows.length);ri++){const candidate=[...rows[ri].querySelectorAll("th,td")].map(gearText);if(candidate.some(isItemHeader)){headerRow=ri;heads=candidate;break;}}
+  if(headerRow<0)continue;const nameCol=heads.findIndex(isItemHeader);
+  for(const tr of rows.slice(headerRow+1)){const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=nameCol)continue;const vals=heads.map((_,i)=>gearText(cells[i]));const name=vals[nameCol];if(!name)continue;const key=normalizeSearchText(name);if(!key)continue;
    const fields={};heads.forEach((h,i)=>{if(i!==nameCol&&vals[i]&&!/^(image|picture)$/i.test(h))fields[h]=vals[i];});
    const availabilityIndex=heads.findIndex(h=>/^(obtainable|obtainability|availability|status)$/i.test(h));
    const availability=availabilityIndex>=0?String(vals[availabilityIndex]||"").trim().toLowerCase():"";
