@@ -248,6 +248,9 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 .seabed{position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:clamp(140px,20vh,210px)!important;margin:0!important;z-index:1;background:linear-gradient(180deg,transparent 0%,#806b4a 19%,#b99b65 39%,#d3b77e 69%,#94734b 100%)!important;border-top:1px solid #b8d3b080}
 .wrap,footer{position:relative;z-index:2}
 .ambient-fish{z-index:1}
+/* Peixes ficam presos à camada de água visível, não ao conteúdo comprido da página. */
+.ambient-fish{position:fixed!important}
+.ocean-life>.ocean-fish{position:fixed!important;top:var(--depth,35%)}
 .fishing-scene{position:absolute;right:1.5%;top:8px;width:min(43%,390px);height:235px;z-index:2;pointer-events:none;filter:drop-shadow(0 10px 18px #001c2d55)}
 .fishing-scene svg{width:100%;height:100%;overflow:visible}
 .fishing-scene .scene-water{animation:water-ripple 3s ease-in-out infinite alternate}
@@ -957,7 +960,7 @@ chooseGear("boats");
   el.innerHTML='<svg viewBox="0 0 120 70" aria-hidden="true"><path d="'+shape+'" fill="'+color+'" stroke="'+fin+'" stroke-width="2"/><path d="M51 14 61 2 72 18M54 55 66 67 76 52" fill="'+fin+'" opacity=".85"/><path d="M34 25q-7 10 0 21" fill="none" stroke="'+fin+'" stroke-width="3"/><circle cx="94" cy="29" r="'+(predator?3.2:2.5)+'" fill="#102c35"/><circle cx="95" cy="28" r="1" fill="#fff"/></svg>';
   ocean.appendChild(el);
   const direction=Math.random()<.5?-1:1;
-  const f={el,predator,x:rand(-innerWidth,innerWidth),y:rand(90,Math.max(120,document.documentElement.scrollHeight-190)),vx:rand(.35,1.25)*direction,vy:rand(-.28,.28),speed:predator?rand(1.5,2.25):rand(.45,1.35),phase:rand(0,7),nextHunt:performance.now()+rand(700,2600),huntingUntil:0,target:null};
+  const f={el,predator,x:rand(-innerWidth,innerWidth),y:rand(innerHeight*.12,innerHeight*.78),vx:rand(.35,1.25)*direction,vy:rand(-.28,.28),speed:predator?rand(1.5,2.25):rand(.45,1.35),phase:rand(0,7),nextHunt:performance.now()+rand(700,2600),huntingUntil:0,target:null};
   el.style.opacity=rand(predator?.62:.48,predator?.9:.82).toFixed(2);fish.push(f);return f;
  }
  for(let i=0;i<78;i++)makeFish();
@@ -965,18 +968,18 @@ chooseGear("boats");
  let last=performance.now();
  function tick(now){
   if(document.hidden){requestAnimationFrame(tick);return;}
-  const dt=Math.min(2,(now-last)/16.67||1);last=now;const w=innerWidth,h=Math.max(innerHeight,document.documentElement.scrollHeight),prey=fish.filter(f=>!f.predator);
+  const dt=Math.min(2,(now-last)/16.67||1);last=now;const w=innerWidth,h=innerHeight,prey=fish.filter(f=>!f.predator);
   for(const f of fish){
    if(f.predator){
     if(now>f.nextHunt&&!f.target){f.target=prey[Math.floor(Math.random()*prey.length)];f.huntingUntil=now+rand(2200,4300);f.nextHunt=now+rand(4800,8500);}
-    if(f.target&&now<f.huntingUntil){const dx=f.target.x-f.x,dy=f.target.y-f.y,d=Math.hypot(dx,dy)||1;f.vx+=(dx/d*f.speed*1.8-f.vx)*.045*dt;f.vy+=(dy/d*f.speed*1.8-f.vy)*.045*dt;if(d<24){f.target.x=Math.random()<.5?-40:w+40;f.target.y=rand(h*.08,h*.8);f.target=null;}}
+    if(f.target&&now<f.huntingUntil){const dx=f.target.x-f.x,dy=f.target.y-f.y,d=Math.hypot(dx,dy)||1;f.vx+=(dx/d*f.speed*1.8-f.vx)*.045*dt;f.vy+=(dy/d*f.speed*1.8-f.vy)*.045*dt;if(d<24){f.target.x=Math.random()<.5?-40:w+40;f.target.y=rand(h*.12,h*.78);f.target=null;}}
     else if(f.target)f.target=null;
    }else{
     let hunter=null,nearest=190;for(const p of fish){if(!p.predator)continue;const d=Math.hypot(p.x-f.x,p.y-f.y);if(d<nearest){nearest=d;hunter=p;}}
     if(hunter){const dx=f.x-hunter.x,dy=f.y-hunter.y,d=Math.hypot(dx,dy)||1;f.vx+=(dx/d*f.speed*1.65-f.vx)*.07*dt;f.vy+=(dy/d*f.speed*1.2-f.vy)*.06*dt;}
     else{f.vy+=Math.sin(now*.001+f.phase)*.008*dt;f.vx+=(Math.sign(f.vx||1)*f.speed-f.vx)*.018*dt;}
    }
-   f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y<h*.06){f.y=h*.06;f.vy=Math.abs(f.vy);}if(f.y>h*.84){f.y=h*.84;f.vy=-Math.abs(f.vy);}
+   f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y<h*.12){f.y=h*.12;f.vy=Math.abs(f.vy);}if(f.y>h*.78){f.y=h*.78;f.vy=-Math.abs(f.vy);}
    if(f.x>w+150)f.x=-150;if(f.x<-150)f.x=w+150;
    f.el.style.transform="translate3d("+f.x+"px,"+f.y+"px,0) scaleX("+(f.vx>=0?1:-1)+")";
   }
