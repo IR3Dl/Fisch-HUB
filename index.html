@@ -1740,6 +1740,17 @@ async function loadGear(cat){
    }
   }
  }
+ if(cat==="boats"){
+  const missing=items.filter(item=>!item.image);
+  let cursor=0;
+  const workers=Array.from({length:3},async()=>{
+   while(cursor<missing.length){
+    const item=missing[cursor++];
+    item.image=await fetchWikiItemImage(item.name);
+   }
+  });
+  await Promise.all(workers);
+ }
  if(cat==="lanterns"&&!items.some(x=>x.name.toLowerCase()==="prisma lantern"))items.push({name:"Prisma Lantern",heading:"Maestria limitada · Castbound",fields:{"Obtenção":"Recompensa da missão Anger da maestria da Castbound (capturar 50 peixes Fury).","Disponibilidade":"Limitada · Castbound é uma vara limitada; a maestria não pode ser iniciada por novos jogadores enquanto a vara estiver indisponível."},image:"",rarity:"",limited:true,url:gearUrl("Castbound")});
  if(cat==="bobbers"&&!items.some(x=>x.name.toLowerCase()==="gemidium bobber"))items.push({name:"Gemidium Bobber",heading:"Maestria limitada · Castbound",fields:{"Obtenção":"Recompensa da missão Like a Boss da maestria da Castbound (3 capturas perfeitas de Rotbloom).","Disponibilidade":"Limitada · Castbound é uma vara limitada; a maestria não pode ser iniciada por novos jogadores enquanto a vara estiver indisponível."},image:"",rarity:"",limited:true,url:gearUrl("Castbound")});
  if(cat==="harpoons"){
