@@ -2744,14 +2744,14 @@ chooseGear("boats");
    const rows=[];
    for(const tr of table.querySelectorAll("tr")){
     const cells=[...tr.querySelectorAll("th,td")].map(c=>clean(c.textContent)).filter(Boolean);
-    if(cells.length>1&&/(ability|passive|mutation|progress|soul|habilidade|passiva)/i.test(cells[0])&&!/(rod\s*effect|effect\s*files?|animation|custom\\s*ui|arquivo|media)/i.test(cells[0]))rows.push(cells[0]+": "+cells.slice(1).join(" · "));
+    if(cells.length>1&&/(ability|passive|mutation|progress|soul|habilidade|passiva)/i.test(cells[0])&&!/(rod\s*effect|effect\s*files?|animation|custom\s*ui|arquivo|media)/i.test(cells[0]))rows.push(cells[0]+": "+cells.slice(1).join(" · "));
    }
    return rows.join(" ");
   };
   const sections=[];
   for(const heading of root.querySelectorAll("h2,h3,h4")){
    const title=clean(heading.textContent);
-   if(!/(ability|passive|soul judgement|soul judgment|mutation chance|progress speed passive|habilidade|passiva)/i.test(title)||/(rod\s*effect|effect\s*files?|animation|custom\\s*ui|arquivo|media)/i.test(title))continue;
+   if(!/(ability|passive|soul judgement|soul judgment|mutation chance|progress speed passive|habilidade|passiva)/i.test(title)||/(rod\s*effect|effect\s*files?|animation|custom\s*ui|arquivo|media)/i.test(title))continue;
    const level=Number(heading.tagName.slice(1)),parts=[];
    for(let el=heading.nextElementSibling;el;el=el.nextElementSibling){
     if(/^H[1-6]$/.test(el.tagName)&&Number(el.tagName.slice(1))<=level)break;
@@ -2763,7 +2763,7 @@ chooseGear("boats");
      if(value)parts.push(value);
     }
    }
-   if(parts.length){const body=parts.join(" ");if(!/(Arquivo:|File:|\.(gif|png|jpe?g|webp)\b|custom\\s*ui|animation)/i.test(body))sections.push(title+": "+body);}
+   if(parts.length){const body=parts.join(" ");if(!/(Arquivo:|File:|\.(gif|png|jpe?g|webp)\b|custom\s*ui|animation)/i.test(body))sections.push(title+": "+body);}
   }
   let result=sections.length?[...new Set(sections)].join("\n\n"):"";
   if(!result){
@@ -2778,7 +2778,7 @@ chooseGear("boats");
    const summary=clean(rod.ability||"");
    if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))result="Resumo da habilidade na tabela geral da Fischipedia: "+summary;
   }
-  result=clean(result).replace(/(?:Arquivo|File):[^·,;]+\\.(?:gif|png|jpe?g|webp)\\b/gi,"").replace(/\b(?:Rod Effect|Effect files?|Custom UI|Animation)\s*:?/gi,"").replace(/\s*[·,;]\s*/g," · ").trim().slice(0,9000);
+  result=clean(result).replace(/(?:Arquivo|File):[^·,;]+\.(?:gif|png|jpe?g|webp)\b/gi,"").replace(/\b(?:Rod Effect|Effect files?|Custom UI|Animation)\s*:?/gi,"").replace(/\s*[·,;]\s*/g," · ").trim().slice(0,9000);
   const codeLike=result.length>80&&((result.match(/[{};=<>]/g)||[]).length/result.length>.075||/(function\s*\(|const\s+\w+\s*=|\b0x[0-9a-f]{6,}\b|\b[A-Za-z0-9_-]{28,}\b)/i.test(result));
   if(!result||codeLike)return "A Fischipedia não apresentou uma descrição de passiva em texto legível para esta vara. Consulte a ficha original para confirmar o efeito.";
   return result;
