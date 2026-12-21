@@ -1376,7 +1376,7 @@ async function fetchRodCatalog(){
   ["Candy Cane-Clobber","Gingerbread Town","20,000 Peppermints","25% Candied (7.8×); axe gauge adds progress",150,222,0.1,30,"inf",true],
   ["Milk Rod","Snowfall Village","Santa's quest: Tradition","+30% progress at the start of each fight",100,125,0.25,10,"inf",true],
   ["Santa's Wishkeeper","North Pole","Santa's quest: Chasing the Hollyfrost Serpent","35% Wonderstruck (8×), 10% Miraculous (12.25×); Fischmas enchants +50%",125,255,0.2,25,"inf",true],
-  ["Fischer's Rod","Starter Pack / Loja","99 Robux","Vara de Starter Pack atualmente disponível na loja; classificada como permanente enquanto continuar à venda.",10,10,null,null,"",false],
+  ["Fischer's Rod","Starter Pack / Loja","99 Robux","Vara de Starter Pack paga com Robux; mantida na aba Limitadas conforme o critério do catálogo.",10,10,null,null,"",true],
   ["Gift Rod","Moosewood / Advent Calendar","Advent Calendar, day 25","Seasonal Advent Calendar reward; detailed stats not confirmed",null,null,null,null,"",true],
   ["Nutcracker Caster","Moosewood / Advent Calendar","Advent Calendar, day 5","Seasonal Advent Calendar reward",60,100,0.1,15,"75,000",true],
   ["Christmas Tree Rod","Moosewood / Advent Calendar 2025","Advent Calendar, day 5","Fischmas 2025 seasonal reward; event ended and no longer obtainable",50,75,0.1,10,"inf",true],
@@ -1408,7 +1408,7 @@ async function fetchRodCatalog(){
  // Lista cruzada de varas indisponíveis/limitadas, conferida com o catálogo atualizado em 20/12/2026.
  // A disponibilidade da tabela de etapas nunca pode transformar uma recompensa expirada em permanente.
  const confirmedLimitedNames=[
-  "Cookie Caster","Snowman Rod","Krampus-Kutter","Northstar Line","Candy Cane-Clobber","Milk Rod","Santa's Wishkeeper","Nutcracker Caster","Gift Rod","Rose Rend","Scarlet Ravager","NilCaster","Pen Rod","Soulseamed Felina",
+  "Cookie Caster","Snowman Rod","Krampus-Kutter","Northstar Line","Candy Cane-Clobber","Milk Rod","Santa's Wishkeeper","Nutcracker Caster","Gift Rod","Fischer's Rod","Rose Rend","Scarlet Ravager","NilCaster","Pen Rod","Soulseamed Felina",
   "Antler Rod","North-Star Rod","Candy Cane Rod","Krampus's Rod",
   "Christmas Tree Rod","Jinglestar Rod","Gingerbread Rod","Peppermint Rod","North Pole","Maelstrom","Santa's Miracle Rod",
   "Haunted Rod","Bat Whisperer Rod","Dusekkar Rod","Jack-o-Blazer","Necrotic Rod","Spooky Rod",
@@ -1444,9 +1444,7 @@ async function fetchRodCatalog(){
   {name:"Splitbranch Twig",location:"Everturn Forest",price:"C$25,000",requirements:"Complete a segunda missão de Thalor Virewood em Everturn Forest para desbloquear a compra da vara."},
   {name:"Frostbane Rod",location:"Frigid Cavern / Snowstorm ou Icestorm Admin Event",price:"C$1,500,000",requirements:"Obtida durante os Admin Events Snowstorm ou Icestorm. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
   {name:"Sanguine Spire",location:"Underground Music Venue / Corruption Admin Event",price:"C$10,000,000",requirements:"Obtida durante o Corruption Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
-  {name:"Original No-Life Rod",location:"Moosewood / Admin Event próprio",price:"C$1",requirements:"Obtida durante seu próprio Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
-  {name:"Fischer's Rod",location:"Loja / Starter Pack",price:"99 Robux",requirements:"Disponível atualmente no Starter Pack da loja. Como permanece à venda, fica em Permanentes."}
- ];
+  {name:"Original No-Life Rod",location:"Moosewood / Admin Event próprio",price:"C$1",requirements:"Obtida durante seu próprio Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."}, ];
  for(const fix of permanentRodCorrections){
   let rod=rods.find(r=>normalizeRodName(r.name)===normalizeRodName(fix.name));
   if(!rod){rod={name:fix.name,image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(fix.name.replace(/ /g,"_")),lure:"",luck:"",control:"",resilience:"",maxkg:"",ability:"",limited:false};rods.push(rod);}
