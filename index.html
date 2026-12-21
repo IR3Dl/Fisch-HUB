@@ -374,6 +374,41 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 @media(max-width:720px){.hero{width:calc(100% - 20px);margin:12px auto 24px;padding:28px 17px 22px!important;min-height:0!important}.hero h1{max-width:100%!important;font-size:clamp(2rem,9vw,2.8rem)}.hero p{max-width:100%!important;padding:0!important;font-size:.88rem}.hero:after{right:4%;top:4px;opacity:.14}.hero .search{max-width:100%!important}}
 @media(max-width:460px){.hero{min-height:0!important}.hero h1{max-width:100%!important;font-size:2.05rem}.hero p{padding:0!important}.hero .search{max-width:100%!important}}
 </style>
+
+<style>
+/* Leitura clara em todo o Fisch HUB sem apagar o cenário do oceano */
+:root{--ink:#173b3c;--muted:#47686a}
+body{color:#173b3c}
+.section>.head h2{color:#f2fffb!important;text-shadow:0 2px 8px #052c3b,0 1px 2px #052c3b}
+.section>.head p{color:#e2f7f2!important;text-shadow:0 2px 7px #052c3b}
+.paper,.region,.fishsearch,.ask,.auth,.answer,.source-item,.news-card,.update-card,.rodlink,.equipment-card{background:rgba(244,250,247,.9)!important;color:#173b3c!important;border-color:rgba(39,100,94,.35)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 9px 28px rgba(0,27,36,.2)}
+.paper h3,.paper h4,.paper strong,.paper b,.update-card h3,.ask h3,.auth h3,.fishsearch h3{color:#143d3d!important}
+.paper p,.paper li,.paper small,.paper label,.ask p,.auth p,.fishsearch p,.status,.small{color:#34595a}
+.paper a,.update-card a{color:#087c78!important;font-weight:750}
+.book-shell{background:rgba(237,247,242,.91)!important;border:1px solid rgba(130,207,190,.6)!important;box-shadow:0 18px 42px rgba(0,22,31,.28);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.book-side{background:rgba(8,42,49,.94)!important;border-color:rgba(142,218,201,.3)!important}
+.book-side-title{color:#a8ddd0!important}
+.book-tab{color:#e7f7f2!important;background:rgba(255,255,255,.055)!important;border:1px solid transparent!important}
+.book-tab:hover,.book-tab.active{color:#fff4cf!important;background:rgba(48,137,119,.48)!important;border-color:rgba(142,218,201,.55)!important}
+.book-main{background:rgba(239,248,244,.91)!important;color:#173b3c!important}
+.book-heading h3,.book-heading p,.book-status,.book-completion{color:#214a49!important}
+.book-search{background:rgba(255,255,255,.96)!important;color:#173b3c!important;border:1px solid #8bbdb0!important}
+.fish-mode{background:rgba(18,65,64,.1)!important;color:#285452!important;border:1px solid #a4c9bd!important}
+.fish-mode.active{background:#176f68!important;color:#fff!important}
+.fish-card{background:rgba(255,255,255,.94)!important;color:#173b3c!important;border:1px solid #b8d5ca!important;box-shadow:0 3px 10px #123d3810}
+.fish-card strong,.fish-card .rarity{color:#204a48!important}
+.fish-card:hover,.fish-card.selected{background:#dff3e9!important;border-color:#4d9d87!important}
+.rarity-group-label{color:#176f68!important}
+.book-loading,.admin-event-hint{color:#315b59!important;background:rgba(255,255,255,.8)!important}
+.fish-detail{background:rgba(248,252,249,.98)!important;color:#183e3d!important;border:1px solid #8ebeb0!important;box-shadow:0 14px 36px #052b3b55}
+.fish-detail h4,.fish-detail dt{color:#155c57!important}
+.fish-detail dd{color:#294d4b!important}
+.search-suggestion{width:min(700px,100%);margin:12px auto 0;padding:12px 15px;border:1px solid rgba(126,222,202,.65);border-radius:12px;background:rgba(5,39,48,.94);color:#effff9;box-shadow:0 8px 22px #001d2b55;text-align:center;backdrop-filter:blur(8px)}
+.search-suggestion strong{color:#ffdf9c}
+.search-suggestion-yes,.search-suggestion-no{margin-left:8px;border:0;border-radius:8px;padding:7px 12px;background:#e4c77f;color:#173b3c;font-weight:850;cursor:pointer}
+.search-suggestion-no{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:720px){.book-shell{grid-template-columns:1fr}.book-side{max-height:300px;border-right:0;border-bottom:1px solid rgba(142,218,201,.3)}.book-main{min-width:0}.book-heading h3{color:#173b3c!important}}
+</style>
 </head>
 <body><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -443,7 +478,7 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 </div></div><div class="wrap">
 <header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#bestiario" id="openBestiary">Bestiário</a><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
-<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form></section>
+<section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section>
 
 <section class="section" id="bestiario">
 <div class="head"><h2>Bestiário</h2><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
@@ -529,7 +564,7 @@ function setBestiaryLocation(loc){
  $("bookSubtitle").textContent=fishMode==="permanent"?"Peixes permanentes desta área":"Peixes limitados e de eventos desta área";
  $("fishGrid").innerHTML='<div class="book-loading">Consultando a Fisch Wiki...</div>';
  $("fishDetail").hidden=true;
- loadBestiaryFish();
+ return loadBestiaryFish();
 }
 
 let bestiaryCache=null,bestiaryLoadPromise=null;
@@ -802,8 +837,57 @@ $("fishGrid").addEventListener("click",e=>{
 document.addEventListener("pointerdown",e=>{const detail=$("fishDetail");if(!detail.hidden&&!detail.contains(e.target)&&!e.target.closest(".fish-card"))detail.hidden=true;});
 window.addEventListener("scroll",()=>{$("fishDetail").hidden=true;},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("fishDetail").hidden=true;});
-function searchWiki(q){q=q.trim();if(q)window.open(wiki+"/wiki/Special:Search?search="+encodeURIComponent(q),"_blank");}
-$("wikiSearch").addEventListener("submit",e=>{e.preventDefault();searchWiki($("globalSearch").value)});
+function normalizeSearchText(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const temp=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=temp;}}return row[b.length];}
+function bestSearchMatch(query,names){const q=normalizeSearchText(query);if(!q)return null;const unique=[...new Set(names.filter(Boolean))];let exact=unique.find(n=>normalizeSearchText(n)===q);if(exact)return {value:exact,exact:true};let partial=unique.find(n=>normalizeSearchText(n).includes(q)||q.includes(normalizeSearchText(n)));if(partial)return {value:partial,exact:false};const ranked=unique.map(value=>({value,distance:editDistance(q,normalizeSearchText(value))})).sort((a,b)=>a.distance-b.distance||a.value.localeCompare(b.value));const max=Math.max(2,Math.floor(q.length*.24));return ranked[0]&&ranked[0].distance<=max?{value:ranked[0].value,exact:false}:null;}
+function showSearchSuggestion(label,value){const box=$("searchSuggestion");box.hidden=false;box.innerHTML='<span>Você quis dizer <strong>'+escapeBookText(label)+'</strong>?</span> <button type="button" class="search-suggestion-yes" data-search-choice="'+escapeBookText(value)+'">Sim, abrir</button><button type="button" class="search-suggestion-no" id="dismissSearchSuggestion" aria-label="Fechar">×</button>';}
+async function openBestiarySearchResult(query){
+ const book=$("bestiaryBook");book.hidden=false;
+ $("fishDetail").hidden=true;
+ $("bookTitle").textContent="Buscando: "+query;
+ $("bookSubtitle").textContent="Encontrando a ilha ou o peixe correspondente no Bestiário.";
+ $("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
+ const all=await fetchFullBestiary();
+ const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
+ const locationMatch=bestSearchMatch(query,locations);
+ const fishMatch=bestSearchMatch(query,all.map(f=>f.name));
+ if(locationMatch&&locationMatch.exact){$("fishFilter").value="";await setBestiaryLocation(locationMatch.value);return;}
+ if(fishMatch&&fishMatch.exact){
+  const fish=all.find(f=>normalizeSearchText(f.name)===normalizeSearchText(fishMatch.value));
+  let tab=locations.find(loc=>locationMatches(fish,loc));
+  if(!tab)tab="All";
+  $("fishFilter").value=fish.name;
+  await setBestiaryLocation(tab);
+  renderBestiaryFish();
+  const index=visibleBestiaryFish().findIndex(f=>normalizeSearchText(f.name)===normalizeSearchText(fish.name));
+  const card=$("fishGrid").querySelector('[data-fish-index="'+index+'"]');
+  if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}
+  return;
+ }
+ const suggestion=locationMatch||fishMatch;
+ if(suggestion){showSearchSuggestion(suggestion.value,suggestion.value);return;}
+ $("searchSuggestion").hidden=false;
+ $("searchSuggestion").textContent="Não encontrei “"+query+"” no Bestiário. Confira a escrita ou tente o nome de um peixe ou ilha.";
+}
+async function executeBestiarySearch(query){
+ const q=String(query||"").trim();if(!q)return;
+ $("searchSuggestion").hidden=true;
+ $("fishFilter").value="";
+ try{
+  const all=await fetchFullBestiary();
+  const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
+  const exactLocation=locations.find(x=>normalizeSearchText(x)===normalizeSearchText(q));
+  const exactFish=all.find(f=>normalizeSearchText(f.name)===normalizeSearchText(q));
+  if(exactLocation||exactFish){await openBestiarySearchResult(q);return;}
+  const loc=bestSearchMatch(q,locations),fish=bestSearchMatch(q,all.map(f=>f.name));
+  const suggestion=loc&&fish?(editDistance(normalizeSearchText(q),normalizeSearchText(loc.value))<=editDistance(normalizeSearchText(q),normalizeSearchText(fish.value))?loc:fish):(loc||fish);
+  if(suggestion){showSearchSuggestion(suggestion.value,suggestion.value);return;}
+  $("bestiaryBook").hidden=false;$("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
+  $("searchSuggestion").hidden=false;$("searchSuggestion").textContent="Não encontrei “"+q+"” no Bestiário. Tente pesquisar pelo nome de uma ilha ou peixe.";
+ }catch(error){$("searchSuggestion").hidden=false;$("searchSuggestion").textContent="Não consegui consultar o Bestiário agora. Tente novamente em instantes.";}
+}
+$("wikiSearch").addEventListener("submit",e=>{e.preventDefault();executeBestiarySearch($("globalSearch").value);});
+$("searchSuggestion").addEventListener("click",e=>{const choice=e.target.closest("[data-search-choice]");if(choice){$("globalSearch").value=choice.dataset.searchChoice;executeBestiarySearch(choice.dataset.searchChoice);}if(e.target.id==="dismissSearchSuggestion")$("searchSuggestion").hidden=true;});
 function authUI(){const on=!!currentUser;$("loginBtn").hidden=on;$("signupBtn").hidden=on;$("logoutBtn").hidden=!on;$("email").hidden=on;$("password").hidden=on;$("authStatus").textContent=on?"Conectado: "+(currentUser.email||"conta"):"A Wiki pode ser consultada sem login.";$("askButton").disabled=!on}
 async function sync(){const {data}=await db.auth.getSession();currentUser=data.session?.user||null;authUI()}
 $("loginBtn").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("authStatus").textContent=error?.message||"Login realizado.";if(!error){currentUser=data.user;authUI()}};
