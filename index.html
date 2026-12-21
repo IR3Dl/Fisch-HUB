@@ -2242,7 +2242,21 @@ let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,current
 const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText||e?.textContent||"").replace(/\[\d+\]/g,"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
 const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+String(p).trim().replace(/ /g,"_");
 function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|halloween|valentine|unavailable|past event/i.test(t);}
-function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("data-lazy-src")||i?.getAttribute("data-original")||i?.getAttribute("src")||i?.getAttribute("data-srcset")||i?.getAttribute("srcset")||"";u=u.split(",")[0].trim().split(/\s+/)[0];if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
+function imgFrom(c){
+ const imgs=[...(c?.matches?.("img")?[c]:[]),...(c?.querySelectorAll?.("img")||[])];
+ const valid=value=>{
+  let u=String(value||"").trim().split(",")[0].trim().split(/\s+/)[0];
+  if(!u||/^data:/i.test(u)||/transparent|placeholder|blank\.gif|spacer|loading/i.test(u))return "";
+  if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;
+  try{const parsed=new URL(u,BESTIARY_WIKI);if(!/^https?:$/.test(parsed.protocol))return "";if(!["fischipedia.org","www.fischipedia.org","static.miraheze.org"].includes(parsed.hostname.toLowerCase()))return "";return parsed.href;}catch{return "";}
+ };
+ for(const img of imgs){
+  for(const attr of ["data-src","data-lazy-src","data-original","data-srcset","srcset","src"]){
+   const value=valid(img.getAttribute(attr));if(value)return value;
+  }
+ }
+ return "";
+}
 async function fetchWikiItemImage(name){
  try{
   const data=await fetchWikiPage(slugifyWiki(name));
@@ -2422,7 +2436,7 @@ async function loadGear(cat){
    const explicitlyUnavailable=/^(no|false|unobtainable|unavailable|removed|limited|expired)$/.test(availability);
    const explicitlyAvailable=/^(yes|true|obtainable|available)$/.test(availability);
    const imcell=cells.find((c,i)=>/image|picture|bait/i.test(heads[i]||"")&&c.querySelector("img"))||cells.find(c=>c.querySelector("img"));const link=cells[nameCol]?.querySelector("a[href]")||tr.querySelector("a[href]");
-   const image=imgFrom(imcell),url=link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_")),existing=items.find(x=>x.name.toLowerCase()===name.toLowerCase());
+   const image=imgFrom(imcell),url=link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_")),existing=items.find(x=>normalizeSearchText(x.name)===normalizeSearchText(name));
    if(existing){Object.assign(existing.fields,fields);if(!existing.image&&image)existing.image=image;if(existing.url===gearUrl(name.replace(/ /g,"_"))&&url)existing.url=url;existing.heading=existing.heading==="Catálogo geral"?heading:existing.heading;existing.limited=explicitlyAvailable?false:(existing.limited||explicitlyUnavailable||(cat==="baits"?(/limited baits|spektr58/i.test(heading)||/^beached pearl$/i.test(name)):isLimited(heading+" "+availability)));}
    else {
     const rarityEntry=Object.entries(fields).find(([k])=>/rarity/i.test(k));
