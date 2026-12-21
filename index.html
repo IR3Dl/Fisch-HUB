@@ -87,6 +87,9 @@ body{background:var(--bg);color:var(--ink)}header{border-color:var(--line)}.sear
 .rod-card{min-width:0;min-height:132px;border:1px solid #3b5549;border-radius:10px;background:linear-gradient(155deg,#213a30,#172923);color:#e5eee7;padding:10px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;cursor:pointer}.rod-card:hover,.rod-card.active{border-color:#d2b575;background:linear-gradient(155deg,#304b3c,#20362d);box-shadow:0 4px 14px #0003}
 .rod-card img{width:67px;height:67px;object-fit:contain;filter:drop-shadow(0 5px 5px #0008)}.rod-card .rod-icon{width:67px;height:67px;display:grid;place-items:center;font-size:2.3rem;background:#2a4539;border-radius:10px}.rod-card strong{font-size:.73rem;line-height:1.25;overflow-wrap:anywhere}.rod-card small{font-size:.62rem;color:#c7b17d}
 .rod-detail{position:sticky;top:12px;min-height:350px;padding:15px;border:1px solid #526a59;border-radius:11px;background:linear-gradient(160deg,#1c3027,#14231e);color:#e8eee6}.rod-detail-empty{min-height:315px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;color:#b7c8bb}.rod-detail-empty span{font-size:3rem}.rod-detail-empty b{font:700 1.2rem Georgia,serif;color:#e7d6a7}.rod-detail-empty small{max-width:190px;font-size:.78rem}
+.rod-card strong{color:#d9edff!important;text-shadow:0 1px 3px #07131d;font-weight:850}
+.rod-detail-head h4{color:#d9edff!important;text-shadow:0 1px 3px #07131d}
+.rod-card small{color:#c2d8e8!important}
 .rod-detail-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #43594b}.rod-detail-head img,.rod-detail-head .rod-icon{width:82px;height:82px;object-fit:contain;flex:0 0 auto}.rod-detail-head .rod-icon{display:grid;place-items:center;font-size:2.5rem;background:#2a4539;border-radius:10px}.rod-detail h4{font:700 1.18rem Georgia,serif;color:#f0dfb3;margin:0 0 4px}.rod-location{font-size:.72rem;color:#b7c8bb}.rod-badge{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:99px;background:#3b5141;color:#e4d09a;font-size:.62rem;font-weight:850}
 .rod-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:13px 0}.rod-stat{padding:8px;border:1px solid #3c5347;border-radius:8px;background:#192b23}.rod-stat small{display:block;color:#a7baad;font-size:.64rem}.rod-stat b{font-size:.88rem;color:#f1e6c8}.rod-detail-section{margin-top:12px}.rod-detail-section h5{margin:0 0 5px;color:#d5b978;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em}.rod-detail-section p{margin:0;color:#d4e0d6;font-size:.78rem;line-height:1.5;white-space:pre-line}.rod-wiki-link{display:inline-flex;margin-top:13px;padding:9px 12px;border-radius:8px;background:#c2a56a;color:#18231d;font-size:.76rem;font-weight:850}.rod-loading,.rod-empty{grid-column:1/-1;padding:28px;text-align:center;color:#b7c8bb;font-size:.82rem;border:1px dashed #506b5b;border-radius:10px}.rod-footnote{padding:0 19px 16px;color:#9eb2a5;font-size:.69rem;margin:0}
 @media(max-width:720px){.rod-layout{grid-template-columns:1fr}.rod-detail{position:static;min-height:0}.rod-detail-empty{min-height:180px}.rod-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:480px}}
@@ -1137,14 +1140,19 @@ async function fetchRodCatalog(){
  if(rodCache)return rodCache;
  const data=await fetchWikiPage("Fishing rods"),html=data.html||(typeof data?.parse?.text==="string"?data.parse.text:data?.parse?.text?.["*"]);if(!html)throw Error(data?.error?.info||"A Wiki não entregou a lista de varas.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
- let eventMode=false,heading="Catálogo geral";const rods=[],seen=new Set();
+ let eventMode=false,exclusiveMode=false,heading="Catálogo geral";const rods=[],seen=new Set();
  const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
  for(const node of nodes){
   if(/^H[234]$/.test(node.tagName)){
    const h=rodCellText(node).toLowerCase();
-   if(h.includes("list of event rods"))eventMode=true;
-   if(h.includes("list of fishing rods"))eventMode=false;
    heading=rodCellText(node).replace(/\[edit\]/gi,"")||heading;
+   // As seções são independentes: não deixar a categoria de eventos vazar
+   // para códigos, Robux, níveis ou outras listas.
+   if(h.includes("list of event rods")){eventMode=true;exclusiveMode=false;}
+   else if(h.includes("list of other rods")){eventMode=false;exclusiveMode=false;}
+   else if(h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;}
+   else if(/exclusive rods?/.test(h)){eventMode=false;exclusiveMode=true;}
+   else if(/^(code|robux|leveling|black market|second sea)$/.test(h)){eventMode=false;exclusiveMode=false;}
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
@@ -1166,11 +1174,13 @@ async function fetchRodCatalog(){
    let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
    if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
    const price=textFor("price","obtainable","obtainability","requirements");
+   const requirements=textFor("requirements","requirement","obtainable","obtainability");
    const ability=textFor("ability","passive","passives");
    const hasData=price||ability||textFor("lure speed (%)","luck (%)","control","resilience (%)","max kg (kg)","max kg");
    if(!hasData)continue;
-   const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode};
-   if(/event|fischmas|halloween|code|leveling|stage/i.test(heading))rod.limited=true;
+   const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",requirements:requirements||"",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode||exclusiveMode};
+   // Exigências de cargo, título ou acesso exclusivo também entram em limitadas.
+   if(/content creator|youtuber|creator|developer|admin(?:istrator)?|moderator|tester|exclusive|limited|event only|event rod/i.test([heading,price,requirements].join(" ")))rod.limited=true;
    seen.add(key);rods.push(rod);
   }
  }
@@ -1187,7 +1197,7 @@ function renderRodCatalog(){
 function showRodDetail(r){
  selectedRod=r;renderRodCatalog();
  const stat=(label,value)=>'<div class="rod-stat"><small>'+label+'</small><b>'+rodEsc(value||"Não informado")+'</b></div>';
- $("rodDetail").innerHTML='<div class="rod-detail-head">'+(r.image?'<img src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'">':'<span class="rod-icon">🎣</span>')+'<div><h4>'+rodEsc(r.name)+'</h4><div class="rod-location">📍 '+rodEsc(r.location)+'</div><span class="rod-badge">'+(r.limited?'LIMITADA / EVENTO':'PERMANENTE')+'</span></div></div>'+
+ $("rodDetail").innerHTML='<div class="rod-detail-head">'+(r.image?'<img src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'">':'<span class="rod-icon">🎣</span>')+'<div><h4>'+rodEsc(r.name)+'</h4><div class="rod-location">📍 '+rodEsc(r.location)+'</div><span class="rod-badge">'+(r.limited?'LIMITADA / EXCLUSIVA':'PERMANENTE')+'</span></div></div>'+
  '<div class="rod-stats">'+stat("Velocidade da isca",r.lure)+stat("Sorte",r.luck)+stat("Controle",r.control)+stat("Resiliência",r.resilience)+stat("Peso máximo",r.maxkg)+'</div>'+
  '<div class="rod-detail-section"><h5>⚡ Passiva / habilidade</h5><p>'+rodEsc(r.ability)+'</p></div>'+
  '<div class="rod-detail-section"><h5>🧭 Como conseguir</h5><p>'+rodEsc(r.price)+'. A localização ou requisito exibido é o indicado pela tabela da Wiki; abra a ficha para ver instruções adicionais, caso existam.</p></div>'+
