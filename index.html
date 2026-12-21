@@ -1690,6 +1690,12 @@ async function fetchRodCatalog(){
   if(rods.some(r=>r.name.toLowerCase()===name.toLowerCase()))continue;
   rods.push({name,location,image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price,requirements:price,lure:lure==null?"":lure+"%",luck:luck==null?"":luck+"%",control:control==null?"":String(control),resilience:resilience==null?"":resilience+"%",maxkg,ability,limited});
  }
+ // A ficha individual atual da Black Fairy prevalece sobre tabelas-resumo antigas.
+ const blackFairyRod=rods.find(r=>r.name.toLowerCase()==="black fairy rod");
+ if(blackFairyRod){
+  blackFairyRod.lure="188%";blackFairyRod.luck="288%";blackFairyRod.control="0.08";blackFairyRod.resilience="28%";blackFairyRod.maxkg="inf";
+  blackFairyRod.limited=true;
+ }
  // Lista cruzada de varas indisponíveis/limitadas, conferida com o catálogo atualizado em 20/12/2026.
  // A disponibilidade da tabela de etapas nunca pode transformar uma recompensa expirada em permanente.
  const confirmedLimitedNames=[
