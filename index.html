@@ -133,7 +133,7 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 .ocean-fish:nth-child(even){fill:#d0ad68;opacity:.2}
 .ocean-fish:nth-child(3n){width:clamp(22px,3vw,42px);opacity:.18}
 @keyframes fish-cruise{0%{translate:-12vw 0;transform:scaleX(1)}48%{translate:55vw -16px;transform:scaleX(1)}50%{translate:58vw -16px;transform:scaleX(-1)}100%{translate:112vw 8px;transform:scaleX(-1)}}
-.seabed{position:relative;height:118px;margin:4px -24px 0;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,transparent 0%,#163a32 30%,#8a7047 32%,#c5a66b 55%,#80633f 100%);border-top:1px solid #5d9982}
+.seabed{position:relative;width:100vw;height:118px;margin:4px 0 0;margin-left:calc((100% - 100vw)/2);overflow:hidden;isolation:isolate;background:linear-gradient(180deg,transparent 0%,#163a32 30%,#8a7047 32%,#c5a66b 55%,#80633f 100%);border-top:1px solid #5d9982}
 .seabed:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 12% 65%,#e4cc8b88 0 2px,transparent 3px),radial-gradient(ellipse at 28% 78%,#f2d99b99 0 3px,transparent 4px),radial-gradient(ellipse at 62% 60%,#e8ce8b88 0 2px,transparent 3px),radial-gradient(ellipse at 86% 80%,#f2d99b88 0 3px,transparent 4px);background-size:95px 55px,130px 60px,115px 48px,150px 70px;opacity:.8}
 .seaweed{position:absolute;bottom:35px;width:42px;height:88px;transform-origin:bottom center;animation:weed-sway 4.5s ease-in-out infinite alternate}
 .seaweed:before,.seaweed:after{content:"";position:absolute;bottom:0;width:11px;height:80px;border-radius:100% 0 100% 0;background:linear-gradient(90deg,#285f43,#5d9b5b);transform:rotate(-19deg)}
@@ -142,7 +142,7 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 @keyframes weed-sway{from{rotate:-5deg}to{rotate:7deg}}
 .seabed-stone{position:absolute;bottom:13px;width:30px;height:13px;border-radius:50%;background:linear-gradient(#a7a18a,#5e6755);box-shadow:inset 0 3px 4px #ffffff33}
 .seabed-stone:nth-of-type(6){left:34%;width:22px}.seabed-stone:nth-of-type(7){left:52%;width:38px}.seabed-stone:nth-of-type(8){left:67%;width:18px}
-@media(max-width:720px){.ocean-life{inset:110px 0 0;opacity:.38}.seabed{height:92px;margin-left:-11px;margin-right:-11px}.seaweed{transform:scale(.72);bottom:27px}}
+@media(max-width:720px){.ocean-life{inset:110px 0 0;opacity:.38}.seabed{height:92px}.seaweed{transform:scale(.72);bottom:27px}}
 @media(prefers-reduced-motion:reduce){.ocean-fish,.seaweed{animation:none}.ocean-fish{display:none}}
 </style>
 </head>
