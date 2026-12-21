@@ -2741,8 +2741,12 @@ chooseGear("boats");
  const pageUrl=p=>wiki+encodeURIComponent(p.replace(/ /g,"_"));
  function getSection(table){
   let el=table.previousElementSibling;
-  while(el&&!/^H[1-6]$/.test(el.tagName))el=el.previousElementSibling;
-  return el?.textContent?.trim()||"Encantamentos";
+  while(el){
+   const heading=/^H[1-6]$/.test(el.tagName)?el:el.matches?.(".mw-heading")?el.querySelector("h1,h2,h3,h4,h5,h6"):el.querySelector?.(".mw-heading h1,.mw-heading h2,.mw-heading h3,.mw-heading h4,.mw-heading h5,.mw-heading h6");
+   if(heading)return heading.textContent.trim();
+   el=el.previousElementSibling;
+  }
+  return table.querySelector("caption")?.textContent?.trim()||"Encantamentos";
  }
  function parseTables(html,filter){
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,out=[];
