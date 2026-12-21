@@ -1691,6 +1691,10 @@ async function searchHubSite(query){
   const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
   for(const name of locations)add({type:"location",name,category:"Ilha / Local",description:"Local listado no índice do Bestiário."});
  })());
+ tasks.push((async()=>{
+  try{const events=await loadAdminEvents();for(const event of events){add({type:"adminEvent",name:event.name,category:"Admin Event",description:event.fish?.length?("Peixes listados: "+event.fish.join(", ")):"Evento listado no Bestiário."});for(const fishName of event.fish||[])add({type:"adminFish",name:fishName,category:"Peixe · Admin Event "+event.name,description:"Peixe listado durante o evento "+event.name+".",eventName:event.name});}}
+  catch(error){console.warn("Busca Fisch HUB: Admin Events indisponíveis",error);}
+ })());
  await Promise.all(tasks);
  if(/worm|wormhole|encant|enchant/.test(n)){
   const localEnchants=options.some(x=>/enchant|encant/.test(hubSearchNormalize(x.category+" "+x.name)));
@@ -1735,6 +1739,10 @@ async function openHubSearchOption(option){
   if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}return;
  }
  if(option.type==="fish"||option.type==="location"){await openBestiarySearchResult(option.name);return;}
+ if(option.type==="adminEvent"||option.type==="adminFish"){
+  openView("bestiario");const events=await loadAdminEvents();const event=events.find(x=>hubSearchNormalize(x.name)===hubSearchNormalize(option.type==="adminFish"?option.eventName:option.name));
+  if(event){await openAdminAbuse();showAdminEvent(event);$("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});}return;
+ }
  if(option.type==="mutation"){
   openView("mutacoes");$("extraMutationSearch").value=option.name;
   $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
