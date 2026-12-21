@@ -2218,7 +2218,7 @@ setBestiaryLocation("All");initRodCatalog();sync();
 </script>
 <script>
 
-const GEAR_PAGES={boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",harpoons:"Harpoon guns",spears:"Spear Fishing",crabcages:"Crab Cages",lanterns:"Lantern Keeper",tools:"Tools"};
+const GEAR_PAGES={boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",harpoons:"Harpoon guns",spears:"Spear Fishing",crabcages:"Crab Cages",lanterns:"Lantern Keeper",tools:"Tools",gliders:"Gliders",boots:"Boots",clothing:"Clothing",gauntlets:"Gauntlets",accessories:"Accessories"};
 const GEAR_META={boats:["Barcos","🚤"],baits:["Iscas","🪱"],bobbers:["Boias / Bobbers","🟠"],titles:["Títulos","🏷️"],harpoons:["Arpões","🔱"],spears:["Lanças","🗡️"],crabcages:["Caixas de caranguejo","🦀"],lanterns:["Lanternas","🏮"],tools:["Ferramentas e utilitários","🧰"],gliders:["Planadores","🪂"],boots:["Botas","🥾"],clothing:["Roupas e proteção","🧥"],gauntlets:["Luvas / Gauntlets","🥊"],accessories:["Acessórios","🎒"]};
 let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,currentGearItems=[];
 const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText||e?.textContent||"").replace(/\[\d+\]/g,"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
@@ -2381,9 +2381,8 @@ accessories:[
 ]};
 
 async function loadGear(cat){
- if(GEAR_STATIC[cat]&&!["harpoons","spears"].includes(cat))return await loadStaticGear(cat);
  if(gearCache[cat])return gearCache[cat];
-  let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){if(["harpoons","spears"].includes(cat))return await loadStaticGear(cat);throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
+ let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){if(GEAR_STATIC[cat])return await loadStaticGear(cat);throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,items=[],seen=new Set();let heading="Catálogo geral";
  for(const node of [...root.querySelectorAll("h2,h3,h4,table")]){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
@@ -2471,7 +2470,7 @@ async function loadGear(cat){
   }
  }
  if(cat==="spears"&&!items.some(x=>x.name.toLowerCase()==="icicle impaler"))items.push({name:"Icicle Impaler",heading:"Fischmas 3",fields:{"Disponibilidade":"Lança sazonal adicionada em Fischmas 3","Detalhes":"Atributos ainda precisam ser confirmados na Wiki."},image:"",rarity:"",limited:true,url:gearUrl("Icicle Impaler")});
- if(cat==="harpoons"||cat==="spears"){
+ if(GEAR_STATIC[cat]){
   // Prioriza o que veio da página oficial; a lista local completa apenas nomes ausentes.
   const keyName=value=>normalizeSearchText(value).replace(/[^a-z0-9]/g,"").replace("greatdreamwalker","greatdreamwaker");
   const present=new Set(items.map(item=>keyName(item.name)));
