@@ -1492,7 +1492,33 @@ $("bookSide").addEventListener("click",e=>{
 });
 $("recentIslands").addEventListener("click",e=>{const b=e.target.closest("[data-location]");if(b)setBestiaryLocation(b.dataset.location)});
 document.querySelectorAll(".fish-mode").forEach(b=>b.addEventListener("click",()=>{fishMode=b.dataset.mode;document.querySelectorAll(".fish-mode").forEach(x=>x.classList.toggle("active",x===b));if(selectedAdminEvent&&adminEventCache){renderAdminEventMenu();const ev=adminEventCache.find(x=>x.name===selectedAdminEvent);if(ev)showAdminEvent(ev);else openAdminAbuse();}else if(document.querySelector("[data-admin-root].active"))openAdminAbuse();else setBestiaryLocation(selectedBestiary)}));
-$("fishFilter").addEventListener("input",renderBestiaryFish);
+let fishSearchLookupTimer=null;
+$("fishFilter").addEventListener("input",()=>{
+ renderBestiaryFish();
+ const query=$("fishFilter").value.trim();
+ if(fishSearchLookupTimer)clearTimeout(fishSearchLookupTimer);
+ if(query.length<4)return;
+ fishSearchLookupTimer=setTimeout(async()=>{
+  if($("fishFilter").value.trim()!==query)return;
+  const normalized=normalizeSearchText(query);
+  if(lastFishResults.some(f=>normalizeSearchText(f.name).includes(normalized)))return;
+  try{
+   const found=await fetchFishEntryByTitle(query);
+   if(!found||$("fishFilter").value.trim()!==query)return;
+   if(!bestiaryCache){try{bestiaryCache=await fetchFullBestiary();}catch{bestiaryCache=[];}}
+   const key=normalizeSearchText(found.name);
+   if(!bestiaryCache.some(f=>normalizeSearchText(f.name)===key))bestiaryCache.push(found);
+   const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
+   const tab=locations.find(loc=>locationMatches(found,loc))||"All";
+   $("fishFilter").value=found.name;
+   await setBestiaryLocation(tab);
+   renderBestiaryFish();
+   const index=visibleBestiaryFish().findIndex(f=>normalizeSearchText(f.name)===key);
+   const card=$("fishGrid").querySelector('[data-fish-index="'+index+'"]');
+   if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}
+  }catch(error){console.warn("Busca do Bestiário: a ficha não foi encontrada como peixe verificável",error);}
+ },700);
+});
 $("fishGrid").addEventListener("click",e=>{
  const adminCard=e.target.closest("[data-admin-fish-index]");if(adminCard){const f=adminEventFish[Number(adminCard.dataset.adminFishIndex)];if(f)showAdminFishDetail(f,adminCard);return;}
  const card=e.target.closest("[data-fish-index]");if(!card)return;
