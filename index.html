@@ -892,7 +892,7 @@ async function fetchLocationBestiary(location){
    if(/^bestiary$/i.test(h)){insideBestiary=true;seenBestiary=true;rarity="Unknown";continue;}
    if(insideBestiary&&RARITY_ORDER.some(x=>x.toLowerCase()===h.toLowerCase())){rarity=h;continue;}
    if(insideBestiary&&/^(notes|trivia|gallery|mutations|obtainment|overview|changelogs|references)$/i.test(h)){insideBestiary=false;continue;}
-   if(insideBestiary&&/^h[23]$/i.test(node.tagName))insideBestiary=false;
+   if(insideBestiary&&node.tagName==="H2")insideBestiary=false;
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
@@ -1248,7 +1248,7 @@ async function fetchRodCatalog(){
    const ability=textFor("ability","passive","passives");
    const hasData=price||ability||textFor("lure speed (%)","luck (%)","control","resilience (%)","max kg (kg)","max kg");
    if(!hasData)continue;
-   const statusText=[heading,price,requirements,...Object.values(rowMap).map(row=>rodCellText(row[col]))].join(" ").toLowerCase();
+   const statusText=[price,requirements,...Object.values(rowMap).map(row=>rodCellText(row[col]))].join(" ").toLowerCase();
    const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",requirements:requirements||"",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode||exclusiveMode||sectionLimited};
    // A disponibilidade individual prevalece sobre o nome da seção: varas
    // removidas ou marcadas como não obtíveis nunca podem cair em Permanentes.
@@ -1327,17 +1327,21 @@ async function loadGear(cat){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
   const rows=[...node.querySelectorAll("tr")];if(rows.length<2)continue;
   let headerRow=-1,heads=[];
-  for(let ri=0;ri<Math.min(4,rows.length);ri++){const candidate=[...rows[ri].querySelectorAll("th,td")].map(gearText);if(candidate.some(h=>/^(name|bait name|bobber|title|harpoon gun|item)$/i.test(h))){headerRow=ri;heads=candidate;break;}}
-  if(headerRow<0)continue;const nameCol=heads.findIndex(h=>/^(name|bait name|bobber|title|harpoon gun|item)$/i.test(h));
+  for(let ri=0;ri<Math.min(6,rows.length);ri++){const candidate=[...rows[ri].querySelectorAll("th,td")].map(gearText);if(candidate.some(h=>/^(name|bait name|bait|bobber|title|harpoon gun|item)$/i.test(h))){headerRow=ri;heads=candidate;break;}}
+  if(headerRow<0)continue;const nameCol=heads.findIndex(h=>/^(name|bait name|bait|bobber|title|harpoon gun|item)$/i.test(h));
   for(const tr of rows.slice(headerRow+1)){const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=nameCol)continue;const vals=heads.map((_,i)=>gearText(cells[i]));const name=vals[nameCol];if(!name)continue;const key=name.toLowerCase();
    const fields={};heads.forEach((h,i)=>{if(i!==nameCol&&vals[i]&&!/^(image|picture)$/i.test(h))fields[h]=vals[i];});
+   const availabilityIndex=heads.findIndex(h=>/^(obtainable|obtainability|availability|status)$/i.test(h));
+   const availability=availabilityIndex>=0?String(vals[availabilityIndex]||"").trim().toLowerCase():"";
+   const explicitlyUnavailable=/^(no|false|unobtainable|unavailable|removed|limited|expired)$/.test(availability);
+   const explicitlyAvailable=/^(yes|true|obtainable|available)$/.test(availability);
    const imcell=cells.find((c,i)=>/image|picture|bait/i.test(heads[i]||"")&&c.querySelector("img"))||cells.find(c=>c.querySelector("img"));const link=cells[nameCol]?.querySelector("a[href]")||tr.querySelector("a[href]");
    const image=imgFrom(imcell),url=link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_")),existing=items.find(x=>x.name.toLowerCase()===name.toLowerCase());
-   if(existing){Object.assign(existing.fields,fields);if(!existing.image&&image)existing.image=image;if(existing.url===gearUrl(name.replace(/ /g,"_"))&&url)existing.url=url;existing.heading=existing.heading==="Catálogo geral"?heading:existing.heading;existing.limited=existing.limited||(cat==="baits"?(/limited baits|spektr58/i.test(heading)||/^beached pearl$/i.test(name)):isLimited(heading+" "+Object.values(fields).join(" ")));}
+   if(existing){Object.assign(existing.fields,fields);if(!existing.image&&image)existing.image=image;if(existing.url===gearUrl(name.replace(/ /g,"_"))&&url)existing.url=url;existing.heading=existing.heading==="Catálogo geral"?heading:existing.heading;existing.limited=explicitlyAvailable?false:(existing.limited||explicitlyUnavailable||(cat==="baits"?(/limited baits|spektr58/i.test(heading)||/^beached pearl$/i.test(name)):isLimited(heading+" "+Object.values(fields).join(" "))));}
    else {
     const rarityEntry=Object.entries(fields).find(([k])=>/rarity/i.test(k));
     const baitLimited=cat==="baits"&&(/limited baits|spektr58/i.test(heading)||/^beached pearl$/i.test(name));
-    const itemLimited=cat==="baits"?baitLimited:isLimited(heading+" "+Object.values(fields).join(" "));
+    const itemLimited=explicitlyAvailable?false:(explicitlyUnavailable||(cat==="baits"?baitLimited:isLimited(heading+" "+Object.values(fields).join(" "))));
     items.push({name,heading,fields,image,rarity:rarityEntry?rarityEntry[1]:"",limited:itemLimited,url});
    }
   }
