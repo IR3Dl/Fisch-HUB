@@ -1238,9 +1238,8 @@ async function fetchFullBestiary(){
     const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=ni)continue;
     const name=plainCell(cells[ni]);if(!name||/^(name|fish name)$/i.test(name))continue;
     const loc=(li>=0?plainCell(cells[li]):"")||currentSection;
-    const imageCell=ai>=0?cells[ai]:null,imgEl=imageCell?.querySelector("img")||tr.querySelector("img");
-    let image=imgEl?.getAttribute("data-src")||imgEl?.getAttribute("src")||"";
-    if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
+    const imageCell=ai>=0?cells[ai]:null;
+    const image=imgFrom(imageCell||tr);
     const rarity=(ri>=0?plainCell(cells[ri]):"")||currentRarity;
     rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",weight:wi>=0?plainCell(cells[wi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):"",isLimited:/^limited$/i.test(rarity)});
    }
@@ -1348,9 +1347,7 @@ async function fetchLocationBestiary(location){
   for(const tr of trs.slice(hr+1)){
    const cells=[...tr.querySelectorAll("th,td")],name=plainCell(cells[ni]);
    if(!name||/^(fish name|name)$/i.test(name))continue;
-   const img=(ai>=0?cells[ai]?.querySelector("img"):null)||tr.querySelector("img");
-   let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
-   if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
+   const image=imgFrom(ai>=0?cells[ai]:tr);
    const fishRarity=(ri>=0?plainCell(cells[ri]):"")||rarity;
    rows.push({name,location:(li>=0?plainCell(cells[li]):"")||location,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:"Not specified",weight:"Not specified",description:"",rarity:fishRarity,image,catchTools:"",isLimited:/^limited$/i.test(fishRarity)});
   }
@@ -1440,13 +1437,35 @@ function renderBestiaryFish(){
  items.forEach((x,i)=>{
   const rarity=String(x.rarity||"Unknown").trim();
   if(rarity!==lastRarity){lastRarity=rarity;html+='<div class="rarity-group-label" data-rarity="'+escapeBookText(rarity)+'">'+escapeBookText(lastRarity)+'</div>';}
-  html+='<button class="fish-card" data-rarity="'+escapeBookText(rarity)+'" data-fish-index="'+i+'">'+(x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.name)+'" onerror="this.style.display=\'none\'">':'<span class="fish-unknown">🐟</span>')+'<strong>'+escapeBookText(x.name)+'</strong><small class="rarity">'+escapeBookText(rarity)+'</small></button>';
+  const image=x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.name)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="fish-unknown" hidden>🐟</span>':'<span class="fish-unknown" data-fish-image-name="'+escapeBookText(x.name)+'">🐟</span>';
+  html+='<button class="fish-card" data-rarity="'+escapeBookText(rarity)+'" data-fish-index="'+i+'">'+image+'<strong>'+escapeBookText(x.name)+'</strong><small class="rarity">'+escapeBookText(rarity)+'</small></button>';
  });
  const locationUrl=BESTIARY_WIKI+"/wiki/"+(selectedBestiary==="All"?"Bestiary":locationWikiSlug(selectedBestiary));
  const categoryLabel=selectedBestiary==="All"?"Abrir o Bestiário completo na Fischipedia ↗":"Abrir o Bestiário de "+selectedBestiary+" na Fischipedia ↗";
  $("fishGrid").innerHTML=(html||'<div class="book-loading">Nenhum peixe encontrado com esse filtro.</div>')+'<div class="hub-wiki-category-link"><a href="'+escapeBookText(locationUrl)+'" target="_blank" rel="noopener">'+escapeBookText(categoryLabel)+'</a></div>';
  $("bookCount").textContent=items.length+" peixes • "+(fishMode==="limited"?"bestiário limitado":"bestiário normal");
  $("bookCompletion").textContent="Por raridade · A–Z";
+ queueMissingFishImages();
+}
+const fishImageRequests=new Map();
+async function fillMissingFishImage(card){
+ const placeholder=card.querySelector(".fish-unknown[data-fish-image-name]");if(!placeholder)return;
+ const name=placeholder.dataset.fishImageName,key=normalizeSearchText(name);
+ let request=fishImageRequests.get(key);
+ if(!request){request=fetchWikiItemImage(name).catch(()=> "");fishImageRequests.set(key,request);}
+ const src=await request;
+ if(!src||!document.body.contains(card))return;
+ const current=card.querySelector(".fish-unknown[data-fish-image-name]");if(!current||current.dataset.fishImageName!==name)return;
+ const img=document.createElement("img");img.className="fish-thumb";img.loading="lazy";img.alt=name;img.src=src;
+ img.onerror=()=>{img.hidden=true;const fallback=document.createElement("span");fallback.className="fish-unknown";fallback.textContent="🐟";img.after(fallback);};
+ current.replaceWith(img);
+}
+function queueMissingFishImages(){
+ const cards=[...$("fishGrid").querySelectorAll(".fish-card")].filter(card=>card.querySelector(".fish-unknown[data-fish-image-name]"));
+ if(!cards.length)return;
+ if(typeof IntersectionObserver==="undefined"){cards.slice(0,10).forEach(card=>fillMissingFishImage(card));return;}
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);fillMissingFishImage(entry.target);}},{rootMargin:"450px"});
+ cards.forEach(card=>observer.observe(card));
 }
 async function resolveCatchTools(f){
  if(f.catchTools)return f.catchTools;
@@ -2362,7 +2381,7 @@ accessories:[
 ]};
 
 async function loadGear(cat){
- if(GEAR_STATIC[cat])return await loadStaticGear(cat);
+ if(GEAR_STATIC[cat]&&!["harpoons","spears"].includes(cat))return await loadStaticGear(cat);
  if(gearCache[cat])return gearCache[cat];
   let j;try{j=await fetchWikiPage(GEAR_PAGES[cat]);}catch(error){throw error;}const html=j.html;if(!html)throw Error("A página não forneceu dados.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,items=[],seen=new Set();let heading="Catálogo geral";
@@ -2452,6 +2471,19 @@ async function loadGear(cat){
   }
  }
  if(cat==="spears"&&!items.some(x=>x.name.toLowerCase()==="icicle impaler"))items.push({name:"Icicle Impaler",heading:"Fischmas 3",fields:{"Disponibilidade":"Lança sazonal adicionada em Fischmas 3","Detalhes":"Atributos ainda precisam ser confirmados na Wiki."},image:"",rarity:"",limited:true,url:gearUrl("Icicle Impaler")});
+ if(cat==="harpoons"||cat==="spears"){
+  // Prioriza o que veio da página oficial; a lista local completa apenas nomes ausentes.
+  const keyName=value=>normalizeSearchText(value).replace(/[^a-z0-9]/g,"").replace("greatdreamwalker","greatdreamwaker");
+  const present=new Set(items.map(item=>keyName(item.name)));
+  for(const [name,heading,description,limited] of (GEAR_STATIC[cat]||[])){
+   const key=keyName(name);if(present.has(key))continue;
+   items.push({name,heading,fields:{"Informações / obtenção":description,"Disponibilidade":limited?"Limitado / evento":"Permanente / conforme requisito"},image:"",rarity:"",limited,url:gearUrl(name.replace(/ /g,"_"))});
+   present.add(key);
+  }
+  const missing=items.filter(item=>!item.image);let cursor=0;
+  const workers=Array.from({length:3},async()=>{while(cursor<missing.length){const item=missing[cursor++];item.image=await fetchWikiItemImage(item.name);}});
+  await Promise.all(workers);
+ }
  if(!items.length)throw Error("A Fischipedia foi consultada, mas nenhuma tabela de itens foi reconhecida em "+GEAR_PAGES[cat]+". O catálogo não será preenchido com itens fictícios ou incompletos.");
  if(cat==="boats"){
  const price=x=>{const m=Object.values(x.fields).join(" ").match(/([\d,]+)\s*C\$/i);return m?Number(m[1].replace(/,/g,"")):Infinity;};
