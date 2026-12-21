@@ -1746,6 +1746,18 @@ function showGear(x){
 async function chooseGear(cat){
  gearCategory=cat;selectedGear=null;document.querySelectorAll(".gear-tab").forEach(b=>b.classList.toggle("active",b.dataset.gear===cat));
  $("gearDetail").innerHTML='<div class="gear-empty"><span>'+GEAR_META[cat][1]+'</span><b>Escolha um item</b><small>Os detalhes aparecerão aqui.</small></div>';
+ // Catálogos estáticos são renderizados diretamente, sem aguardar a Wiki ou o proxy.
+ if(Object.prototype.hasOwnProperty.call(GEAR_STATIC,cat)){
+  const entries=GEAR_STATIC[cat];
+  if(!Array.isArray(entries)||entries.length===0){
+   $("gearGrid").innerHTML='<div class="gear-empty-list">Catálogo local sem itens cadastrados. Esta categoria precisa de revisão.</div>';
+   $("gearSummary").textContent=GEAR_META[cat][0]+' · 0 itens · revisar catálogo';
+   return;
+  }
+  gearCache[cat]=entries.map(([name,heading,description,limited])=>({name,heading,fields:{"Função / efeito":description,"Obtenção / categoria":heading,"Disponibilidade":limited?"Limitado, evento encerrado ou recompensa sazonal":"Permanente / conforme requisito"},image:"",rarity:"",limited,url:gearUrl(name.replace(/ /g,"-"))}));
+  renderGear();
+  return;
+ }
  if(!gearCache[cat])$("gearGrid").innerHTML='<div class="gear-loading">🧭 Consultando a Fisch Wiki…</div>';
  try{await loadGear(cat);renderGear();}catch(e){$("gearGrid").innerHTML='<div class="gear-empty-list">'+gearSafe(e.message)+'<p><a href="'+gearUrl(GEAR_PAGES[cat])+'" target="_blank" rel="noopener" style="color:#e2c681">Abrir página oficial ↗</a></p></div>';$("gearSummary").textContent="Catálogo indisponível no momento.";}
 }
