@@ -985,7 +985,7 @@ main{display:block}
 <script>
 
 const BESTIARY_WIKI="https://fischipedia.org";
-const SUPA_URL="https://zdbblwqrsunxcslbdabc.supabase.co",SUPA_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=SUPA_URL+"/functions/v1/chat-completion",WIKI_PROXY_URL=SUPA_URL+"/functions/v1/fisch-wiki",db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+const SUPA_URL="https://zdbblwqrsunxcslbdabc.supabase.co",SUPA_KEY="sb_publishable_5P4iIH5DXPj55BHrXmPqIQ_COhcAVt1",FUNCTION_URL=SUPA_URL+"/functions/v1/chat-completion",WIKI_PROXY_URL=SUPA_URL+"/functions/v1/fischipedia",db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
 const $=id=>document.getElementById(id),wiki=BESTIARY_WIKI;
 async function fetchWikiPage(page){
  const url=new URL(WIKI_PROXY_URL);url.searchParams.set("page",page);
