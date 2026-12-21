@@ -105,6 +105,16 @@ body{background:var(--bg);color:var(--ink)}header{border-color:var(--line)}.sear
 .hero:before{content:"〰 〰 〰 〰 〰 〰 〰 〰 〰 〰 〰 〰 〰";position:absolute;z-index:0;right:0;bottom:0;left:0;white-space:nowrap;overflow:hidden;color:#7ac5ad55;font-size:2.5rem;letter-spacing:.2em;pointer-events:none}
 @keyframes shipBob{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-9px) rotate(-3deg)}}
 @media(max-width:600px){.hero:after{right:5%;top:8px;font-size:4.2rem;opacity:.42}.hero h1,.hero p,.hero .search{position:relative;z-index:1}}
+
+/* Cabeçalho integrado à identidade marítima */
+header{background:linear-gradient(115deg,#193a32,#102321);border:1px solid #35554b;border-radius:14px;padding:0 15px;margin-top:10px;color:#e7eee8;box-shadow:0 8px 24px #10232118}
+header .brand{color:#f0e4c4}
+header .brand span{color:#8dc8b7}
+header nav{color:#c2d2c9}
+header nav a:hover{color:#f0d79b}
+header .audio-control{background:#203d35;border-color:#527467;color:#e2eee7}
+header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;border-color:#82b7a4;color:#fff0c9}
+@media(max-width:720px){header{height:auto;min-height:64px;gap:10px;padding:10px 12px;flex-wrap:wrap}header nav{order:3;width:100%;justify-content:space-between;padding:5px 0 2px}header .audio-control{font-size:.7rem}}
 </style>
 </head>
 <body><div class="ocean-bubbles" aria-hidden="true"><span style="--x:5%;--size:17px;--duration:19s;--delay:-4s;--drift:28px"></span><span style="--x:14%;--size:30px;--duration:25s;--delay:-15s;--drift:-34px"></span><span style="--x:25%;--size:12px;--duration:17s;--delay:-8s;--drift:22px"></span><span style="--x:36%;--size:23px;--duration:22s;--delay:-19s;--drift:-26px"></span><span style="--x:48%;--size:39px;--duration:28s;--delay:-11s;--drift:34px"></span><span style="--x:59%;--size:15px;--duration:18s;--delay:-2s;--drift:-20px"></span><span style="--x:69%;--size:27px;--duration:24s;--delay:-17s;--drift:26px"></span><span style="--x:80%;--size:13px;--duration:16s;--delay:-7s;--drift:-22px"></span><span style="--x:91%;--size:34px;--duration:26s;--delay:-21s;--drift:30px"></span><span style="--x:97%;--size:19px;--duration:21s;--delay:-12s;--drift:-18px"></span></div><div class="wrap">
@@ -179,6 +189,7 @@ async function fetchWikiPage(page){
  const response=await fetch(url,{headers:{apikey:SUPA_KEY,Accept:"application/json"}});
  let data={};try{data=await response.json();}catch{}
  if(!response.ok)throw Error(data?.error||("Falha ao consultar a Fisch Wiki (HTTP "+response.status+")."));
+ if(typeof data.html!=="string"||data.html.length<1000)throw Error("A Fisch Wiki não entregou o conteúdo da página "+page+".");
  return data;
 }
 let currentUser=null,selectedBestiary="All",fishMode="permanent",lastFishResults=[];
@@ -216,8 +227,8 @@ async function fetchFullBestiary(){
  if(bestiaryCache)return bestiaryCache;if(bestiaryLoadPromise)return bestiaryLoadPromise;
  bestiaryLoadPromise=(async()=>{
   const json=await fetchWikiPage("Bestiary");
-  const html=typeof json?.parse?.text==="string"?json.parse.text:json?.parse?.text?.["*"];
-  if(!html)throw Error(json?.error?.info||"A Wiki não entregou o conteúdo do Bestiário.");
+  const html=json.html;
+  if(!html)throw Error("A Wiki não entregou o conteúdo do Bestiário.");
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,rows=[];
   let currentRarity="Unknown",currentSection="";
   const knownPlaces=[...Object.keys(LOCATION_ALIASES),...Object.values(LOCATION_ALIASES).flat()];
@@ -239,11 +250,12 @@ async function fetchFullBestiary(){
    if(headerRow<0)continue;
    const ni=headers.findIndex(x=>/^(name|fish name)$/.test(x));
    const li=headers.findIndex(x=>/^locations?$/.test(x));
-   const bi=headers.findIndex(x=>/^(bait|obtainment)$/.test(x));
+   const bi=headers.findIndex(x=>/^(bait|obtainment|preferred bait)$/.test(x));
    const pi=headers.findIndex(x=>/preference|condition|weather|season|time/.test(x));
+   const wi=headers.findIndex(x=>/weight|average kg|average weight|max kg/.test(x));
    const di=headers.findIndex(x=>/description/.test(x));
    const ai=headers.findIndex(x=>/appearance|image|picture/.test(x));
-   const ti=headers.findIndex(x=>/catchable tools?|obtainable tools?|tools|method/.test(x));
+   const ti=headers.findIndex(x=>/catchable tools?|obtainable tools?|tools|method|catch method/.test(x));
    for(const tr of trs.slice(headerRow+1)){
     const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=ni)continue;
     const name=plainCell(cells[ni]);if(!name||/^(name|fish name)$/i.test(name))continue;
@@ -252,7 +264,7 @@ async function fetchFullBestiary(){
     let image=imgEl?.getAttribute("data-src")||imgEl?.getAttribute("src")||"";
     if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
     const rarity=currentRarity;
-    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):"",isLimited:rarity==="Limited"});
+    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",weight:wi>=0?plainCell(cells[wi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):"",isLimited:rarity==="Limited"});
    }
   }
   if(!rows.length)throw Error("Não consegui reconhecer as tabelas do Bestiário na Fisch Wiki. Use o link oficial desta ilha abaixo.");
@@ -301,10 +313,7 @@ async function resolveCatchTools(f){
  if(f.catchTools)return f.catchTools;
  if(f.catchToolsResolved)return f.catchToolsResolved;
  try{
-  const url=new URL(BESTIARY_WIKI+"/api.php");
-  url.search=new URLSearchParams({action:"parse",page:f.name,prop:"text",format:"json",origin:"*"}).toString();
-  const res=await fetch(url);if(!res.ok)throw Error("wiki");
-  const data=await res.json(),html=data?.parse?.text?.["*"]||"";
+  const data=await fetchWikiPage(f.name),html=data.html||"";
   if(!html)throw Error("wiki");
   const doc=new DOMParser().parseFromString(html,"text/html");
   let method="";
@@ -344,7 +353,7 @@ function catchToolLabel(value){
 function showFishDetail(f){
  const detail=$("fishDetail");detail.hidden=false;
  const img=f.image?'<img src="'+escapeBookText(f.image)+'" alt="'+escapeBookText(f.name)+'" style="width:100%;max-width:190px;max-height:160px;object-fit:contain;display:block;margin:0 auto 12px">':"";
- const rows=[["Raridade",f.rarity],["Localização",f.location],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"A Wiki não forneceu uma descrição para esta entrada."]];
+ const rows=[["Raridade",f.rarity],["Localização",f.location],["Peso",f.weight||"Não informado na tabela do Bestiário"],["Método de captura",catchToolLabel(f.catchTools||f.catchToolsResolved)],["Isca / obtenção",f.bait],["Condições",f.conditions],["Descrição",f.description||"A Wiki não forneceu uma descrição para esta entrada."]];
  detail.innerHTML=img+"<h4>"+escapeBookText(f.name)+"</h4><dl>"+rows.map(([k,v])=>"<dt>"+escapeBookText(k)+"</dt><dd>"+escapeBookText(v||"Não informado")+"</dd>").join("")+"</dl><a href='"+BESTIARY_WIKI+"/wiki/"+encodeURIComponent(f.name.replace(/ /g,"_"))+"' target='_blank' rel='noopener'>Ver método e ficha na Fisch Wiki ↗</a>";
  resolveCatchTools(f).then(value=>{if(detail.hidden)return;const dd=[...detail.querySelectorAll("dd")];const dt=[...detail.querySelectorAll("dt")];const idx=dt.findIndex(x=>x.textContent==="Método de captura");if(idx>=0&&dd[idx])dd[idx].textContent=catchToolLabel(value);});
 }
@@ -511,7 +520,7 @@ function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-
 async function loadGear(cat){
  if(gearCache[cat])return gearCache[cat];
  if(cat==="crabcages"){gearCache[cat]=[{name:"Crab Cage",heading:"Ferramenta consumível",fields:{"Preço":"45 C$","Onde comprar":"Moosewood (Merchant), Roslit Bay (Beach Keeper), Mushgrove Swamp (torre de madeira), Forsaken Shores, Desolate Deep (banca) e Atlantis (Atlantis Merchant).","Como usar":"Coloque a caixa em uma área de água e aguarde para recolher. Pode capturar peixes exclusivos de Crab Cage e itens Trash.","Nota":"A página atual da Wiki descreve a Crab Cage padrão. As antigas Fishing Cages são uma mecânica separada e aparecem como indisponíveis."},limited:false,url:gearUrl("tools")}];return gearCache[cat];}
- const j=await fetchWikiPage(GEAR_PAGES[cat]),html=typeof j?.parse?.text==="string"?j.parse.text:j?.parse?.text?.["*"];if(!html)throw Error(j?.error?.info||"A página não forneceu dados.");
+ const j=await fetchWikiPage(GEAR_PAGES[cat]),html=j.html;if(!html)throw Error("A página não forneceu dados.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,items=[],seen=new Set();let heading="Catálogo geral";
  for(const node of [...root.querySelectorAll("h2,h3,h4,table")]){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
