@@ -1657,7 +1657,7 @@ async function searchHubSite(query){
 
  const tasks=[];
  tasks.push((async()=>{
-  try{const rods=await fetchRodCatalog();for(const item of rods)add({type:"rod",name:item.name,category:"Vara",description:[item.levelInfo,item.limited?"Limitada / evento":"",item.passive,item.stats?JSON.stringify(item.stats):""].filter(Boolean).join(" · "),item});}
+  try{const rods=await fetchRodCatalog();for(const item of rods)add({type:"rod",name:item.name,category:"Vara",aliases:["rod","rods","vara","varas","fishing rod","fishing rods"],description:[item.levelInfo,item.limited?"Limitada / evento":"",item.passive,item.stats?JSON.stringify(item.stats):""].filter(Boolean).join(" · "),item});}
   catch(error){console.warn("Busca Fisch HUB: varas indisponíveis",error);}
  })());
  tasks.push((async()=>{
@@ -1675,26 +1675,27 @@ async function searchHubSite(query){
    const category=GEAR_META[catalog.cat]?.[0]||catalog.cat;
    for(const item of catalog.items){
     const details=item.details||Object.entries(item.fields||{}).map(([k,v])=>k+": "+v).join(" · ");
-    add({type:"gear",cat:catalog.cat,name:item.name,category:category.replace(/\s*\/.*$/,""),description:[item.heading,details,item.limited?"Limitado / evento":""].filter(Boolean).join(" · "),item});
+    const gearAliases={boats:["boat","boats","barco","barcos"],baits:["bait","baits","isca","iscas"],bobbers:["bobber","bobbers","boia","boias"],titles:["title","titles","titulo","titulos"],harpoons:["harpoon","harpoons","arpao","arpoes"],spears:["spear","spears","lanca","lancas"],crabcages:["crab cage","crab cages","gaiola","gaiolas"],lanterns:["lantern","lanterns","lanterna","lanternas"],tools:["tool","tools","ferramenta","ferramentas"],gliders:["glider","gliders","planador","planadores"],boots:["boot","boots","bota","botas"],clothing:["clothing","roupa","roupas"],gauntlets:["gauntlet","gauntlets","luva","luvas"],accessories:["accessory","accessories","acessorio","acessorios"]};
+    add({type:"gear",cat:catalog.cat,name:item.name,category:category.replace(/\s*\/.*$/,""),aliases:gearAliases[catalog.cat]||[],description:[item.heading,details,item.limited?"Limitado / evento":""].filter(Boolean).join(" · "),item});
    }
   }
  })());
  tasks.push((async()=>{
   try{
    const fish=await fetchFullBestiary();
-   for(const item of fish)add({type:"fish",name:item.name,category:"Peixe · "+(item.location||"Local não especificado"),description:[item.rarity,item.location,item.bait&&"Isca: "+item.bait,item.conditions].filter(Boolean).join(" · "),item});
+   for(const item of fish)add({type:"fish",name:item.name,category:"Peixe · "+(item.location||"Local não especificado"),aliases:["fish","fishes","peixe","peixes","bestiary","bestiario","bestiario"],description:[item.rarity,item.location,item.bait&&"Isca: "+item.bait,item.conditions].filter(Boolean).join(" · "),item});
   }catch(error){console.warn("Busca Fisch HUB: Bestiário indisponível",error);}
  })());
  tasks.push((async()=>{
   const cards=[...document.querySelectorAll("#extraMutationList .mutation-entry")];
-  for(const card of cards){const name=card.querySelector("h4")?.textContent?.trim()||"";if(name)add({type:"mutation",name,category:"Mutação",description:card.querySelector("p")?.textContent?.trim()||""});}
+  for(const card of cards){const name=card.querySelector("h4")?.textContent?.trim()||"";if(name)add({type:"mutation",name,category:"Mutação",aliases:["mutation","mutations","mutacao","mutacoes"],description:card.querySelector("p")?.textContent?.trim()||""});}
  })());
  tasks.push((async()=>{
   const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
-  for(const name of locations)add({type:"location",name,category:"Ilha / Local",description:"Local listado no índice do Bestiário."});
+  for(const name of locations)add({type:"location",name,category:"Ilha / Local",aliases:["location","locations","ilha","ilhas","local","locais"],description:"Local listado no índice do Bestiário."});
  })());
  tasks.push((async()=>{
-  try{const events=await loadAdminEvents();for(const event of events){add({type:"adminEvent",name:event.name,category:"Admin Event",description:event.fish?.length?("Peixes listados: "+event.fish.join(", ")):"Evento listado no Bestiário."});for(const fishName of event.fish||[])add({type:"adminFish",name:fishName,category:"Peixe · Admin Event "+event.name,description:"Peixe listado durante o evento "+event.name+".",eventName:event.name});}}
+  try{const events=await loadAdminEvents();for(const event of events){add({type:"adminEvent",name:event.name,category:"Admin Event",aliases:["admin abuse","admin event","admin events","event","events"],description:event.fish?.length?("Peixes listados: "+event.fish.join(", ")):"Evento listado no Bestiário."});for(const fishName of event.fish||[])add({type:"adminFish",name:fishName,category:"Peixe · Admin Event "+event.name,aliases:["admin abuse","admin event","event","events"],description:"Peixe listado durante o evento "+event.name+".",eventName:event.name});}}
   catch(error){console.warn("Busca Fisch HUB: Admin Events indisponíveis",error);}
  })());
  await Promise.all(tasks);
@@ -1797,7 +1798,7 @@ $("askForm").addEventListener("submit",async e=>{
   a.replaceChildren();
   if(siteOptions.length)renderHubSearchOptions(a,siteOptions,"Opções encontradas nos catálogos e ferramentas do Fisch HUB");
   const siteResults=siteOptions.filter(x=>x.type!=="wiki").slice(0,24).map(x=>({
-   title:x.name,category:x.category||"",kind:x.type,
+   title:x.name,category:x.category||"",kind:x.type==="page"&&x.id==="novidades"?"local_content":x.type,
    description:String(x.description||"").slice(0,900),
    url:x.url||("https://ir3dl.github.io/Fisch-HUB/#"+(x.type==="fish"||x.type==="location"?"bestiario":x.type==="rod"?"varas":x.type==="gear"?"equipamentos":x.type==="mutation"?"mutacoes":x.type==="adminEvent"||x.type==="adminFish"?"bestiario":x.type==="page"?x.id:"inicio"))
   }));
