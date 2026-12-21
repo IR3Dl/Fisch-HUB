@@ -2828,20 +2828,21 @@ chooseGear("boats");
   return prev[b.length];
  }
  function getCategory(section,page){
-  const h=section.toLowerCase();
-  if(page==="Cosmic Relic")return "cosmic";
+  const h=String(section||"").toLowerCase().replace(/[_-]+/g," ");
+  if(/twisted/.test(h))return "skip";
+  if(page==="Cosmic Relic"||/cosmic relic|cosmic enchant/.test(h))return "cosmic";
   if(page==="Sovereign Relic"){
-   if(/limited relic/.test(h))return "limited";
-   if(/quest relic/.test(h))return "quest";
+   if(/limited relic|limited enchant/.test(h))return "limited";
+   if(/quest relic|quest enchant/.test(h))return "quest";
    if(/pillar|sovereign|crown|might|spirit/.test(h))return "sovereign";
   }
-  if(/twisted/.test(h))return "skip";
   if(/sovereign|crown|might|spirit/.test(h))return "skip";
   if(/exalted/.test(h))return "exalted";
-  if(/cosmic/.test(h))return "cosmic";
   if(/limited/.test(h))return "limited";
   if(/quest|song of the deep|invincible|dune/.test(h))return "quest";
-  return "permanent";
+  // Só a seção raiz da página geral representa os encantamentos permanentes.
+  if(page==="Enchantments"&&/^enchantments?$/i.test(h))return "permanent";
+  return "skip";
  }
  function recipeFor(category,section,relic,page){
   const h=section.toLowerCase();
@@ -2860,23 +2861,29 @@ chooseGear("boats");
  function parsePage(html,page){
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,out=[];
   let section=page==="Cosmic Relic"?"Cosmic Enchantments":page;
+  const clean=v=>String(v||"").replace(/\\s+/g," ").trim().toLowerCase();
+  const isName=h=>/^(name|enchant|enchantment|enchants|encantamento|enchantment name|name of enchantment)$/i.test(h)||/enchant(ment)? name/.test(h);
+  const isEffect=h=>/effect|effects|description|details|efeito|bonus|stats/.test(h);
+  const isRelic=h=>/relic|rel[ií]quia/.test(h);
   const nodes=[...root.querySelectorAll("h2,h3,h4,h5,h6,table")];
   for(const node of nodes){
-   if(/^H[2-6]$/.test(node.tagName)){section=(node.textContent||"").replace(/\[edit\]/gi,"").trim()||section;continue;}
+   if(/^H[2-6]$/.test(node.tagName)){section=(node.textContent||"").replace(/\\[edit\\]/gi,"").trim()||section;continue;}
    const rows=[...node.querySelectorAll("tr")];if(rows.length<2)continue;
-   let headerRow=rows.find(r=>r.querySelectorAll("th").length>=2)||rows[0];
-   let headers=[...headerRow.querySelectorAll("th,td")].map(c=>c.innerText.trim().toLowerCase());
-   const nameIdx=headers.findIndex(x=>/^(name|enchant|enchantment|enchants|encantamento)$/i.test(x)||/enchant(ment)? name/.test(x));
-   const effectIdx=headers.findIndex(x=>/effect|effects|description|details|efeito/.test(x));
-   const relicIdx=headers.findIndex(x=>/relic needed|required relic|relic required|relic/.test(x));
+   // Escolhe a linha que realmente contém os cabeçalhos, não apenas a primeira com duas células TH.
+   let headerRow=rows.find(r=>{const hs=[...r.querySelectorAll("th,td")].map(c=>clean(c.innerText));return hs.some(isName)&&hs.some(isEffect);});
+   if(!headerRow)continue;
+   const headers=[...headerRow.querySelectorAll("th,td")].map(c=>clean(c.innerText));
+   const nameIdx=headers.findIndex(isName),effectIdx=headers.findIndex(isEffect),relicIdx=headers.findIndex(isRelic);
    if(nameIdx<0||effectIdx<0)continue;
    const category=getCategory(section,page);
    if(category==="skip")continue;
-   for(const row of rows){if(row===headerRow)continue;
-    const cells=[...row.querySelectorAll("th,td")].map(c=>c.innerText.trim());
+   for(const row of rows){
+    if(row===headerRow)continue;
+    const cells=[...row.querySelectorAll("th,td")].map(c=>(c.innerText||c.textContent||"").replace(/\\s+/g," ").trim());
     if(cells.length<=Math.max(nameIdx,effectIdx))continue;
     const name=cells[nameIdx],effect=cells[effectIdx],relic=relicIdx>=0?cells[relicIdx]:"";
-    if(!name||!effect||/^(name|enchant|enchantment)$/i.test(name))continue;
+    if(!name||!effect||/^(name|enchant|enchantment|encantamento)$/i.test(name))continue;
+    if(name.length>100||effect.length<2)continue;
     out.push({name,effect,relic,section,category,page,recipe:recipeFor(category,section,relic,page)});
    }
   }
