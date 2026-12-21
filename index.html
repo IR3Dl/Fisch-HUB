@@ -1140,7 +1140,7 @@ async function fetchRodCatalog(){
  if(rodCache)return rodCache;
  const data=await fetchWikiPage("Fishing rods"),html=data.html||(typeof data?.parse?.text==="string"?data.parse.text:data?.parse?.text?.["*"]);if(!html)throw Error(data?.error?.info||"A Wiki não entregou a lista de varas.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
- let eventMode=false,exclusiveMode=false,heading="Catálogo geral";const rods=[],seen=new Set();
+ let eventMode=false,exclusiveMode=false,sectionLimited=false,heading="Catálogo geral";const rods=[],seen=new Set();
  const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
  for(const node of nodes){
   if(/^H[234]$/.test(node.tagName)){
@@ -1148,11 +1148,12 @@ async function fetchRodCatalog(){
    heading=rodCellText(node).replace(/\[edit\]/gi,"")||heading;
    // As seções são independentes: não deixar a categoria de eventos vazar
    // para códigos, Robux, níveis ou outras listas.
-   if(h.includes("list of event rods")){eventMode=true;exclusiveMode=false;}
-   else if(h.includes("list of other rods")){eventMode=false;exclusiveMode=false;}
-   else if(h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;}
-   else if(/exclusive rods?/.test(h)){eventMode=false;exclusiveMode=true;}
-   else if(/^(code|robux|leveling|black market|second sea)$/.test(h)){eventMode=false;exclusiveMode=false;}
+   if(h.includes("list of event rods")){eventMode=true;exclusiveMode=false;sectionLimited=true;}
+   else if(h.includes("list of other rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(/exclusive rods?|creator rods?/.test(h)){eventMode=false;exclusiveMode=true;sectionLimited=true;}
+   else if(/^(second sea|admin event|code)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
+   else if(/^(robux|leveling|black market)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
@@ -1178,7 +1179,7 @@ async function fetchRodCatalog(){
    const ability=textFor("ability","passive","passives");
    const hasData=price||ability||textFor("lure speed (%)","luck (%)","control","resilience (%)","max kg (kg)","max kg");
    if(!hasData)continue;
-   const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",requirements:requirements||"",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode||exclusiveMode};
+   const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",requirements:requirements||"",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode||exclusiveMode||sectionLimited};
    // Exigências de cargo, título ou acesso exclusivo também entram em limitadas.
    if(/content creator|youtuber|creator|developer|admin(?:istrator)?|moderator|tester|exclusive|limited|event only|event rod/i.test([heading,price,requirements].join(" ")))rod.limited=true;
    seen.add(key);rods.push(rod);
