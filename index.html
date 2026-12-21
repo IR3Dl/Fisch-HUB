@@ -782,6 +782,20 @@ main{display:block}
 @media(prefers-reduced-motion:reduce){.pda-rail.hub-drawer a.hub-menu-link,.hub-menu-arrow,.hub-menu-icon,.hub-menu-close{transition:none!important}}
 
 </style>
+
+<style id="rod-passive-comparison-style">
+.compare-passives{margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
+.compare-passives-heading h3{margin:0;font-size:1.05rem;color:var(--ink)}
+.compare-passives-heading p{margin:4px 0 12px;color:var(--muted);font-size:.83rem}
+.compare-passives-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare-passive-card{min-width:0;padding:15px;border:1px solid #dce8e2;border-radius:13px;background:linear-gradient(145deg,#fff,#f5faf7);box-shadow:0 5px 16px #173c2b0a}
+.compare-passive-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.compare-passive-card h4{margin:0;color:#176e68;font-size:.98rem}
+.compare-translation{font-size:.68rem;color:#687c73;background:#eaf3ee;border-radius:20px;padding:3px 8px}
+.compare-passive-card p{margin:11px 0;color:#33443d;font-size:.86rem;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.compare-passive-card a{display:inline-block;margin-top:4px;color:var(--teal);font-size:.78rem;font-weight:750;text-decoration:underline}
+@media(max-width:680px){.compare-passives-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -1663,7 +1677,7 @@ async function fetchRodCatalog(){
   ["Fangsplitter Rod","Underground Music Venue","Echo quest","Limited Venue Pt. 2 quest reward; no longer obtainable",222,222,0.22,22,"inf",true],
   ["Hammyshork","Shark Sanctuary","Hammi quest","Permanent shark quest reward",70,170,0.15,15,"inf",false],
   ["Xorcist","Underground Music Venue","Ken Carson questline","Limited Venue Encore quest reward",75,200,0.08,25,"inf",true],
-  ["Black Fairy Rod","Underground Music Venue","Draven questline","Limited Venue Encore quest reward; no longer obtainable",108,288,0.1,28,"inf",true],
+  ["Black Fairy Rod","Underground Music Venue","Draven questline","Limited Venue Encore quest reward; no longer obtainable",188,288,0.08,28,"inf",true],
   ["D.R.E.D-7","Underground Music Venue","Dr. Anton questline","Limited Venue Encore quest reward; no longer obtainable",145,255,0.22,35,"inf",true],
   ["Record Breaker","Underground Music Venue","Tryce questline","Limited Venue Encore quest reward; no longer obtainable",70,227,0.22,27,"inf",true],
   ["Oppressor Rod","Underground Music Venue","Tormentor questline","Limited Venue Encore quest reward; no longer obtainable",300,310,0.1,35,"inf",true],
@@ -2218,16 +2232,93 @@ chooseGear("boats");
  let compareData=[],compareCategory="rods";
  function compareRows(item){
   if(compareCategory==="rods")return [
-   ["Local / categoria",item.location],["Velocidade da isca",item.lure],["Sorte",item.luck],["Controle",item.control],["Resiliência",item.resilience],["Peso máximo",item.maxkg],["Passiva",item.ability],["Preço / obtenção",item.price],["Requisitos",item.requirements],["Nível",item.levelInfo],["Disponibilidade",item.limited?"Limitada / exclusiva":"Permanente"]
+   ["Local / categoria",item.location],["Velocidade da isca",item.lure],["Sorte",item.luck],["Controle",item.control],["Resiliência",item.resilience],["Peso máximo",item.maxkg],["Preço / obtenção",item.price],["Requisitos",item.requirements],["Nível",item.levelInfo],["Disponibilidade",item.limited?"Limitada / exclusiva":"Permanente"]
   ];
   const fields=Object.entries(item.fields||{}).filter(([k])=>!/image|picture/i.test(k));
   return [["Categoria",item.heading],...fields,["Disponibilidade",item.limited?"Limitado / evento":"Permanente"]];
  }
+ const rodPassiveCache=new Map();
+ let compareRenderVersion=0;
+ async function translateRodPassive(text){
+  const chunks=String(text||"").match(/[\\s\\S]{1,3800}/g)||[];
+  const translated=[];
+  for(const chunk of chunks){
+   const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t&q="+encodeURIComponent(chunk);
+   const response=await fetch(url);
+   if(!response.ok)throw new Error("Google Tradutor indisponível");
+   const data=await response.json();
+   const part=Array.isArray(data?.[0])?data[0].map(x=>x?.[0]||"").join(""):"";
+   if(!part)throw new Error("Tradução vazia");
+   translated.push(part);
+  }
+  return translated.join("");
+ }
+ function extractRodPassiveText(html,rod){
+  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
+  const clean=t=>String(t||"").replace(/\\[edit\\]/gi,"").replace(/\\s+/g," ").trim();
+  const sections=[];
+  for(const heading of root.querySelectorAll("h2,h3,h4")){
+   const title=clean(heading.textContent);
+   if(!/(ability|passive|special effect|soul judgement|soul judgment|mutation chance|progress speed passive)/i.test(title))continue;
+   const level=Number(heading.tagName.slice(1)),parts=[];
+   for(let el=heading.nextElementSibling;el;el=el.nextElementSibling){
+    if(/^H[1-6]$/.test(el.tagName)&&Number(el.tagName.slice(1))<=level)break;
+    if(/^(P|UL|OL|TABLE|DL)$/.test(el.tagName)){
+     const value=clean(el.innerText||el.textContent);
+     if(value&&value.length>2)parts.push(value);
+    }
+   }
+   if(parts.length)sections.push(title+": "+parts.join(" "));
+  }
+  if(sections.length)return [...new Set(sections)].join("\\n\\n").slice(0,9000);
+  const rows=[];
+  for(const tr of root.querySelectorAll("table tr")){
+   const cells=[...tr.querySelectorAll("th,td")].map(x=>clean(x.textContent));
+   if(cells.length>1&&/(ability|passive|effect|mutation|progress|soul)/i.test(cells[0]))rows.push(cells[0]+": "+cells.slice(1).join(" · "));
+  }
+  if(rows.length)return rows.join("\\n").slice(0,9000);
+  const summary=clean(rod.ability||"");
+  if(summary&&!/wiki does not|does not provide|não informa/i.test(summary))return "Resumo da habilidade na tabela geral da Fisch Wiki (a ficha individual não apresentou uma seção detalhada): "+summary;
+  return "A ficha individual consultada não apresenta uma descrição de passiva identificável. Não vou inventar efeitos para esta vara.";
+ }
+ async function getRodPassiveDetails(rod){
+  if(rodPassiveCache.has(rod.name))return rodPassiveCache.get(rod.name);
+  const task=(async()=>{
+   let pageData=null,lastError=null;
+   const names=[rod.name,rod.name.replace(/\\s+Rod$/i,""),rod.name.replace(/\\s+rod$/i,"")+" rod"];
+   for(const name of [...new Set(names)]){
+    try{pageData=await fetchWikiPage(name);if(pageData?.html)break;}catch(error){lastError=error;}
+   }
+   if(!pageData?.html)throw lastError||new Error("Não foi possível abrir a ficha individual.");
+   const original=extractRodPassiveText(pageData.html,rod);
+   let translated=original,translationStatus="Google Tradutor";
+   try{translated=await translateRodPassive(original);}catch(error){translationStatus="Tradução automática indisponível; texto original da Wiki";translated=original;}
+   return {original,translated,translationStatus,url:rod.url||BESTIARY_WIKI+"/wiki/"+encodeURIComponent(rod.name.replace(/ /g,"_"))};
+  })();
+  rodPassiveCache.set(rod.name,task);
+  try{return await task;}catch(error){rodPassiveCache.delete(rod.name);throw error;}
+ }
+ function passiveCardHtml(rod,details){
+  return '<article class="compare-passive-card"><div class="compare-passive-top"><h4>'+escExtra(rod.name)+'</h4><span class="compare-translation">'+escExtra(details.translationStatus)+'</span></div><p>'+escExtra(details.translated)+'</p><a href="'+escExtra(details.url)+'" target="_blank" rel="noopener">Abrir ficha individual na Fisch Wiki ↗</a></article>';
+ }
+ async function renderRodPassives(a,b,version){
+  const target=byId("compareRodPassives");
+  if(!target)return;
+  target.innerHTML='<div class="extra-empty">Consultando separadamente a ficha de cada vara e traduzindo as passivas…</div>';
+  const results=await Promise.allSettled([getRodPassiveDetails(a),getRodPassiveDetails(b)]);
+  if(version!==compareRenderVersion||!target.isConnected)return;
+  target.innerHTML=results.map((result,index)=>{
+   const rod=index===0?a:b;
+   return result.status==="fulfilled"?passiveCardHtml(rod,result.value):'<article class="compare-passive-card"><h4>'+escExtra(rod.name)+'</h4><p>Não foi possível carregar a explicação individual agora. A comparação de atributos continua disponível.</p><a href="'+escExtra(rod.url||"#")+'" target="_blank" rel="noopener">Consultar ficha da vara ↗</a></article>';
+  }).join("");
+ }
  function renderExtraCompare(){
+  const version=++compareRenderVersion;
   const a=compareData.find(x=>x.name===byId("extraCompareA").value),b=compareData.find(x=>x.name===byId("extraCompareB").value);
   if(!a||!b){byId("extraCompareResult").innerHTML='<div class="extra-empty">Escolha dois itens para comparar.</div>';return}
   const ar=compareRows(a),br=compareRows(b),am=new Map(ar),bm=new Map(br),keys=[...new Set([...am.keys(),...bm.keys()])];
-  byId("extraCompareResult").innerHTML='<div class="extra-table-wrap"><table class="extra-table"><thead><tr><th>Atributo</th><th>'+escExtra(a.name)+'</th><th>'+escExtra(b.name)+'</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+escExtra(k)+'</td><td>'+escExtra(am.get(k)||"Não informado")+'</td><td>'+escExtra(bm.get(k)||"Não informado")+'</td></tr>').join("")+'</tbody></table></div>';
+  byId("extraCompareResult").innerHTML='<div class="extra-table-wrap"><table class="extra-table"><thead><tr><th>Atributo</th><th>'+escExtra(a.name)+'</th><th>'+escExtra(b.name)+'</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+escExtra(k)+'</td><td>'+escExtra(am.get(k)||"Não informado")+'</td><td>'+escExtra(bm.get(k)||"Não informado")+'</td></tr>').join("")+'</tbody></table></div>'+(compareCategory==="rods"?'<section class="compare-passives"><div class="compare-passives-heading"><h3>Passivas explicadas</h3><p>As duas varas são consultadas individualmente. A explicação completa fica separada dos atributos para não cortar os efeitos.</p></div><div class="compare-passives-grid" id="compareRodPassives"></div></section>':"");
+  if(compareCategory==="rods")renderRodPassives(a,b,version);
  }
  async function loadExtraCompare(){
   const type=byId("extraCompareType").value;compareCategory=type==="rods"?"rods":"gear";
