@@ -1198,7 +1198,7 @@ async function fetchRodCatalog(){
    else if(/exclusive rods?|creator rods?/.test(h)){eventMode=false;exclusiveMode=true;sectionLimited=true;}
    else if(/^(second sea|admin event|code)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
    else if(/^(robux|black market)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
-   else if(/^leveling$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(/^(stages|list of rods stages|leveling)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
@@ -1313,8 +1313,13 @@ async function loadGear(cat){
    const fields={};heads.forEach((h,i)=>{if(i!==nameCol&&vals[i]&&!/^(image|picture)$/i.test(h))fields[h]=vals[i];});
    const imcell=cells.find((c,i)=>/image|picture|bait/i.test(heads[i]||"")&&c.querySelector("img"))||cells.find(c=>c.querySelector("img"));const link=cells[nameCol]?.querySelector("a[href]")||tr.querySelector("a[href]");
    const image=imgFrom(imcell),url=link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_")),existing=items.find(x=>x.name.toLowerCase()===name.toLowerCase());
-   if(existing){Object.assign(existing.fields,fields);if(!existing.image&&image)existing.image=image;if(existing.url===gearUrl(name.replace(/ /g,"_"))&&url)existing.url=url;existing.heading=existing.heading==="Catálogo geral"?heading:existing.heading;existing.limited=existing.limited||isLimited(heading+" "+Object.values(fields).join(" "));}
-   else {const rarityEntry=Object.entries(fields).find(([k])=>/rarity/i.test(k));items.push({name,heading,fields,image,rarity:rarityEntry?rarityEntry[1]:"",limited:isLimited(heading+" "+Object.values(fields).join(" ")),url});}
+   if(existing){Object.assign(existing.fields,fields);if(!existing.image&&image)existing.image=image;if(existing.url===gearUrl(name.replace(/ /g,"_"))&&url)existing.url=url;existing.heading=existing.heading==="Catálogo geral"?heading:existing.heading;existing.limited=existing.limited||(cat==="baits"?(/limited baits|spektr58/i.test(heading)):isLimited(heading+" "+Object.values(fields).join(" ")));}
+   else {
+    const rarityEntry=Object.entries(fields).find(([k])=>/rarity/i.test(k));
+    const baitLimited=cat==="baits"&&(/limited baits/i.test(heading)||/spektr58/i.test(heading));
+    const itemLimited=cat==="baits"?baitLimited:isLimited(heading+" "+Object.values(fields).join(" "));
+    items.push({name,heading,fields,image,rarity:rarityEntry?rarityEntry[1]:"",limited:itemLimited,url});
+   }
   }
  }
  if(cat==="harpoons"){
@@ -1334,6 +1339,7 @@ async function loadGear(cat){
   }
  }
  if(!items.length)throw Error("Não consegui ler a tabela desta página da Wiki.");
+ items.sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
  gearCache[cat]=items;return items;
 }
 function renderGear(){
