@@ -365,6 +365,12 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 .fishing-scene{position:absolute;right:1.5%;top:8px;width:min(43%,390px);height:235px;z-index:2;pointer-events:none;filter:drop-shadow(0 10px 18px #001c2d55)}
 .fishing-scene svg{width:100%;height:100%;overflow:visible}
 .fishing-scene .scene-water{animation:water-ripple 3s ease-in-out infinite alternate}
+/* Secondary motion: light breeze in the long hair and soft body movement with the boat. */
+.fisher-hair{transform-box:view-box;transform-origin:950px 112px;animation:fisher-hair-sway 3.6s ease-in-out infinite}
+@keyframes fisher-hair-sway{0%,100%{transform:rotate(0deg) translateY(0)}28%{transform:rotate(1.8deg) translateY(1px)}68%{transform:rotate(-1.4deg) translateY(-.5px)}}
+.fisher-bust{transform-box:view-box;transform-origin:950px 150px;animation:fisher-bust-bob 2.4s ease-in-out infinite}
+@keyframes fisher-bust-bob{0%,100%{transform:translateY(0) scaleY(1)}35%{transform:translateY(1.2px) scaleY(1.006)}70%{transform:translateY(-.4px) scaleY(.998)}}
+@media(prefers-reduced-motion:reduce){.fisher-hair,.fisher-bust{animation:none!important}}
 @keyframes water-ripple{to{transform:translateX(12px);opacity:.55}}
 .fishing-rod{transform-origin:270px 115px;animation:rod-idle 3.8s ease-in-out infinite}
 @keyframes rod-idle{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
@@ -623,9 +629,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  <path d="M916 238v-96" stroke="#6b523d" stroke-width="8" stroke-linecap="round"/>
  <path d="M920 150q-2-34 31-38" fill="none" stroke="#6b523d" stroke-width="7" stroke-linecap="round"/>
  <!-- Long orange hair, drawn behind the face and shoulders. The fishing hat is intentionally unchanged. -->
+ <g class="fisher-hair">
  <path d="M934 111Q922 112 922 130L924 163Q926 178 938 187L944 179L940 151L941 132Z" fill="#e87924" stroke="#b9501e" stroke-width="2"/>
  <path d="M966 111Q978 114 978 132L976 164Q974 179 963 188L957 179L961 151L959 132Z" fill="#e87924" stroke="#b9501e" stroke-width="2"/>
  <path d="M929 130Q925 151 933 173M972 130Q977 153 969 174" fill="none" stroke="#ffb04e" stroke-width="3" stroke-linecap="round"/>
+ </g>
  <circle cx="950" cy="118" r="16" fill="#f1bd9d"/>
  <path d="M936 117q3-12 14-12t14 12v7h-28z" fill="#a9653e"/>
  <path d="M929 102q3-25 21-25t21 25z" fill="#d6a24e" stroke="#9b6a35" stroke-width="2"/>
@@ -634,11 +642,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  <circle cx="944" cy="119" r="1.8" fill="#273b42"/><circle cx="956" cy="119" r="1.8" fill="#273b42"/>
  <circle cx="939" cy="124" r="3.1" fill="#ed8588" opacity=".85"/><circle cx="961" cy="124" r="3.1" fill="#ed8588" opacity=".85"/>
  <path d="M945 127q5 4 10 0" fill="none" stroke="#a95653" stroke-width="1.8" stroke-linecap="round"/>
+ <g class="fisher-bust">
  <path d="M939 136Q950 131 961 136L967 147Q962 153 963 162Q964 173 968 184H932Q937 173 937 162Q938 153 933 147Z" fill="#347fb8" stroke="#245b85" stroke-width="2"/>
- <!-- Soft feminine bust silhouette and a gently defined narrow waist, kept fully clothed. -->
+ <!-- Fully clothed torso with a subtle, natural secondary bounce. -->
  <path d="M936 148Q943 141 950 149Q957 141 964 148Q960 155 962 163Q963 173 968 184H932Q937 173 938 163Q940 155 936 148Z" fill="#438fc2" stroke="#245b85" stroke-width="1.5"/>
  <path d="M941 151Q945 147 950 152Q955 147 959 151" fill="none" stroke="#a8d5ed" stroke-width="1.8" stroke-linecap="round"/>
  <path d="M944 166Q950 169 956 166" fill="none" stroke="#245b85" stroke-width="1.5" opacity=".7"/>
+ </g>
  <path d="M941 184 941 237h13l2-51M958 185l4 52h13l-3-54" fill="#356b9b" stroke="#234b70" stroke-width="3" stroke-linejoin="round"/>
  <path d="M941 237h14M962 237h14" stroke="#243e56" stroke-width="5" stroke-linecap="round"/>
  <path d="m938 150-22 37m49-35 33 32" stroke="#347fb8" stroke-width="11" stroke-linecap="round"/>
