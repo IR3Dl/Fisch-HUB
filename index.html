@@ -1014,9 +1014,13 @@ let bestiaryCache=null,bestiaryLoadPromise=null;
 const RARITY_ORDER=["Trash","Common","Uncommon","Unusual","Rare","Legendary","Mythical","Exotic","Secret","Relic","Fragment","Gemstone","Extinct","Seed","Limited","Apex","Nuclear","Special","Divine Secret"];
 let adminEventCache=null,selectedAdminEvent=null,adminEventFish=[];
 function visibleBestiaryFish(){
- const filter=$("fishFilter").value.trim().toLowerCase();
+ const filter=normalizeSearchText($("fishFilter").value);
  const rank=x=>{const i=RARITY_ORDER.indexOf(x.rarity);return i<0?999:i;};
- return lastFishResults.filter(x=>(x.name+" "+x.location+" "+x.rarity).toLowerCase().includes(filter)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
+ return lastFishResults.filter(x=>{
+  if(!filter)return true;
+  const haystack=normalizeSearchText([x.name,x.location,x.rarity,x.bait,x.conditions].filter(Boolean).join(" "));
+  return filter.split(" ").filter(Boolean).every(token=>haystack.includes(token));
+ }).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
 }
 function normalizeAdminEventName(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
 async function loadAdminEvents(){
@@ -1512,6 +1516,40 @@ function bestSearchMatch(query,names){
  const max=Math.min(2,Math.floor(q.length*.15));
  return ranked[0]&&ranked[0].distance<=max?{value:ranked[0].value,exact:false}:null;
 }
+async function fetchFishEntryByTitle(query){
+ const title=String(query||"").trim();
+ if(title.length<3)return null;
+ const data=await fetchWikiPage(title);
+ const doc=new DOMParser().parseFromString(data.html||"","text/html");
+ const root=doc.querySelector(".mw-parser-output")||doc.body;
+ const heading=plainCell(doc.querySelector("#firstHeading")||doc.querySelector("h1"));
+ if(!heading||normalizeSearchText(heading)!==normalizeSearchText(title))return null;
+ const fields={};
+ for(const row of root.querySelectorAll("table tr")){
+  const cells=[...row.querySelectorAll("th,td")];
+  if(cells.length<2)continue;
+  const key=plainCell(cells[0]).toLowerCase().replace(/:$/,"").trim();
+  const value=plainCell(cells.slice(1).map(plainCell).join(" · "));
+  if(!key||!value)continue;
+  if(/rarity/.test(key))fields.rarity=value;
+  else if(/^(location|locations|area|areas)$/.test(key))fields.location=value;
+  else if(/^(bait|preferred bait|obtainment)$/.test(key))fields.bait=value;
+  else if(/condition|weather|season|time/.test(key))fields.conditions=value;
+  else if(/weight|average kg|max kg/.test(key))fields.weight=value;
+  else if(/value|c\$/.test(key))fields.value=value;
+  else if(/^xp|experience/.test(key))fields.xp=value;
+  else if(/description|about/.test(key))fields.description=value;
+ }
+ const evidence=[fields.rarity,fields.location,fields.bait,fields.conditions,fields.weight,fields.value,fields.xp].filter(Boolean).length;
+ const fishSignature=!!fields.rarity&&!!(fields.location||fields.bait||fields.weight||fields.value||fields.xp||fields.conditions);
+ if(!fishSignature&&evidence<3)return null;
+ let image=root.querySelector("img");
+ let imageUrl=image?.getAttribute("data-src")||image?.getAttribute("src")||"";
+ if(imageUrl.startsWith("//"))imageUrl="https:"+imageUrl;
+ else if(imageUrl.startsWith("/"))imageUrl=BESTIARY_WIKI+imageUrl;
+ try{if(imageUrl){const u=new URL(imageUrl);if(!["fischipedia.org","www.fischipedia.org","static.miraheze.org"].includes(u.hostname.toLowerCase()))imageUrl="";}}catch{imageUrl="";}
+ return {name:heading,location:fields.location||"Unknown",rarity:fields.rarity||"Unknown",bait:fields.bait||"Not specified",conditions:fields.conditions||"Not specified",weight:fields.weight||"Not specified",value:fields.value||"",xp:fields.xp||"",description:fields.description||"",image:imageUrl,catchTools:"",isLimited:/^limited$/i.test(fields.rarity||"")};
+}
 function showWikiSearchFallback(query,message){
  const box=$("searchSuggestion");
  const safe=escapeBookText(query);
@@ -1634,9 +1672,21 @@ async function executeBestiarySearch(query){
    }
    if(candidate.type==="fish"||candidate.type==="location"){await openBestiarySearchResult(candidate.name);return;}
   }
+  // Última etapa local: consultar a página com o próprio nome pesquisado.
+  // Só adiciona ao Bestiário quando a página tem campos que identificam um peixe.
+  try{
+   const wikiFish=await fetchFishEntryByTitle(q);
+   if(wikiFish){
+    if(!bestiaryCache)bestiaryCache=[];
+    const key=normalizeSearchText(wikiFish.name);
+    if(!bestiaryCache.some(x=>normalizeSearchText(x.name)===key))bestiaryCache.push(wikiFish);
+    await openBestiarySearchResult(wikiFish.name);
+    return;
+   }
+  }catch(error){console.warn("Busca global: consulta direta da ficha não encontrou um peixe verificável",error);}
   $("bestiaryBook").hidden=false;
   $("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
-  showWikiSearchFallback(q,"Não encontrei “"+q+"” nos catálogos locais do Fisch HUB. Você pode continuar a pesquisa pelo mesmo nome na Fischipedia.");
+  showWikiSearchFallback(q,"Não encontrei uma correspondência confirmada nos catálogos do Fisch HUB. Você pode pesquisar o mesmo termo na Fischipedia.");
  }catch(error){
   console.error("Falha na busca global do Fisch HUB",error);
   showWikiSearchFallback(q,"Não consegui consultar todos os catálogos locais agora. Sua pesquisa original foi preservada para continuar na Fischipedia.");
