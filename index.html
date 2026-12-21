@@ -1168,6 +1168,16 @@ async function fetchRodCatalog(){
    const label=rodCellText(cells[0]).toLowerCase().replace(/\s+/g," ");
    if(label)rowMap[label]=cells;
   }
+  // A tabela de estágios informa individualmente se cada vara ainda pode
+  // ser obtida. Reaproveitamos esse dado para classificar recompensas antigas.
+  const availabilityRow=rowMap["obtainable"]||rowMap["obtainability"];
+  if(availabilityRow){
+   for(let col=1;col<header.length;col++){
+    const n=header[col],availability=rodCellText(availabilityRow[col]).toLowerCase();
+    const existing=rods.find(r=>r.name.toLowerCase()===String(n||"").toLowerCase());
+    if(existing&&/^(no|unobtainable|false)/.test(availability))existing.limited=true;
+   }
+  }
   for(let col=1;col<header.length;col++){
    const name=header[col];if(!name||/^image$/i.test(name))continue;
    const key=name.toLowerCase();if(seen.has(key))continue;
