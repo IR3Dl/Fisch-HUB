@@ -1607,10 +1607,9 @@ async function executeBestiarySearch(query){
   const match=bestSearchMatch(q,candidates.map(x=>x.name));
   if(match){
    const candidate=candidates.find(x=>x.name===match.value);
-   showSearchSuggestion(candidate.name,candidate.name);
-   $("searchSuggestion").dataset.searchType=candidate.type;
-   $("searchSuggestion").dataset.searchCategory=candidate.cat||"";
-   return;
+   if(candidate.type==="rod"){await routeRod(candidate.item);return;}
+   if(candidate.type==="gear"){await routeGear(candidate.cat,candidate.item);return;}
+   if(candidate.type==="fish"||candidate.type==="location"){await openBestiarySearchResult(candidate.name);return;}
   }
   $("bestiaryBook").hidden=false;
   $("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
