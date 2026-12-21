@@ -2135,9 +2135,11 @@ async function loadRodEnchantRecommendations(r,request){
    target.innerHTML='<p>A ficha individual não apresentou uma seção de melhores encantamentos reconhecível. Não vamos adivinhar uma recomendação.</p><a class="rod-enchant-source" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Conferir a ficha desta vara na Fischipedia ↗</a>';
    return;
   }
-  const items=result.items;
-  target.innerHTML='<div class="rod-enchant-options">'+items.slice(0,2).map((item,index)=>'<article class="rod-enchant-option"><strong>'+(index+1)+". "+(/sovereign|power burst/i.test(item)?"Sovereign / Power Burst":index===0?"Melhor opção indicada pela Wiki":"Segunda opção indicada pela Wiki")+'</strong><p>'+rodEsc(item)+'</p></article>').join("")+'</div>'+
-   (items.length>2?'<small>Outras opções mencionadas na ficha: '+items.slice(2).map(rodEsc).join(" · ")+'</small>':"")+
+  const items=result.items,sovereignIndex=items.findIndex(item=>/sovereign|power burst/i.test(item));
+  const chosen=sovereignIndex>=0?[items[sovereignIndex],...items.filter((item,index)=>index!==sovereignIndex).slice(0,1)]:items.slice(0,2);
+  const remaining=items.filter(item=>!chosen.includes(item));
+  target.innerHTML='<div class="rod-enchant-options">'+chosen.map((item,index)=>'<article class="rod-enchant-option"><strong>'+(index+1)+". "+(/sovereign|power burst/i.test(item)?"Sovereign / Power Burst":index===0?"Melhor opção indicada pela Wiki":"Segunda opção indicada pela Wiki")+'</strong><p>'+rodEsc(item)+'</p></article>').join("")+'</div>'+
+   (remaining.length?'<small>Outras opções mencionadas na ficha: '+remaining.map(rodEsc).join(" · ")+'</small>':"")+
    '<a class="rod-enchant-source" href="'+rodEsc(r.url)+'" target="_blank" rel="noopener">Fonte: ficha individual na Fischipedia ↗</a>';
  }catch(error){
   if(request!==rodEnchantRequest)return;
