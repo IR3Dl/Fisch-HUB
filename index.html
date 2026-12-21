@@ -2841,7 +2841,7 @@ chooseGear("boats");
   if(/limited/.test(h))return "limited";
   if(/quest|song of the deep|invincible|dune/.test(h))return "quest";
   // Só a seção raiz da página geral representa os encantamentos permanentes.
-  if(page==="Enchantments"&&/^enchantments?$/i.test(h))return "permanent";
+  if(page==="Enchantments"&&(/^(enchantments?|normal enchantments?|permanent enchantments?)$/i.test(h)||/normal|permanent/.test(h)))return "permanent";
   return "skip";
  }
  function recipeFor(category,section,relic,page){
