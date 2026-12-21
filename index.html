@@ -360,6 +360,16 @@ header nav .nav-button{appearance:none;border:1px solid rgba(126,190,166,.48);bo
 header nav .nav-button:hover{filter:brightness(1.16);border-color:#d0b779;color:#fff1c9}
 header nav .nav-button:active{transform:translateY(1px)}
 @media(max-width:460px){header nav .nav-button{font-size:.75rem;padding:7px 10px}}
+
+/* Bestiário um pouco mais claro, mantendo o visual de livro */
+#bestiaryBook{background:#263b30!important;border-color:#718875!important}
+#bestiaryBook .book-side{background:linear-gradient(90deg,#2a4034,#304a3a)!important;border-color:#718875!important}
+#bestiaryBook .book-main{background:repeating-linear-gradient(0deg,#293d31 0,#293d31 31px,#304638 32px)!important}
+#bestiaryBook .book-tab{color:#e2eadb}
+#bestiaryBook .book-tab.active{background:#46634a!important;color:#fff0bd!important}
+#bestiaryBook .fish-card{background:#304638!important}
+#bestiaryBook .fish-card:hover,#bestiaryBook .fish-card.selected{background:#3c5b46!important}
+#bestiaryBook .fish-detail{background:#304638!important}
 </style>
 <style>
 .gear-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
@@ -482,10 +492,28 @@ body{color:#173b3c}
 <div class="fishing-status" id="fishingStatus">O pescador está procurando um bom lugar...</div>
 </svg>
 </div></div><div class="wrap">
-<header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><button type="button" class="nav-button" id="openBestiary" aria-controls="bestiaryBook" aria-expanded="false">Bestiário</button><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
+<header><a class="brand" href="#"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Tema do Oceano</strong><small>Gone Fishing · Fisch</small></div></div><iframe id="oceanAudioFrame" class="ocean-audio-frame" title="Tema do Oceano de Fisch" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><small id="oceanAudioStatus">Música do oceano pronta.</small></div></div></header>
 <main>
 <section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre ilhas, bestiários, peixes, varas, barcos, iscas e equipamentos. A Fisch Wiki é a base principal, com pesquisa recente na web, TikTok e YouTube quando precisar de mais contexto.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar peixe, ilha, vara ou item..." aria-label="Buscar na Fisch Wiki"><button class="btn">Buscar na Wiki ↗</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section>
 
+<section class="section" id="novidades">
+<div class="head"><h2>Nova atualização</h2><p>Novidades sem retirar nada do Bestiário.</p></div>
+<div class="update-grid">
+<article class="paper update-card">
+<div class="update-kicker">FISCHMAS 3 · VERSÃO 2.15</div><h3>Frozen Furnace</h3>
+<p>Atualização de 19 de dezembro de 2026. A expansão abre uma nova área gelada dentro da Northern Expedition, sem substituir o Bestiário antigo.</p>
+<ul><li>Nova subárea: <strong>Frozen Furnace</strong>, com acesso por Dr. Isbert.</li><li>Novas varas: <strong>Fallen Divinity</strong>, <strong>Rod of The Nevermoor</strong> e <strong>Gemstone Rod</strong>.</li><li>Mais de uma dúzia de novos peixes e itens, incluindo novas iscas.</li><li>Fischmas 3 está previsto para terminar em <strong>9 de janeiro de 2027</strong>.</li></ul>
+<a href="https://fischgame.wiki/updates/frozen-furnace/" target="_blank" rel="noopener">Ver detalhes da atualização ↗</a>
+</article>
+<article class="paper update-card">
+<div class="update-kicker">CÓDIGOS PROMOCIONAIS</div><h3>Validade dos códigos</h3>
+<p>Códigos listados como ativos nas verificações de 20 de dezembro. Nenhum prazo final foi anunciado para os temporários, então resgate logo. O CARBON é permanente.</p>
+<ul><li><strong>ImFreezing</strong> · sem data de expiração anunciada.</li><li><strong>SaintNick</strong> · sem data de expiração anunciada.</li><li><strong>MerryFischmas3</strong> · sem data de expiração anunciada.</li><li><strong>CARBON</strong> · permanente.</li></ul>
+<p class="expiry">Última verificação consultada: 20/12/2026. Expiração exata dos temporários: não anunciada.</p>
+<a href="https://fischcalculator.com/codes/" target="_blank" rel="noopener">Conferir status dos códigos ↗</a>
+</article>
+</div>
+</section>
 <section class="section" id="bestiario">
 <div class="head"><h2>Bestiário</h2><p>Um livro de pesca, com marca-páginas por ilha.</p></div>
 <div class="recent-strip" id="recentIslands" aria-label="Ilhas recentes" hidden></div>
@@ -512,24 +540,7 @@ body{color:#173b3c}
 <div class="fish-detail" id="fishDetail" hidden></div>
 </div></div>
 </section>
-<section class="section" id="novidades">
-<div class="head"><h2>Nova atualização</h2><p>Novidades sem retirar nada do Bestiário.</p></div>
-<div class="update-grid">
-<article class="paper update-card">
-<div class="update-kicker">FISCHMAS 3 · VERSÃO 2.15</div><h3>Frozen Furnace</h3>
-<p>Atualização de 19 de dezembro de 2026. A expansão abre uma nova área gelada dentro da Northern Expedition, sem substituir o Bestiário antigo.</p>
-<ul><li>Nova subárea: <strong>Frozen Furnace</strong>, com acesso por Dr. Isbert.</li><li>Novas varas: <strong>Fallen Divinity</strong>, <strong>Rod of The Nevermoor</strong> e <strong>Gemstone Rod</strong>.</li><li>Mais de uma dúzia de novos peixes e itens, incluindo novas iscas.</li><li>Fischmas 3 está previsto para terminar em <strong>9 de janeiro de 2027</strong>.</li></ul>
-<a href="https://fischgame.wiki/updates/frozen-furnace/" target="_blank" rel="noopener">Ver detalhes da atualização ↗</a>
-</article>
-<article class="paper update-card">
-<div class="update-kicker">CÓDIGOS PROMOCIONAIS</div><h3>Validade dos códigos</h3>
-<p>Códigos listados como ativos nas verificações de 20 de dezembro. Nenhum prazo final foi anunciado para os temporários, então resgate logo. O CARBON é permanente.</p>
-<ul><li><strong>ImFreezing</strong> · sem data de expiração anunciada.</li><li><strong>SaintNick</strong> · sem data de expiração anunciada.</li><li><strong>MerryFischmas3</strong> · sem data de expiração anunciada.</li><li><strong>CARBON</strong> · permanente.</li></ul>
-<p class="expiry">Última verificação consultada: 20/12/2026. Expiração exata dos temporários: não anunciada.</p>
-<a href="https://fischcalculator.com/codes/" target="_blank" rel="noopener">Conferir status dos códigos ↗</a>
-</article>
-</div>
-</section>
+
 <section class="section" id="varas">
 <div class="head"><h2>Arsenal de Varas</h2><p>Escolha seu equipamento e prepare a próxima pescaria.</p></div>
 <div class="rod-book paper">
