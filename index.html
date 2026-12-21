@@ -1311,7 +1311,8 @@ async function fetchRodCatalog(){
    else if(/^stage\s*\d+/.test(h)||h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    else if(/exclusive rods?|creator rods?/.test(h)){eventMode=false;exclusiveMode=true;sectionLimited=true;}
    else if(/^(second sea|admin event|code)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
-   else if(/^(robux|black market)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(/^robux$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(/^black market$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
    else if(/^(stages|list of rods stages|leveling)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    continue;
   }
