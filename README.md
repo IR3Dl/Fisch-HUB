@@ -11,6 +11,7 @@ Portal independente em português para pesquisar e consultar informações sobre
 - Autenticação Supabase para liberar o assistente.
 - O assistente recebe as correspondências locais e apresenta opções antes de navegar, evitando abrir automaticamente o primeiro resultado quando há nomes parecidos.
 - Histórico local das pesquisas recentes neste navegador.
+- Player musical compacto e fixo no topo, com reprodução aleatória e controles de faixa.
 
 ## Integrações preservadas
 - Projeto Supabase: `zdbblwqrsunxcslbdabc`.
