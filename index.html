@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101817"><meta name="description" content="Fisch Hub: bestiário, ilhas, peixes e varas de Fisch, consultados na Fisch Wiki.">
 <title>Fisch Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Cpath fill='%231a827d' d='M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z'/%3E%3Ccircle cx='76' cy='29' r='4' fill='white'/%3E%3C/svg%3E">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script><script>
 const GEAR_PAGES={boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",harpoons:"Harpoon guns",crabcages:"Tools"};
 const GEAR_META={boats:["Barcos","🚤"],baits:["Iscas","🪱"],bobbers:["Boias / Bobbers","🟠"],titles:["Títulos","🏷️"],harpoons:["Arpões","🔱"],crabcages:["Caixas de caranguejo","🦀"]};
 let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,currentGearItems=[];
@@ -82,7 +82,7 @@ footer{border-top:1px solid var(--line);padding:23px 0;margin-top:25px;color:var
 .fish-card strong{font-size:.72rem;line-height:1.25;font-weight:700;overflow-wrap:anywhere}.fish-card small{font-size:.64rem;color:#849188}
 .book-status{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#7b8981;font-size:.7rem}
 .fish-detail{margin-top:12px;border:1px solid #dce7df;border-radius:9px;padding:13px;background:white}.fish-detail h4{margin:0 0 6px;font-size:.95rem}.fish-detail p{margin:0;color:#66756d;font-size:.8rem}.fish-detail a{display:inline-block;margin-top:8px;color:#167d77;font-size:.78rem;text-decoration:underline}
-.book-loading{grid-column:1/-1;background:white;padding:28px 14px;text-align:center;color:#78877e;font-size:.82rem}
+.book-loading{grid-column:1/-1;position:relative;overflow:hidden;background:white;padding:34px 14px;text-align:center;color:#78877e;font-size:.82rem}.book-loading:before,.book-loading:after{content:"";position:absolute;bottom:-18px;width:11px;height:11px;border:1px solid #70b9ad;border-radius:50%;opacity:0;animation:bubble-rise 2.8s infinite ease-in}.book-loading:before{left:24%;animation-delay:.2s;box-shadow:34px 12px 0 -2px #8bc9bd,120px 20px 0 -3px #8bc9bd}.book-loading:after{left:72%;width:7px;height:7px;animation-delay:1.1s;box-shadow:-38px 10px 0 1px #8bc9bd}@keyframes bubble-rise{0%{transform:translateY(0) scale(.65);opacity:0}20%{opacity:.7}100%{transform:translateY(-90px) scale(1.2);opacity:0}}
 .recent-strip{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}.recent-chip{flex:0 0 auto;border:1px solid #dce5df;background:white;border-radius:7px;padding:7px 10px;font-size:.76rem;color:#52645a;cursor:pointer}.recent-chip:hover{border-color:#91bdb0;color:#167d77}
 @media(max-width:650px){.book-shell{grid-template-columns:128px minmax(0,1fr);min-height:500px}.book-side{padding:8px 5px}.book-tab{font-size:.7rem;padding:8px 6px;gap:4px}.book-tab.child{padding-left:12px;font-size:.67rem}.book-main{padding:12px 9px}.fish-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fish-card{min-height:98px}.fish-card strong{font-size:.65rem}.book-top{justify-content:stretch}.fish-mode{flex:1;padding:7px 5px;font-size:.67rem}.book-heading h3{font-size:1rem}}
 @media(max-width:390px){.book-shell{grid-template-columns:112px minmax(0,1fr)}.fish-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -171,7 +171,7 @@ body{background:var(--bg);color:var(--ink)}header{border-color:var(--line)}.sear
 <button class="book-tab" data-location="Ancient Archives">Ancient Archives</button><button class="book-tab" data-location="Atlantean Storm">Atlantean Storm</button><button class="book-tab" data-location="Blue Moon">Blue Moon</button><button class="book-tab" data-location="Cultist Lair">Cultist Lair</button><button class="book-tab" data-location="Keeper's Altar">Keeper's Altar</button><button class="book-tab" data-location="The Depths">The Depths</button><button class="book-tab" data-location="Volcanic Vents">Volcanic Vents</button><button class="book-tab" data-location="Abyssal Zenith">Abyssal Zenith</button><button class="book-tab" data-location="Calm Zone">Calm Zone</button><button class="book-tab" data-location="Challenger's Deep">Challenger's Deep</button><button class="book-tab" data-location="Brine Pool">Brine Pool</button><button class="book-tab" data-location="Luminescent Cavern">Luminescent Cavern</button><button class="book-tab" data-location="Crimson Cavern">Crimson Cavern</button><button class="book-tab" data-location="Snowburrow">Snowburrow</button><button class="book-tab" data-location="Limited">Eventos / Limitados</button>
 </aside>
 <div class="book-main">
-<div class="book-top"><button class="fish-mode active" data-mode="permanent">Peixes permanentes</button><button class="fish-mode" data-mode="limited">Peixes limitados</button></div>
+<div class="book-top"><button class="fish-mode active" data-mode="permanent">Bestiário normal</button><button class="fish-mode" data-mode="limited">Bestiário limitado</button></div>
 <div class="book-heading"><div><h3 id="bookTitle">Bestiário [Todas as áreas]</h3><p id="bookSubtitle">Escolha uma ilha nos marca-páginas.</p></div></div>
 <input class="book-search" id="fishFilter" placeholder="Buscar peixe nesta página..." aria-label="Buscar peixe">
 <div class="fish-grid" id="fishGrid"><div class="book-loading">Escolha uma ilha para abrir seu bestiário.</div></div>
@@ -248,28 +248,28 @@ const LOCATION_ALIASES={
  "Wrath of Olympus":["Wrath of Olympus","Bellona's Frenzy of War","Apollo's Song of Light","Poseidon's Storm of Floods","Zeus' Thunder of Chaos","Hades' Underworld of Indefinite","Olympian Fissure"]
 };
 function plainCell(el){return (el?.textContent||"").replace(/\[edit\]/gi,"").replace(/\s+/g," ").trim();}
-function rarityForTable(table,root){
- let el=table.previousElementSibling;
- while(el){if(/^H[234]$/.test(el.tagName)){const h=plainCell(el);if(RARITY_ORDER.includes(h))return h;}el=el.previousElementSibling;}
- let p=table.parentElement;while(p&&p!==root){let prev=p.previousElementSibling;while(prev){if(/^H[234]$/.test(prev.tagName)&&RARITY_ORDER.includes(plainCell(prev)))return plainCell(prev);prev=prev.previousElementSibling;}p=p.parentElement;}
- return "Unknown";
-}
 async function fetchFullBestiary(){
  if(bestiaryCache)return bestiaryCache;if(bestiaryLoadPromise)return bestiaryLoadPromise;
  bestiaryLoadPromise=(async()=>{
   const u=new URL(BESTIARY_WIKI+"/api.php");
   u.search=new URLSearchParams({action:"parse",page:"Bestiary",prop:"text",format:"json",origin:"*"}).toString();
-  const res=await fetch(u);if(!res.ok)throw Error("A Fisch Wiki não respondeu.");
-  const json=await res.json();const html=json?.parse?.text?.["*"];if(!html)throw Error("A Wiki não entregou o conteúdo do Bestiário.");
+  const res=await fetch(u);if(!res.ok)throw Error("A Fisch Wiki não respondeu (HTTP "+res.status+").");
+  const json=await res.json();const html=json?.parse?.text?.["*"];if(!html)throw Error(json?.error?.info||"A Wiki não entregou o conteúdo do Bestiário.");
   const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,rows=[];
-  root.querySelectorAll("table").forEach(table=>{
-   const trs=[...table.querySelectorAll("tr")];if(trs.length<2)return;
+  let currentRarity="Unknown";
+  for(const node of root.querySelectorAll("h2,h3,h4,table")){
+   if(/^H[234]$/.test(node.tagName)){
+    const heading=plainCell(node);
+    const found=RARITY_ORDER.find(r=>r.toLowerCase()===heading.toLowerCase());
+    if(found)currentRarity=found;
+    continue;
+   }
+   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
    const headers=[...trs[0].querySelectorAll("th,td")].map(x=>plainCell(x).toLowerCase());
    const ni=headers.findIndex(x=>/^(name|fish name)$/.test(x));
    const li=headers.findIndex(x=>x==="location"||x==="locations");
-   if(ni<0||li<0)return;
+   if(ni<0||li<0)continue;
    const bi=headers.findIndex(x=>x==="bait"||x==="obtainment"),pi=headers.findIndex(x=>/preference|condition/.test(x)),di=headers.findIndex(x=>/description/.test(x)),ai=headers.findIndex(x=>/appearance/.test(x)),ti=headers.findIndex(x=>/catchable tools?|obtainable tools?|tools/.test(x));
-   const rarity=rarityForTable(table,root);
    trs.slice(1).forEach(tr=>{
     const cells=[...tr.querySelectorAll("td")];if(cells.length<=Math.max(ni,li))return;
     const name=plainCell(cells[ni]);if(!name||/^(name|fish name)$/i.test(name))return;
@@ -277,11 +277,12 @@ async function fetchFullBestiary(){
     const imgEl=ai>=0?cells[ai]?.querySelector("img"):tr.querySelector("img");
     let image=imgEl?.getAttribute("data-src")||imgEl?.getAttribute("src")||"";
     if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
-    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):""});
+    const rarity=currentRarity;
+    rows.push({name,location:loc,bait:bi>=0?plainCell(cells[bi]):"Not specified",conditions:pi>=0?plainCell(cells[pi]):"Not specified",description:di>=0?plainCell(cells[di]):"",rarity,image,catchTools:ti>=0?plainCell(cells[ti]):"",isLimited:rarity==="Limited"});
    });
-  });
-  if(!rows.length)throw Error("A Wiki mudou a estrutura do Bestiário; não vou substituir por resultados aproximados.");
-  const seen=new Set();bestiaryCache=rows.filter(x=>{const k=x.name+"|"+x.location;if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
+  }
+  if(!rows.length)throw Error("A estrutura da Fisch Wiki mudou ou o navegador bloqueou a leitura. Tente novamente ou abra a Wiki.");
+  const seen=new Set();bestiaryCache=rows.filter(x=>{const k=x.name+"|"+x.location+"|"+x.rarity;if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
  })().finally(()=>{bestiaryLoadPromise=null;});
  return bestiaryLoadPromise;
 }
@@ -290,29 +291,28 @@ function locationMatches(fish,loc){
  const actual=normalize(fish.location);
  if(loc==="All")return true;
  if(loc==="Regionless")return /^(any|regionless|anywhere|ocean anywhere)$/.test(actual);
- if(loc==="Limited")return fish.rarity==="Limited";
+ if(loc==="Limited")return fish.isLimited||fish.rarity==="Limited";
  const aliases=LOCATION_ALIASES[loc]||[loc];
  return aliases.some(a=>{const n=normalize(a);return actual===n||actual.includes(n)||n.includes(actual)&&actual.length>3;});
 }
 async function loadBestiaryFish(){
- $("fishGrid").innerHTML='<div class="book-loading">Abrindo o Bestiário oficial e organizando os peixes...</div>';
+ $("fishGrid").innerHTML='<div class="book-loading">Abrindo o Bestiário e organizando as páginas…</div>';
  try{
   const all=await fetchFullBestiary();
   let items=all.filter(f=>locationMatches(f,selectedBestiary));
-  if(fishMode==="limited")items=items.filter(f=>f.rarity==="Limited");
-  else items=items.filter(f=>f.rarity!=="Limited");
+  if(fishMode==="limited")items=items.filter(f=>f.isLimited||f.rarity==="Limited");
+  else items=items.filter(f=>!(f.isLimited||f.rarity==="Limited"));
   lastFishResults=items;
-  if(!items.length){$("fishGrid").innerHTML='<div class="book-loading">A Wiki não lista peixes para esta página com esse filtro.</div>';$("bookCount").textContent="0 peixes confirmados";$("bookCompletion").textContent="Dados da Fisch Wiki";return;}
+  if(!items.length){$("fishGrid").innerHTML='<div class="book-loading">A Wiki não lista peixes para esta página neste bestiário.</div>';$("bookCount").textContent="0 peixes confirmados";$("bookCompletion").textContent="Dados da Fisch Wiki";return;}
   renderBestiaryFish();
- }catch(e){$("fishGrid").innerHTML='<div class="book-loading">'+escapeBookText(e.message)+'<br><a href="'+BESTIARY_WIKI+'/wiki/Bestiary/" target="_blank" rel="noopener">Abrir Bestiário oficial ↗</a></div>';$("bookCount").textContent="Falha ao ler a Wiki";}
+ }catch(e){$("fishGrid").innerHTML='<div class="book-loading">'+escapeBookText(e.message)+'<br><a href="'+BESTIARY_WIKI+'/wiki/Bestiary/" target="_blank" rel="noopener">Abrir Bestiário ↗</a></div>';$("bookCount").textContent="Falha ao ler a Wiki";}
 }
 function renderBestiaryFish(){
  const filter=$("fishFilter").value.trim().toLowerCase();
- const rank=x=>{const i=RARITY_ORDER.indexOf(x.rarity);return i<0?999:i;};
- const items=lastFishResults.filter(x=>(x.name+" "+x.location+" "+x.rarity).toLowerCase().includes(filter)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+ const items=lastFishResults.filter(x=>(x.name+" "+x.location+" "+x.rarity).toLowerCase().includes(filter)).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
  $("fishGrid").innerHTML=items.map((x,i)=>'<button class="fish-card" data-fish-index="'+i+'">'+(x.image?'<img class="fish-thumb" loading="lazy" src="'+escapeBookText(x.image)+'" alt="'+escapeBookText(x.name)+'" onerror="this.style.display=\'none\'">':'<span class="fish-unknown">🐟</span>')+'<strong>'+escapeBookText(x.name)+'</strong><small class="rarity">'+escapeBookText(x.rarity)+'</small></button>').join("")||'<div class="book-loading">Nenhum peixe encontrado com esse filtro.</div>';
- $("bookCount").textContent=items.length+" peixes • dados da página oficial";
- $("bookCompletion").textContent="Ordenado por raridade e nome";
+ $("bookCount").textContent=items.length+" peixes • "+(fishMode==="limited"?"bestiário limitado":"bestiário normal");
+ $("bookCompletion").textContent="Ordem alfabética";
 }
 async function resolveCatchTools(f){
  if(f.catchTools)return f.catchTools;
