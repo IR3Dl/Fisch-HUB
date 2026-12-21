@@ -2458,7 +2458,7 @@ chooseGear("boats");
      const img=cells[nameCol].querySelector("img")||row.querySelector("img");
      let image=img?.getAttribute("data-src")||img?.getAttribute("src")||"";
      if(image.startsWith("//"))image="https:"+image;else if(image.startsWith("/"))image=BESTIARY_WIKI+image;
-     if(image){try{const u=new URL(image,BESTIARY_WIKI);image=["fischipedia.org","www.fischipedia.org","static.wikia.nocookie.net","images.fischipedia.org"].includes(u.hostname.toLowerCase())?u.href:""}catch{image=""}}
+     if(image){try{const u=new URL(image,BESTIARY_WIKI);image=["fischipedia.org","www.fischipedia.org","static.miraheze.org"].includes(u.hostname.toLowerCase())?u.href:""}catch{image=""}}
      mutationData.push({name,details,image});
     }
    }
