@@ -1412,7 +1412,7 @@ async function fetchRodCatalog(){
   "Christmas Tree Rod","Jinglestar Rod","Gingerbread Rod","Peppermint Rod","North Pole","Maelstrom","Santa's Miracle Rod",
   "Haunted Rod","Bat Whisperer Rod","Dusekkar Rod","Jack-o-Blazer","Necrotic Rod","Spooky Rod",
   "Boglin Branch","Doomsekkar Rod","Dutchman's Rod","Eldritch Rod","Omniscient Spinecaster","Webweaver Rod",
-  "Paper Fan Rod","Popsicle Rod","Tidal Wave Rod","Beach Ball Rod","Creamsicle Rod","Floatie Rod","Lemonade Serenade","Pool Noodle Rod","Sand Castle Caster","Starshell Rod","Tiki Rod",
+  "Paper Fan Rod","Popsicle Rod","Tidal Wave Rod","Beach Ball Rod","Floatie Rod","Sand Castle Caster","Starshell Rod",
   "Cerebra","Cupid's Bow","Cupid's Embrace","Rose Rod",
   "Egg Rod","Bunnybloom Caster","Clover Rod","Shamrock Rod","Leprechaun Line",
   "Liberty-Line","Patriot Rod","Cornucopia Rod","Turkey-Leg Line",
@@ -1428,7 +1428,7 @@ async function fetchRodCatalog(){
   // Fischfest 2: itens sazonais continuam limitados mesmo quando o evento/loja retorna.
   "Creamsicle Rod","Lemonade Serenade","Pool Noodle Rod","Tiki Rod",
   // Black Market temporário: disponibilidade condicionada ao aparecimento do mercado.
-  "Nates Blade"
+  
  ];
  const normalizeRodName=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/rod$/,"");
  for(const name of confirmedLimitedNames){
