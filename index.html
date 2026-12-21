@@ -912,7 +912,7 @@ main{display:block}
 <div class="fishing-status" id="fishingStatus">O pescador está procurando um bom lugar...</div>
 </svg>
 </div></div><div class="wrap">
-<header><button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span></span><span></span><span></span></button><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Playlist do Fisch HUB</strong><small id="oceanTrackName">Preparando músicas…</small></div><button type="button" class="ocean-audio-close" id="oceanAudioClose" aria-label="Fechar controles">×</button></div><div id="oceanAudioPlayer" class="ocean-audio-frame" aria-hidden="true"></div><small id="oceanAudioStatus">Toque para iniciar a playlist.</small><div class="ocean-audio-controls"><button type="button" id="oceanPrev" aria-label="Música anterior">⏮</button><button type="button" id="oceanPlay">Tocar</button><button type="button" id="oceanNext" aria-label="Próxima música">⏭</button><button type="button" id="oceanMute">🔊</button></div></div></div></header>
+<header><button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span></span><span></span><span></span></button><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Playlist do Fisch HUB</strong><small id="oceanTrackName">Preparando músicas…</small></div><button type="button" class="ocean-audio-close" id="oceanAudioClose" aria-label="Fechar controles">×</button></div><audio id="oceanAudioPlayer" class="ocean-audio-frame" preload="none" aria-hidden="true"></audio><small id="oceanAudioStatus">Toque para iniciar a playlist.</small><div class="ocean-audio-controls"><button type="button" id="oceanPrev" aria-label="Música anterior">⏮</button><button type="button" id="oceanPlay">Tocar</button><button type="button" id="oceanNext" aria-label="Próxima música">⏭</button><button type="button" id="oceanMute">🔊</button></div></div></div></header>
 <main>
 <div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
 <section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre conteúdo em todos os catálogos e ferramentas do Fisch HUB. A busca mostra opções correspondentes antes de abrir uma página; se não houver resultado local, oferece a Fischipedia.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar em todo o Fisch HUB..." aria-label="Buscar em todo o Fisch HUB"><button class="btn">Buscar no Fisch HUB</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
@@ -2214,38 +2214,35 @@ async function initRodCatalog(){
 }
 document.querySelectorAll(".rod-tab").forEach(tab=>tab.addEventListener("click",()=>{rodMode=tab.dataset.rodTab;document.querySelectorAll(".rod-tab").forEach(x=>x.classList.toggle("active",x===tab));selectedRod=null;$("rodDetail").innerHTML='<div class="rod-detail-empty"><span>🎣</span><b>Escolha uma vara</b><small>Os atributos, a passiva e como obtê-la aparecerão aqui.</small></div>';if(rodCache)renderRodCatalog();}));
 $("rodSearch").addEventListener("input",renderRodCatalog);
-$("rodGrid").addEventListener("click",e=>{const card=e.target.closest("[data-rod-index]");if(!card)return;const r=window.currentRodItems?.[Number(card.dataset.rodIndex)];if(r)showRodDetail(r);});
-
-const oceanAudioToggle=$("oceanAudioToggle"),oceanAudioPanel=$("oceanAudioPanel"),oceanAudioLabel=$("oceanAudioLabel"),oceanAudioStatus=$("oceanAudioStatus"),oceanTrackName=$("oceanTrackName");
- const oceanTrackIds=["vDj3tRUJwsY","y4DlzZ6KRYM","NAG-q24RR6s","WkR8pzQEZ3E","sMNc8EaM5v4"];
- let oceanPlayer=null,oceanReady=false,oceanStarted=false;
- const oceanPlay=$("oceanPlay"),oceanMute=$("oceanMute");
- function oceanTrackLabel(){if(!oceanReady)return;try{const d=oceanPlayer.getVideoData();oceanTrackName.textContent=d?.title||"Faixa da playlist · "+oceanTrackIds.length+" músicas";}catch(e){}}
- function oceanPlayLabel(){if(!oceanReady)return;oceanPlay.textContent=oceanPlayer.getPlayerState()===YT.PlayerState.PLAYING?"Pausar":"Tocar";}
- function initOceanPlayer(){
-  if(oceanPlayer||!window.YT||!YT.Player)return;
-  oceanPlayer=new YT.Player("oceanAudioPlayer",{width:"1",height:"1",videoId:oceanTrackIds[0],playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,enablejsapi:1,origin:location.origin},events:{
-   onReady:()=>{oceanReady=true;oceanPlayer.mute();oceanPlayer.setVolume(45);oceanPlayer.loadPlaylist(oceanTrackIds,0,0);oceanPlayer.setShuffle(false);oceanPlayer.setLoop(true);oceanTrackLabel();oceanPlayLabel();},
-   onStateChange:()=>{oceanTrackLabel();oceanPlayLabel();},
-   onAutoplayBlocked:()=>{oceanAudioStatus.textContent="Toque em Tocar para iniciar.";},
-   onError:()=>{oceanAudioStatus.textContent="Uma faixa não pôde ser reproduzida.";}
-  }});
+$("rodGrid").addEventListener("click",e=>{const card=e.target.closest("[data-rod-index]");if(!card)return;const r=window.currentRodItems?.[Number(card.dataset.rodIndex)];if(r)shoconst oceanAudioToggle=$("oceanAudioToggle"),oceanAudioPanel=$("oceanAudioPanel"),oceanAudioLabel=$("oceanAudioLabel"),oceanAudioStatus=$("oceanAudioStatus"),oceanTrackName=$("oceanTrackName");
+ const oceanTracks=[
+  {name:"Nectar Den",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/NECTAR%20DEN%20OST%20-%20FISCH(MP3_160K).mp3"},
+  {name:"Living Garden",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/LIVING%20GARDEN%20OST%20-%20FISCH(MP3_160K).mp3"},
+  {name:"Mushgrove Swamp",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/Mushgrove%20Swamp%20New%20Theme%20Music%20ID%20(Fisch)(MP3_160K).mp3"},
+  {name:"Fisch Main Theme",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/Roblox%20Fisch%20ost%20_%20Main%20theme(MP3_160K).mp3"},
+  {name:"Moosewood",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/%5BROBLOX%5D%20Fisch%20OST%20-%20Moosewood(MP3_160K).mp3"}
+ ];
+ let oceanIndex=0,oceanStarted=false;
+ const oceanPlayer=$("oceanAudioPlayer"),oceanPlay=$("oceanPlay"),oceanMute=$("oceanMute");
+ oceanPlayer.volume=.45;
+ function oceanTrackLabel(){oceanTrackName.textContent=oceanTracks[oceanIndex].name+" · "+(oceanIndex+1)+"/"+oceanTracks.length;}
+ function oceanPlayLabel(){oceanPlay.textContent=oceanPlayer.paused?"Tocar":"Pausar";}
+ function playOceanTrack(index){
+  oceanIndex=(index+oceanTracks.length)%oceanTracks.length;oceanTrackLabel();oceanAudioStatus.textContent="Carregando música…";
+  oceanPlayer.src=oceanTracks[oceanIndex].src;oceanPlayer.load();
+  oceanPlayer.play().then(()=>{oceanStarted=true;oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();}).catch(()=>{oceanAudioStatus.textContent="Toque em Tocar para iniciar a música.";oceanPlayLabel();});
  }
- function loadOceanApi(){
-  if(window.YT&&YT.Player){initOceanPlayer();return;}
-  if(document.querySelector('script[data-ocean-youtube-api]'))return;
-  const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";tag.dataset.oceanYoutubeApi="1";document.head.appendChild(tag);
-  const previous=window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady=()=>{if(typeof previous==="function")previous();initOceanPlayer();};
- }
- function openOceanPanel(){oceanAudioPanel.hidden=false;oceanAudioToggle.setAttribute("aria-expanded","true");oceanAudioToggle.classList.add("is-playing");oceanAudioLabel.textContent="Música";if(oceanReady&&!oceanStarted){oceanPlayer.unMute();oceanPlayer.playVideo();oceanStarted=true;oceanMute.textContent="🔊";}}
+ function openOceanPanel(){oceanAudioPanel.hidden=false;oceanAudioToggle.setAttribute("aria-expanded","true");oceanAudioToggle.classList.add("is-playing");oceanAudioLabel.textContent="Música";if(!oceanStarted)playOceanTrack(oceanIndex);}
  oceanAudioToggle.addEventListener("click",()=>{if(oceanAudioPanel.hidden)openOceanPanel();else{oceanAudioPanel.hidden=true;oceanAudioToggle.setAttribute("aria-expanded","false");}});
  $("oceanAudioClose").addEventListener("click",()=>{oceanAudioPanel.hidden=true;oceanAudioToggle.setAttribute("aria-expanded","false");});
- oceanPlay.addEventListener("click",()=>{if(!oceanReady)return;if(oceanPlayer.getPlayerState()===YT.PlayerState.PLAYING){oceanPlayer.pauseVideo();}else{oceanPlayer.unMute();oceanPlayer.playVideo();oceanStarted=true;oceanMute.textContent="🔊";}oceanPlayLabel();});
- $("oceanNext").addEventListener("click",()=>{if(oceanReady){oceanPlayer.nextVideo();oceanPlayer.unMute();oceanStarted=true;oceanMute.textContent="🔊";}});
- $("oceanPrev").addEventListener("click",()=>{if(oceanReady){oceanPlayer.previousVideo();oceanPlayer.unMute();oceanStarted=true;oceanMute.textContent="🔊";}});
- oceanMute.addEventListener("click",()=>{if(!oceanReady)return;if(oceanPlayer.isMuted()){oceanPlayer.unMute();oceanMute.textContent="🔊";}else{oceanPlayer.mute();oceanMute.textContent="🔇";}});
- loadOceanApi();
+ oceanPlay.addEventListener("click",()=>{if(oceanPlayer.paused){if(!oceanPlayer.src)playOceanTrack(oceanIndex);else oceanPlayer.play().then(()=>{oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();}).catch(()=>{oceanAudioStatus.textContent="Não foi possível iniciar. Toque novamente.";});}else{oceanPlayer.pause();oceanAudioStatus.textContent="Música pausada";}oceanPlayLabel();});
+ $("oceanNext").addEventListener("click",()=>playOceanTrack(oceanIndex+1));
+ $("oceanPrev").addEventListener("click",()=>playOceanTrack(oceanIndex-1));
+ oceanMute.addEventListener("click",()=>{oceanPlayer.muted=!oceanPlayer.muted;oceanMute.textContent=oceanPlayer.muted?"🔇":"🔊";});
+ oceanPlayer.addEventListener("ended",()=>playOceanTrack(oceanIndex+1));
+ oceanPlayer.addEventListener("error",()=>{oceanAudioStatus.textContent="Não foi possível carregar esta faixa. Confira sua conexão.";oceanPlayLabel();});
+ oceanPlayer.addEventListener("play",oceanPlayLabel);oceanPlayer.addEventListener("pause",oceanPlayLabel);
+ oceanTrackLabel();
  setBestiaryLocation("All");initRodCatalog();sync();
 </script>
 <script>
