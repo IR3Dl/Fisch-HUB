@@ -1556,6 +1556,34 @@ const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText|
 const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+p.toLowerCase().replace(/ /g,"-")+"/";
 function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|halloween|valentine|unavailable|past event/i.test(t);}
 function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("data-lazy-src")||i?.getAttribute("data-original")||i?.getAttribute("src")||i?.getAttribute("data-srcset")||i?.getAttribute("srcset")||"";u=u.split(",")[0].trim().split(/\s+/)[0];if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
+async function fetchWikiItemImage(name){
+ try{
+  const data=await fetchWikiPage(slugifyWiki(name));
+  const doc=new DOMParser().parseFromString(data.html,"text/html");
+  const root=doc.querySelector(".mw-parser-output")||doc.body;
+  const box=root.querySelector(".infobox,table.infobox,.portable-infobox,.item-infobox");
+  const image=imgFrom(box);
+  if(!image)return "";
+  const parsed=new URL(image,BESTIARY_WIKI);
+  const host=parsed.hostname.toLowerCase();
+  if(!["fisch.wiki","www.fisch.wiki","static.wikia.nocookie.net","images.fisch.wiki"].includes(host))return "";
+  return parsed.href;
+ }catch(e){return "";}
+}
+async function loadStaticGear(cat){
+ const entries=GEAR_STATIC[cat]||[];
+ const items=entries.map(([name,heading,description,limited])=>({name,heading,fields:{"Função / efeito":description,"Obtenção / categoria":heading,"Disponibilidade":limited?"Limitado, evento encerrado ou recompensa sazonal":"Permanente / conforme requisito"},image:"",rarity:"",limited,url:gearUrl(name.replace(/ /g,"-"))}));
+ let cursor=0;
+ const workers=Array.from({length:3},async()=>{
+  while(cursor<items.length){
+   const item=items[cursor++];
+   item.image=await fetchWikiItemImage(item.name);
+  }
+ });
+ await Promise.all(workers);
+ gearCache[cat]=items;
+ return items;
+}
 const GEAR_STATIC={
 gliders:[
 ["Glider","Dinheiro (C$)","900 C$ · Air Speed 0 · planador básico e mais barato do jogo; pode ser comprado em Roslit Bay, Desolate Pocket ou Ancient Isle (em Roslit custa 900 C$).",false],
@@ -1684,7 +1712,7 @@ accessories:[
 ]};
 
 async function loadGear(cat){
- if(GEAR_STATIC[cat]){gearCache[cat]=GEAR_STATIC[cat].map(([name,heading,description,limited])=>({name,heading,fields:{"Função / efeito":description,"Obtenção / categoria":heading,"Disponibilidade":limited?"Limitado, evento encerrado ou recompensa sazonal":"Permanente / conforme requisito"},image:"",rarity:"",limited,url:gearUrl(name.replace(/ /g,"-"))}));return gearCache[cat];}
+ if(GEAR_STATIC[cat])return await loadStaticGear(cat);
  if(gearCache[cat])return gearCache[cat];
  if(cat==="crabcages"){gearCache[cat]=[{name:"Crab Cage",heading:"Ferramenta consumível",fields:{"Preço":"45 C$","Onde comprar":"Moosewood (Merchant), Roslit Bay (Beach Keeper), Mushgrove Swamp (torre de madeira), Forsaken Shores, Desolate Deep (banca) e Atlantis (Atlantis Merchant).","Como usar":"Coloque a caixa em uma área de água e aguarde para recolher. Pode capturar peixes exclusivos de Crab Cage e itens Trash.","Nota":"A página atual da Wiki descreve a Crab Cage padrão. As antigas Fishing Cages são uma mecânica separada e aparecem como indisponíveis."},limited:false,url:gearUrl("tools")}];return gearCache[cat];}
  const j=await fetchWikiPage(GEAR_PAGES[cat]),html=j.html;if(!html)throw Error("A página não forneceu dados.");
@@ -1798,8 +1826,9 @@ async function chooseGear(cat){
    $("gearSummary").textContent=GEAR_META[cat][0]+' · 0 itens · revisar catálogo';
    return;
   }
-  gearCache[cat]=entries.map(([name,heading,description,limited])=>({name,heading,fields:{"Função / efeito":description,"Obtenção / categoria":heading,"Disponibilidade":limited?"Limitado, evento encerrado ou recompensa sazonal":"Permanente / conforme requisito"},image:"",rarity:"",limited,url:gearUrl(name.replace(/ /g,"-"))}));
-  renderGear();
+  $("gearGrid").innerHTML='<div class="gear-loading">Consultando as imagens oficiais da Fisch Wiki…</div>';
+  try{await loadStaticGear(cat);renderGear();}
+  catch(e){gearCache[cat]=entries.map(([name,heading,description,limited])=>({name,heading,fields:{"Função / efeito":description,"Obtenção / categoria":heading,"Disponibilidade":limited?"Limitado, evento encerrado ou recompensa sazonal":"Permanente / conforme requisito"},image:"",rarity:"",limited,url:gearUrl(name.replace(/ /g,"-"))}));renderGear();}
   return;
  }
  if(!gearCache[cat])$("gearGrid").innerHTML='<div class="gear-loading">🧭 Consultando a Fisch Wiki…</div>';
