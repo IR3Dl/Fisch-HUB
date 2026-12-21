@@ -976,8 +976,10 @@ async function loadBestiaryFish(){
   // Completar os dados da tabela local e deduplicar pelo nome + área.
   if(!["All","Regionless","Limited","Admin Event"].includes(selectedBestiary)){
    try{
-    const localRows=await fetchLocationBestiary(selectedBestiary),seen=new Set(items.map(f=>(f.name+"|"+f.location).toLowerCase()));
-    for(const fish of localRows){const key=(fish.name+"|"+fish.location).toLowerCase();if(!seen.has(key)){items.push(fish);seen.add(key);}}
+    const candidates=[...new Set([selectedBestiary,...(LOCATION_ALIASES[selectedBestiary]||[])])];
+    const localResults=await Promise.allSettled(candidates.map(place=>fetchLocationBestiary(place)));
+    const seen=new Set(items.map(f=>(f.name+"|"+f.location).toLowerCase()));
+    for(const result of localResults){if(result.status!=="fulfilled")continue;for(const fish of result.value){const key=(fish.name+"|"+fish.location).toLowerCase();if(!seen.has(key)){items.push(fish);seen.add(key);}}}
    }catch(e){console.warn("Bestiário local indisponível para "+selectedBestiary,e);}
   }
   if(fishMode==="limited")items=items.filter(f=>f.isLimited||f.rarity==="Limited");
