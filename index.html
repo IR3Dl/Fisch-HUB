@@ -1306,15 +1306,15 @@ async function fetchFullBestiary(){
    ["Permafrost Hydra","Zero Pocket","Secret","Frozen Larva","Rain · Night",false],
    ["Eye of Zero","Zero Pocket","Gemstone","Phosphor Jelly","Clear · Night",false]
   ];
-  const currentKeys=new Set(rows.map(x=>(x.name+"|"+x.location).toLowerCase()));
+  const currentKeys=new Set(rows.map(x=>normalizeSearchText(x.name)+"|"+normalizeSearchText(x.location)));
   for(const [name,location,rarity,bait,conditions,isLimited] of currentEntries){
-   const key=(name+"|"+location).toLowerCase();
+   const key=normalizeSearchText(name)+"|"+normalizeSearchText(location);
    if(currentKeys.has(key))continue;
    rows.push({name,location,rarity,bait,conditions,weight:"Not specified",description:"Entrada suplementar de atualização recente; consulte a ficha individual para detalhes adicionais.",image:"",catchTools:"",isLimited});
    currentKeys.add(key);
   }
    if(!rows.length)throw Error("Não consegui reconhecer as tabelas do Bestiário na Fischipedia. Use o link oficial desta ilha abaixo.");
-  const seen=new Set();bestiaryCache=rows.filter(x=>{const k=(x.name+"|"+x.location+"|"+x.rarity).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
+  const seen=new Set();bestiaryCache=rows.filter(x=>{const k=normalizeSearchText(x.name)+"|"+normalizeSearchText(x.location)+"|"+normalizeSearchText(x.rarity);if(seen.has(k))return false;seen.add(k);return true;});return bestiaryCache;
  })().finally(()=>{bestiaryLoadPromise=null;});
  return bestiaryLoadPromise;
 }
@@ -1411,8 +1411,8 @@ async function loadBestiaryFish(){
    try{
     const candidates=[...new Set([selectedBestiary,...(LOCATION_ALIASES[selectedBestiary]||[])])];
     const localResults=await Promise.allSettled(candidates.map(place=>fetchLocationBestiary(place)));
-    const seen=new Set(items.map(f=>(f.name+"|"+f.location).toLowerCase()));
-    for(const result of localResults){if(result.status!=="fulfilled")continue;for(const fish of result.value){const key=(fish.name+"|"+fish.location).toLowerCase();if(!seen.has(key)){items.push(fish);seen.add(key);}}}
+    const seen=new Set(items.map(f=>normalizeSearchText(f.name)+"|"+normalizeSearchText(f.location)));
+    for(const result of localResults){if(result.status!=="fulfilled")continue;for(const fish of result.value){const key=normalizeSearchText(fish.name)+"|"+normalizeSearchText(fish.location);if(!seen.has(key)){items.push(fish);seen.add(key);}}}
    }catch(e){console.warn("Bestiário local indisponível para "+selectedBestiary,e);}
   }
   if(fishMode==="limited")items=items.filter(f=>f.isLimited||f.rarity==="Limited");
