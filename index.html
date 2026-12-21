@@ -333,7 +333,13 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
 .fishing-scene{top:44px!important}
 @media(max-width:720px){.fishing-scene{top:38px!important}}
 </style>
-</head>
+<style>
+.gear-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.gear-stat{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:2px 7px;padding:10px;border:1px solid #526a59;border-radius:9px;background:#192b23}
+.gear-stat>span{grid-row:span 2;font-size:1.25rem}.gear-stat small{color:#a7baad;font-size:.66rem}.gear-stat b{color:#f1e6c8;font-size:.92rem}
+.gear-card img,.gear-detail-head img{object-fit:contain}
+@media(max-width:420px){.gear-stat-grid{gap:6px}.gear-stat{padding:8px}}
+</style></head>
 <body><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
 <svg class="ocean-fish" style="--depth:42%;--swim:45s;--delay:-29s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -373,10 +379,20 @@ body{position:relative;isolation:isolate;background:linear-gradient(180deg,#164d
  <path d="M855 241h220" stroke="#6e482f" stroke-width="5"/>
  <path d="M916 238v-96" stroke="#6b523d" stroke-width="8" stroke-linecap="round"/>
  <path d="M920 150q-2-34 31-38" fill="none" stroke="#6b523d" stroke-width="7" stroke-linecap="round"/>
- <circle cx="950" cy="117" r="16" fill="#d99b68"/>
- <path d="M934 111q12-24 33-4l-2 13h-30z" fill="#f2d49a"/>
- <path d="M936 135q-11 28 1 57l33 18 15-10-25-29 4-35z" fill="#f4eee0"/>
- <path d="m945 159-31 28m55-25 31 25" stroke="#d99b68" stroke-width="10" stroke-linecap="round"/>
+ <circle cx="950" cy="118" r="16" fill="#d99b68"/>
+ <path d="M936 117q3-12 14-12t14 12v7h-28z" fill="#a9653e"/>
+ <path d="M929 102q3-25 21-25t21 25z" fill="#d6a24e" stroke="#9b6a35" stroke-width="2"/>
+ <ellipse cx="950" cy="102" rx="29" ry="6" fill="#e6bd70" stroke="#9b6a35" stroke-width="2"/>
+ <path d="M934 97h32M936 89h28" stroke="#f7dfa0" stroke-width="2" opacity=".9"/>
+ <circle cx="944" cy="119" r="1.8" fill="#273b42"/><circle cx="956" cy="119" r="1.8" fill="#273b42"/>
+ <path d="M945 127q5 4 10 0" fill="none" stroke="#7c4637" stroke-width="1.8" stroke-linecap="round"/>
+ <path d="M939 136q11-5 22 0l12 48-39 0z" fill="#347fb8" stroke="#245b85" stroke-width="2"/>
+ <path d="M943 137 950 145 957 137 965 183 951 190 936 183z" fill="#875632" stroke="#593b2a" stroke-width="2"/>
+ <path d="M944 146 950 153 956 146M950 153v32" fill="none" stroke="#c49a67" stroke-width="2"/>
+ <path d="M941 184 941 237h13l2-51M958 185l4 52h13l-3-54" fill="#356b9b" stroke="#234b70" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M941 237h14M962 237h14" stroke="#243e56" stroke-width="5" stroke-linecap="round"/>
+ <path d="m938 150-22 37m49-35 33 32" stroke="#347fb8" stroke-width="11" stroke-linecap="round"/>
+ <path d="m916 187-7 5m89-8 6 5" stroke="#d99b68" stroke-width="8" stroke-linecap="round"/>
  <path d="M997 193q28-21 52-9" fill="none" stroke="#77553a" stroke-width="8" stroke-linecap="round"/>
  <g id="fishingRod" class="fishing-rod"><path d="M995 190Q1055 112 1103 121" fill="none" stroke="#795b3c" stroke-width="7" stroke-linecap="round"/><path d="M1103 121q26 2 43 10" fill="none" stroke="#d8c49d" stroke-width="3" stroke-linecap="round"/></g>
 </g>
@@ -863,10 +879,10 @@ setBestiaryLocation("All");initRodCatalog();sync();
 const GEAR_PAGES={boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",harpoons:"Harpoon guns",crabcages:"Tools"};
 const GEAR_META={boats:["Barcos","🚤"],baits:["Iscas","🪱"],bobbers:["Boias / Bobbers","🟠"],titles:["Títulos","🏷️"],harpoons:["Arpões","🔱"],crabcages:["Caixas de caranguejo","🦀"]};
 let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,currentGearItems=[];
-const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.textContent||"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
+const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.innerText||e?.textContent||"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
 const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+p.toLowerCase().replace(/ /g,"-")+"/";
 function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|halloween|valentine|unavailable|past event/i.test(t);}
-function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("src")||"";if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
+function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("data-lazy-src")||i?.getAttribute("data-original")||i?.getAttribute("src")||i?.getAttribute("data-srcset")||i?.getAttribute("srcset")||"";u=u.split(",")[0].trim().split(/\s+/)[0];if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
 async function loadGear(cat){
  if(gearCache[cat])return gearCache[cat];
  if(cat==="crabcages"){gearCache[cat]=[{name:"Crab Cage",heading:"Ferramenta consumível",fields:{"Preço":"45 C$","Onde comprar":"Moosewood (Merchant), Roslit Bay (Beach Keeper), Mushgrove Swamp (torre de madeira), Forsaken Shores, Desolate Deep (banca) e Atlantis (Atlantis Merchant).","Como usar":"Coloque a caixa em uma área de água e aguarde para recolher. Pode capturar peixes exclusivos de Crab Cage e itens Trash.","Nota":"A página atual da Wiki descreve a Crab Cage padrão. As antigas Fishing Cages são uma mecânica separada e aparecem como indisponíveis."},limited:false,url:gearUrl("tools")}];return gearCache[cat];}
@@ -880,8 +896,10 @@ async function loadGear(cat){
   if(headerRow<0)continue;const nameCol=heads.findIndex(h=>/^(name|bait name|bobber|title|harpoon gun|item)$/i.test(h));
   for(const tr of rows.slice(headerRow+1)){const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=nameCol)continue;const vals=heads.map((_,i)=>gearText(cells[i]));const name=vals[nameCol];if(!name)continue;const key=name.toLowerCase();if(seen.has(key))continue;seen.add(key);
    const fields={};heads.forEach((h,i)=>{if(i!==nameCol&&vals[i]&&!/^(image|picture)$/i.test(h))fields[h]=vals[i];});
-   const imcell=cells.find((c,i)=>/image|picture/i.test(heads[i]||"")&&c.querySelector("img"))||cells.find(c=>c.querySelector("img"));const link=cells[nameCol]?.querySelector("a[href]")||tr.querySelector("a[href]");
-   items.push({name,heading,fields,image:imgFrom(imcell),limited:isLimited(heading+" "+Object.values(fields).join(" ")),url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_"))});
+   const imcell=cells.find((c,i)=>/image|picture|bait/i.test(heads[i]||"")&&c.querySelector("img"))||cells.find(c=>c.querySelector("img"));const link=cells[nameCol]?.querySelector("a[href]")||tr.querySelector("a[href]");
+   const image=imgFrom(imcell),url=link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_")),existing=items.find(x=>x.name.toLowerCase()===name.toLowerCase());
+   if(existing){Object.assign(existing.fields,fields);if(!existing.image&&image)existing.image=image;if(existing.url===gearUrl(name.replace(/ /g,"_"))&&url)existing.url=url;existing.heading=existing.heading==="Catálogo geral"?heading:existing.heading;existing.limited=existing.limited||isLimited(heading+" "+Object.values(fields).join(" "));}
+   else items.push({name,heading,fields,image,limited:isLimited(heading+" "+Object.values(fields).join(" ")),url});
   }
  }
  if(!items.length)throw Error("Não consegui ler a tabela desta página da Wiki.");
@@ -890,11 +908,16 @@ async function loadGear(cat){
 function renderGear(){
  const q=$("gearSearch").value.trim().toLowerCase(),items=(gearCache[gearCategory]||[]).filter(x=>(gearFilter==="all"||x.limited)&&(x.name+" "+x.heading+" "+Object.values(x.fields).join(" ")).toLowerCase().includes(q));
  currentGearItems=items;$("gearSummary").textContent=GEAR_META[gearCategory][0]+" · "+items.length+" itens"+(gearFilter==="limited"?" · limitados/eventos":"");
- $("gearGrid").innerHTML=items.length?items.map((x,i)=>'<button class="gear-card '+(selectedGear?.name===x.name?'active':'')+'" data-gear-index="'+i+'">'+(x.image?'<img loading="lazy" src="'+gearSafe(x.image)+'" alt="'+gearSafe(x.name)+'" onerror="this.style.display=\'none\'">':'<span class="gear-icon">'+GEAR_META[gearCategory][1]+'</span>')+'<strong>'+gearSafe(x.name)+'</strong><small>'+gearSafe(x.heading)+'</small></button>').join(""):'<div class="gear-empty-list">Nenhum item encontrado neste filtro.</div>';
+ $("gearGrid").innerHTML=items.length?items.map((x,i)=>'<button class="gear-card '+(selectedGear?.name===x.name?'active':'')+'" data-gear-index="'+i+'">'+(x.image?'<img loading="lazy" src="'+gearSafe(x.image)+'" alt="'+gearSafe(x.name)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="gear-icon" hidden>'+GEAR_META[gearCategory][1]+'</span>':'<span class="gear-icon">'+GEAR_META[gearCategory][1]+'</span>')+'<strong>'+gearSafe(x.name)+'</strong><small>'+gearSafe(x.heading)+'</small></button>').join(""):'<div class="gear-empty-list">Nenhum item encontrado neste filtro.</div>';
 }
 function showGear(x){
  selectedGear=x;renderGear();const fields=Object.entries(x.fields).filter(([k,v])=>v&&!/image|picture/i.test(k));
- $("gearDetail").innerHTML='<div class="gear-detail-head">'+(x.image?'<img src="'+gearSafe(x.image)+'" alt="'+gearSafe(x.name)+'">':'<span class="gear-icon">'+GEAR_META[gearCategory][1]+'</span>')+'<div><h4>'+gearSafe(x.name)+'</h4><div class="gear-kind">'+gearSafe(GEAR_META[gearCategory][0])+' · '+gearSafe(x.heading)+'</div><span class="gear-badge">'+(x.limited?'LIMITADO / EVENTO':'CATÁLOGO GERAL')+'</span></div></div>'+(fields.length?fields.map(([k,v])=>'<div class="gear-detail-block"><h5>'+gearSafe(k)+'</h5><p>'+gearSafe(v)+'</p></div>').join(""):'<div class="gear-detail-block"><p>A Wiki não apresentou detalhes adicionais nesta tabela.</p></div>')+'<a class="gear-wiki" href="'+gearSafe(x.url)+'" target="_blank" rel="noopener">Abrir página / como obter ↗</a>';
+ const statDefs=[["Sorte universal",/universal\s+luck\s*[:：]?\s*([+-]?[\d,.]+\s*%?)/i,"🍀"],["Sorte preferida",/preferred\s+luck\s*[:：]?\s*([+-]?[\d,.]+\s*%?)/i,"🎯"],["Velocidade da isca",/lure\s+speed\s*[:：]?\s*([+-]?[\d,.]+\s*%?)/i,"⚡"],["Resiliência",/resilience\s*[:：]?\s*([+-]?[\d,.]+\s*%?)/i,"🛡️"],["Controle",/control\s*[:：]?\s*([+-]?[\d,.]+\s*%?)/i,"🎮"],["Bônus de progresso",/progress(?:\s+speed)?\s+boost\s*[:：]?\s*([+-]?[\d,.]+\s*%?)/i,"📈"],["Chance de corte",/slash\s+chance\s*[:：]?\s*([+-]?[\d,.]+\s*%?)/i,"🗡️"],["Dano de corte",/slash\s+damage\s*[:：]?\s*([+-]?[\d,.]+)/i,"💥"]];
+ const allText=fields.map(([k,v])=>k+": "+v).join(" · "),stats=statDefs.map(([label,re,icon])=>{const m=allText.match(re);return m?{label,value:m[1],icon}:null;}).filter(Boolean);
+ const detailImage=x.image?'<img src="'+gearSafe(x.image)+'" alt="'+gearSafe(x.name)+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="gear-icon" hidden>'+GEAR_META[gearCategory][1]+'</span>':'<span class="gear-icon">'+GEAR_META[gearCategory][1]+'</span>';
+ const statMarkup=gearCategory==="baits"&&stats.length?'<div class="gear-stat-grid">'+stats.map(s=>'<div class="gear-stat"><span>'+s.icon+'</span><small>'+s.label+'</small><b>'+gearSafe(s.value)+'</b></div>').join("")+'</div>':'';
+ const remaining=fields.filter(([k])=>!(/^(bonuses|stats|bait stats)$/i.test(k))&&!(gearCategory==="baits"&&statDefs.some(([,re])=>re.test(k+": "+fields.find(([n])=>n===k)?.[1]))));
+ $("gearDetail").innerHTML='<div class="gear-detail-head">'+detailImage+'<div><h4>'+gearSafe(x.name)+'</h4><div class="gear-kind">'+gearSafe(GEAR_META[gearCategory][0])+' · '+gearSafe(x.heading)+'</div><span class="gear-badge">'+(x.limited?'LIMITADO / EVENTO':'CATÁLOGO GERAL')+'</span></div></div>'+statMarkup+(remaining.length?remaining.map(([k,v])=>'<div class="gear-detail-block"><h5>'+gearSafe(k)+'</h5><p>'+gearSafe(v)+'</p></div>').join(""):'')+(!stats.length&&fields.length?fields.map(([k,v])=>'<div class="gear-detail-block"><h5>'+gearSafe(k)+'</h5><p>'+gearSafe(v)+'</p></div>').join(""):'')+(!stats.length&&!fields.length?'<div class="gear-detail-block"><p>A Wiki não apresentou detalhes adicionais nesta tabela.</p></div>':'')+'<a class="gear-wiki" href="'+gearSafe(x.url)+'" target="_blank" rel="noopener">Abrir página / como obter ↗</a>';
 }
 async function chooseGear(cat){
  gearCategory=cat;selectedGear=null;document.querySelectorAll(".gear-tab").forEach(b=>b.classList.toggle("active",b.dataset.gear===cat));
@@ -976,7 +999,7 @@ chooseGear("boats");
    status.textContent="O pescador está preparando a próxima pescaria...";
    await wait(1800+Math.random()*2600);
    if(!scene.isConnected)return;
-   const depth=35+Math.random()*145;
+   const depth=65+Math.random()*155;
    setLine(depth);
    status.textContent="A isca está descendo na água...";
    await wait(900+Math.random()*850);
