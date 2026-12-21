@@ -120,7 +120,7 @@ const raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data=
 if(!response.ok)throw Error(data.message||data.error||("Erro HTTP "+response.status));
 const answer=String(data.content||"").trim();if(!answer)throw Error("A IA respondeu sem conteúdo. Tente novamente.");
 lastAnswer=answer;$("answerModel").textContent=(data.provider||"IA")+(data.model?" · "+data.model:"");$("answerBody").textContent=answer;
-const q=encodeURIComponent(question);$("answerLinks").innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/search?q="+q>Pesquisar na web ↗</a><a target="_blank" rel="noopener" href="'+wikiBase+'?search='+q+'">Buscar na Fisch Wiki ↗</a><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent("Fisch Roblox "+question)+'">Ver tutoriais ↗</a>';
+const q=encodeURIComponent(question);$("answerLinks").innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/search?q='+q+'">Pesquisar na web ↗</a><a target="_blank" rel="noopener" href="'+wikiBase+'?search='+q+'">Buscar na Fisch Wiki ↗</a><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent("Fisch Roblox "+question)+'">Ver tutoriais ↗</a>';
 saveHistory(question,answer,data.model||data.provider||"IA");
 }catch(error){$("answerModel").textContent="PESQUISA NÃO CONCLUÍDA";$("answerBody").textContent=error.message||"Não foi possível consultar a IA agora. Tente novamente.";lastAnswer="";}finally{button.disabled=false;button.textContent="Pesquisar com IA ✦";}
 });
