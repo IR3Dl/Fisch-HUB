@@ -1955,7 +1955,7 @@ async function fetchRodCatalog(){
   const cells=[...availability.querySelectorAll("th,td")];
   for(let col=1;col<header.length;col++){
    const name=header[col],status=rodCellText(cells[col]).toLowerCase();
-   if(name&&!/placeholder/i.test(name)&&/^(yes|no|true|false|obtainable|unobtainable|removed|deleted)/.test(status))stageAvailability.set(name.toLowerCase(),/^(yes|true|obtainable)/.test(status));
+   if(name&&!/placeholder/i.test(name)&&/^(yes|no|true|false|obtainable|unobtainable|removed|deleted)/.test(status))stageAvailability.set(normalizeSearchText(name),/^(yes|true|obtainable)/.test(status));
   }
  }
  for(const node of nodes){
@@ -1988,13 +1988,13 @@ async function fetchRodCatalog(){
   if(availabilityRow){
    for(let col=1;col<header.length;col++){
     const n=header[col],availability=rodCellText(availabilityRow[col]).toLowerCase();
-    const existing=rods.find(r=>r.name.toLowerCase()===String(n||"").toLowerCase());
+    const existing=rods.find(r=>normalizeSearchText(r.name)===normalizeSearchText(n));
     if(existing&&/^(no|unobtainable|false)/.test(availability))existing.limited=true;
    }
   }
   for(let col=1;col<header.length;col++){
-   const name=header[col];if(!name||/^image$/i.test(name))continue;
-   const key=name.toLowerCase();if(seen.has(key))continue;
+   const name=header[col];if(!name||/^image$/i.test(name)||/placeholder/i.test(name))continue;
+   const key=normalizeSearchText(name);if(!key||seen.has(key))continue;
    const cellFor=(...labels)=>{for(const l of labels){const row=rowMap[l];if(row?.[col])return row[col];}return null;};
    const textFor=(...labels)=>rodCellText(cellFor(...labels));
    const nameCell=trs[headerRow].querySelectorAll("th,td")[col],link=nameCell?.querySelector("a[href]");
@@ -2004,8 +2004,6 @@ async function fetchRodCatalog(){
    const price=textFor("price","obtainable","obtainability","requirements");
    const requirements=textFor("requirements","requirement","obtainable","obtainability");
    const ability=textFor("ability","passive","passives");
-   const hasData=price||ability||textFor("lure speed (%)","luck (%)","control","resilience (%)","max kg (kg)","max kg");
-   if(!hasData)continue;
    const availabilityText=[price,requirements,textFor("obtainable","obtainability","availability","status")].join(" ").toLowerCase();
    const rod={name,location:heading,image,url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:price||"Não especificado pela Wiki",requirements:requirements||"",lure:textFor("lure speed (%)","lure speed"),luck:textFor("luck (%)","luck"),control:textFor("control"),resilience:textFor("resilience (%)","resilience"),maxkg:textFor("max kg (kg)","max kg"),ability:ability||"A Wiki não informa uma passiva para esta vara.",limited:eventMode||exclusiveMode||sectionLimited};
    // A disponibilidade individual prevalece sobre o nome da seção: varas
@@ -2021,7 +2019,7 @@ async function fetchRodCatalog(){
  // Rods that appear in the official stage availability tables but have no
  // full stat row are still included, without inventing missing attributes.
  for(const [key,available] of stageAvailability){
-  if(rods.some(r=>r.name.toLowerCase()===key))continue;
+  if(rods.some(r=>normalizeSearchText(r.name)===key))continue;
   const name=key.replace(/\b\w/g,c=>c.toUpperCase());
   rods.push({name,location:"Etapas / disponibilidade oficial",image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:"Não informado pela tabela de etapas",requirements:"Consultar a ficha individual da Wiki",lure:"",luck:"",control:"",resilience:"",maxkg:"",ability:"A tabela de etapas confirma a disponibilidade, mas não fornece os atributos desta vara.",limited:!available});
  }
