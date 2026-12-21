@@ -23,10 +23,10 @@ async function loadGear(cat){
  for(const node of [...root.querySelectorAll("h2,h3,h4,table")]){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
   const rows=[...node.querySelectorAll("tr")];if(rows.length<2)continue;
-  const heads=[...rows[0].querySelectorAll("th,td")].map(gearText);if(!/^(name|bait name|bobber|title|picture|image|harpoon gun|item)$/i.test(heads[0]||""))continue;
-  for(const tr of rows.slice(1)){const cells=[...tr.querySelectorAll("th,td")];if(cells.length<2)continue;const vals=heads.map((_,i)=>gearText(cells[i]));const name=vals[0];if(!name)continue;const key=name.toLowerCase();if(seen.has(key))continue;seen.add(key);
-   const fields={};heads.forEach((h,i)=>{if(i&&vals[i]&&!/^(image|picture)$/i.test(h))fields[h]=vals[i];});
-   const imcell=cells.find((c,i)=>/image|picture|bait/i.test(heads[i]||"")&&c.querySelector("img"));const link=cells[0]?.querySelector("a[href]")||tr.querySelector("a[href]");
+  const heads=[...rows[0].querySelectorAll("th,td")].map(gearText);const nameCol=/^(picture|image)$/i.test(heads[0]||"")?1:0;if(!/^(name|bait name|bobber|title|picture|image|harpoon gun|item)$/i.test(heads[0]||""))continue;
+  for(const tr of rows.slice(1)){const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=nameCol)continue;const vals=heads.map((_,i)=>gearText(cells[i]));const name=vals[nameCol];if(!name)continue;const key=name.toLowerCase();if(seen.has(key))continue;seen.add(key);
+   const fields={};heads.forEach((h,i)=>{if(i!==nameCol&&vals[i]&&!/^(image|picture)$/i.test(h))fields[h]=vals[i];});
+   const imcell=cells.find((c,i)=>/image|picture/i.test(heads[i]||"")&&c.querySelector("img"))||cells.find(c=>c.querySelector("img"));const link=cells[nameCol]?.querySelector("a[href]")||tr.querySelector("a[href]");
    items.push({name,heading,fields,image:imgFrom(imcell),limited:isLimited(heading+" "+Object.values(fields).join(" ")),url:link?.getAttribute("href")?new URL(link.getAttribute("href"),BESTIARY_WIKI).href:gearUrl(name.replace(/ /g,"_"))});
   }
  }
