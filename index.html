@@ -553,8 +553,8 @@ header{display:flex!important;justify-content:flex-start!important;gap:14px!impo
 header .brand{margin-right:auto}.hub-drawer .hub-menu-caption{padding:17px 12px 5px;color:#7f9bab;font-size:.64rem;font-weight:850;letter-spacing:.16em}
 .hub-drawer a.active{background:rgba(70,166,194,.19)!important;color:#fff!important}.hub-home-hidden{display:none!important}
 body.hub-tool-view #novidades,body.hub-tool-view #assistente{display:none!important}
-body:not(.hub-tool-view) #bestiario,body:not(.hub-tool-view) #varas,body:not(.hub-tool-view) #equipamentos,body:not(.hub-tool-view) #comparador,body:not(.hub-tool-view) #mutacoes{display:none!important}
-body.hub-tool-view #bestiario:not(.hub-tool-active),body.hub-tool-view #varas:not(.hub-tool-active),body.hub-tool-view #equipamentos:not(.hub-tool-active),body.hub-tool-view #comparador:not(.hub-tool-active),body.hub-tool-view #mutacoes:not(.hub-tool-active){display:none!important}
+body:not(.hub-tool-view) #bestiario,body:not(.hub-tool-view) #varas,body:not(.hub-tool-view) #equipamentos,body:not(.hub-tool-view) #comparador,body:not(.hub-tool-view) #mutacoes,body:not(.hub-tool-view) #encantamentos{display:none!important}
+body.hub-tool-view #bestiario:not(.hub-tool-active),body.hub-tool-view #varas:not(.hub-tool-active),body.hub-tool-view #equipamentos:not(.hub-tool-active),body.hub-tool-view #comparador:not(.hub-tool-active),body.hub-tool-view #mutacoes:not(.hub-tool-active),body.hub-tool-view #encantamentos:not(.hub-tool-active){display:none!important}
 .hero{margin:18px 0 8px!important;min-height:0!important;padding:clamp(25px,5vw,48px)!important;border:0!important;border-radius:18px!important;background:linear-gradient(110deg,rgba(3,15,26,.42),rgba(3,15,26,.12))!important;box-shadow:none!important;backdrop-filter:none!important}
 #novidades{padding:14px 0 8px!important}#novidades .head{margin-bottom:9px}#novidades .update-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #novidades .update-card{background:rgba(5,20,31,.52)!important;border:1px solid rgba(160,211,231,.19)!important;box-shadow:none!important;backdrop-filter:blur(4px);padding:14px 16px!important}#novidades .update-card ul{margin:8px 0;padding-left:18px}
@@ -798,6 +798,22 @@ main{display:block}
 .compare-passive-card a{display:inline-block;margin-top:4px;color:var(--teal);font-size:.78rem;font-weight:750;text-decoration:underline}
 @media(max-width:680px){.compare-passives-grid{grid-template-columns:1fr}}
 </style>
+<style>
+#encantamentos .enchant-panel{background:rgba(4,18,29,.48)!important;border:1px solid rgba(169,218,238,.18)!important;border-radius:16px;padding:16px!important;backdrop-filter:blur(5px)}
+.enchant-tabs,.enchant-relic-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.enchant-tab,.enchant-relic-tab{border:1px solid rgba(151,215,238,.25);border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.06);color:#e8f6fb;font-weight:750;cursor:pointer}
+.enchant-tab.active,.enchant-relic-tab.active{background:rgba(63,157,180,.25);border-color:#79c8d7;color:#fff}
+.enchant-controls{margin:10px 0}
+.enchant-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.enchant-entry{padding:13px 14px;border:1px solid rgba(151,215,238,.2);border-radius:12px;background:rgba(5,20,31,.42);color:#e8f4f7}
+.enchant-entry h4{margin:0 0 7px;color:#b9e8ee;font-size:1rem}
+.enchant-entry p{margin:0;color:#d2e0e6;font-size:.86rem;line-height:1.55;white-space:pre-line}
+.enchant-entry small{display:block;margin-top:8px;color:#91b5c2;font-size:.72rem}
+.enchant-source-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.enchant-source-links a{color:#9fe1f0;text-decoration:underline;font-size:.8rem}
+#encantamentos .extra-head{background:transparent!important}
+@media(max-width:600px){#encantamentos .enchant-panel{padding:12px!important}.enchant-tab{font-size:.78rem;padding:8px 10px}}
+</style>
 </head>
 <body id="top"><div class="ocean-life" aria-hidden="true">
 <svg class="ocean-fish" style="--depth:18%;--swim:37s;--delay:-12s" viewBox="0 0 100 60"><path d="M8 30 0 10l25 11Q48 2 76 18q15 8 20 12-5 12-20 12Q48 58 25 39L0 50z"/><circle cx="76" cy="25" r="3" fill="#0d211d"/></svg>
@@ -900,6 +916,7 @@ main{display:block}
   <a class="hub-menu-link" href="#equipamentos" data-hub-view="equipamentos"><span class="hub-menu-icon">⛵</span><span class="hub-menu-copy"><strong>Barcos e equipamentos</strong><small>Seu arsenal de exploração</small></span><b class="hub-menu-arrow">›</b></a>
   <a class="hub-menu-link" href="#comparador" data-hub-view="comparador"><span class="hub-menu-icon">⇄</span><span class="hub-menu-copy"><strong>Comparador</strong><small>Compare itens lado a lado</small></span><b class="hub-menu-arrow">›</b></a>
   <a class="hub-menu-link" href="#mutacoes" data-hub-view="mutacoes"><span class="hub-menu-icon">✧</span><span class="hub-menu-copy"><strong>Mutações</strong><small>Efeitos e multiplicadores</small></span><b class="hub-menu-arrow">›</b></a>
+  <a class="hub-menu-link" href="#encantamentos" data-hub-view="encantamentos"><span class="hub-menu-icon">✦</span><span class="hub-menu-copy"><strong>Encantamentos</strong><small>Relíquias, efeitos e combinações</small></span><b class="hub-menu-arrow">›</b></a>
   <div class="hub-drawer-bottom"><span class="hub-online-dot"></span><div><strong>FISCH HUB</strong><small>Central de ferramentas do pescador</small></div><span class="hub-drawer-version">RE:D</span></div>
  </aside>
  <div class="pda-content">
@@ -981,6 +998,21 @@ main{display:block}
   <a class="extra-source" href="https://fischipedia.org/wiki/Mutations" target="_blank" rel="noopener">Consultar a página de mutações na Fischipedia ↗</a>
  </div>
 </details>
+
+<section class="extra-tools" id="encantamentos">
+ <div class="extra-head"><h2>Encantamentos</h2><p>Consulte os efeitos por tipo de relíquia. As informações são extraídas da Fischipedia, sem completar dados ausentes por suposição.</p></div>
+ <div class="extra-panel enchant-panel">
+  <div class="enchant-tabs" role="group" aria-label="Tipo de encantamento">
+   <button type="button" class="enchant-tab active" data-enchant-group="permanent">Relíquias permanentes</button>
+   <button type="button" class="enchant-tab" data-enchant-group="limited">Relíquias limitadas</button>
+   <button type="button" class="enchant-tab" data-enchant-group="sovereign">Sovereign / Power Burst</button>
+  </div>
+  <div class="enchant-controls"><input class="extra-search" id="enchantSearch" type="search" placeholder="Pesquisar encantamento ou efeito…"></div>
+  <div class="enchant-relic-tabs" id="enchantRelicTabs"></div>
+  <div class="enchant-list" id="enchantList"><div class="extra-empty">Preparando o catálogo de encantamentos…</div></div>
+  <div class="enchant-source-links" id="enchantSources"></div>
+ </div>
+</section>
 
 </div>
 </div></main><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fischipedia.org/" target="_blank" rel="noopener">Fischipedia ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
@@ -2687,17 +2719,94 @@ chooseGear("boats");
 </script>
 
 <script>
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const groups={
+  permanent:[
+   {label:"Relíquia Encantada",page:"Enchantments",filter:"regular"},
+   {label:"Relíquia Exaltada",page:"Enchantments",filter:"exalted"},
+   {label:"Relíquia Cósmica",page:"Cosmic Relic",filter:"all"},
+   {label:"Relíquia Retorcida",page:"Twisted Relic",filter:"all"},
+  ],
+  limited:[
+   {label:"Relíquias limitadas e de evento",page:"Sovereign Relic",filter:"limited"}
+  ],
+  sovereign:[
+   {label:"Combinações Power Burst",page:"Sovereign Relic",filter:"all"}
+  ]
+ };
+ const wiki="https://fischipedia.org/wiki/";
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let activeGroup="permanent",activeIndex=0,cache={};
+ const pageUrl=p=>wiki+encodeURIComponent(p.replace(/ /g,"_"));
+ function getSection(table){
+  let el=table.previousElementSibling;
+  while(el&&!/^H[1-6]$/.test(el.tagName))el=el.previousElementSibling;
+  return el?.textContent?.trim()||"Encantamentos";
+ }
+ function parseTables(html,filter){
+  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body,out=[];
+  for(const table of root.querySelectorAll("table")){
+   const rows=[...table.querySelectorAll("tr")];if(rows.length<2)continue;
+   const header=[...rows[0].querySelectorAll("th,td")].map(x=>x.textContent.trim());
+   const nameIdx=header.findIndex(x=>/name|enchant|encantamento/i.test(x));
+   const effectIdx=header.findIndex(x=>/effect|description|details|efeito/i.test(x));
+   if(nameIdx<0||effectIdx<0)continue;
+   const section=getSection(table).toLowerCase();
+   if(filter==="regular"&&!/regular|normal|standard/i.test(section))continue;
+   if(filter==="exalted"&&!/exalted/i.test(section))continue;
+   for(const row of rows.slice(1)){
+    const cells=[...row.querySelectorAll("th,td")].map(x=>x.innerText.trim()).filter(Boolean);
+    if(cells.length<=Math.max(nameIdx,effectIdx))continue;
+    const name=cells[nameIdx],effect=cells[effectIdx];
+    if(!name||!effect||/^(name|enchant)$/i.test(name))continue;
+    out.push({name,effect,section});
+   }
+  }
+  const seen=new Set();return out.filter(x=>{const k=x.name.toLowerCase()+"|"+x.effect.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
+ }
+ function render(){
+  const items=groups[activeGroup],selected=items[activeIndex]||items[0],q=byId("enchantSearch").value.trim().toLowerCase();
+  byId("enchantRelicTabs").innerHTML=items.map((x,i)=>'<button type="button" class="enchant-relic-tab '+(i===activeIndex?"active":"")+'" data-enchant-index="'+i+'">'+esc(x.label)+'</button>').join("");
+  const key=selected.page+"|"+selected.filter,entries=cache[key]||[];
+  const filtered=entries.filter(x=>(x.name+" "+x.effect+" "+x.section).toLowerCase().includes(q));
+  byId("enchantList").innerHTML=filtered.length?filtered.map(x=>'<article class="enchant-entry"><h4>'+esc(x.name)+'</h4><p>'+esc(x.effect)+'</p><small>'+esc(x.section)+'</small></article>').join(""):'<div class="extra-empty">'+(cache[key]?"Nenhuma tabela reconhecível com encantamentos foi encontrada nesta página. Consulte a fonte oficial abaixo.":"Consultando a Fischipedia…")+'</div>';
+  const pages=[...new Set(items.map(x=>x.page))];
+  byId("enchantSources").innerHTML=pages.map(p=>'<a href="'+pageUrl(p)+'" target="_blank" rel="noopener">Abrir '+esc(p)+' na Fischipedia ↗</a>').join("");
+ }
+ async function loadSelected(){
+  const selected=groups[activeGroup][activeIndex]||groups[activeGroup][0],key=selected.page+"|"+selected.filter;
+  render();if(cache[key])return;
+  try{
+   const data=await fetchWikiPage(selected.page);
+   cache[key]=parseTables(data.html,selected.filter);
+  }catch(e){cache[key]=[];}
+  render();
+ }
+ document.querySelectorAll("[data-enchant-group]").forEach(btn=>btn.addEventListener("click",()=>{
+  activeGroup=btn.dataset.enchantGroup;activeIndex=0;
+  document.querySelectorAll("[data-enchant-group]").forEach(x=>x.classList.toggle("active",x===btn));loadSelected();
+ }));
+ byId("enchantRelicTabs").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-enchant-index]");if(!btn)return;
+  activeIndex=Number(btn.dataset.enchantIndex);loadSelected();
+ });
+ byId("enchantSearch").addEventListener("input",render);
+ loadSelected();
+})();
+</script>
+<script>
 (()=> {
  const menu=document.getElementById('hubDrawer'),toggle=document.getElementById('hubMenuToggle'),close=document.getElementById('hubMenuClose'),backdrop=document.getElementById('hubMenuBackdrop');
  if(!menu||!toggle||!close||!backdrop)return;
- const homeIds=['assistente'],toolIds=['novidades','bestiario','varas','equipamentos','comparador','mutacoes'];
+ const homeIds=['assistente'],toolIds=['novidades','bestiario','varas','equipamentos','comparador','mutacoes','encantamentos'];
  const setOpen=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;document.body.style.overflow=open?'hidden':'';if(open)close.focus();};
  const showView=(view,link)=>{
   document.body.classList.toggle('hub-tool-view',view!=='home');
   document.querySelectorAll('.hub-tool-active').forEach(el=>el.classList.remove('hub-tool-active'));
   const hero=document.querySelector('.hero');
   if(view==='home'){hero?.classList.remove('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.remove('hub-home-hidden'));selectedHubContext='geral';history.replaceState(null,'','#inicio');window.scrollTo({top:0,behavior:'smooth'});}
-  else{hero?.classList.add('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.add('hub-home-hidden'));const target=document.getElementById(view);if(target){target.classList.add('hub-tool-active');if(view==='bestiario'){const opener=document.getElementById('openBestiary');if(opener&&opener.getAttribute('aria-expanded')!=='true')opener.click();}}const names={novidades:'Nova atualização',bestiario:'Bestiário',varas:'Varas',equipamentos:'Barcos e equipamentos',comparador:'Comparador',mutacoes:'Mutações'};selectedHubContext=names[view]||'geral';history.replaceState(null,'','#'+view);target?.scrollIntoView({behavior:'smooth',block:'start'});}
+  else{hero?.classList.add('hub-home-hidden');homeIds.forEach(id=>document.getElementById(id)?.classList.add('hub-home-hidden'));const target=document.getElementById(view);if(target){target.classList.add('hub-tool-active');if(view==='bestiario'){const opener=document.getElementById('openBestiary');if(opener&&opener.getAttribute('aria-expanded')!=='true')opener.click();}}const names={novidades:'Nova atualização',bestiario:'Bestiário',varas:'Varas',equipamentos:'Barcos e equipamentos',comparador:'Comparador',mutacoes:'Mutações',encantamentos:'Encantamentos'};selectedHubContext=names[view]||'geral';history.replaceState(null,'','#'+view);target?.scrollIntoView({behavior:'smooth',block:'start'});}
   menu.querySelectorAll('a').forEach(x=>x.classList.toggle('active',x===link));setOpen(false);
  };
  toggle.addEventListener('click',()=>setOpen(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setOpen(false));backdrop.addEventListener('click',()=>setOpen(false));
