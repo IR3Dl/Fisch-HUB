@@ -1396,7 +1396,9 @@ async function fetchRodCatalog(){
   ["Record Breaker","Underground Music Venue","Tryce questline","Limited Venue Encore quest reward; no longer obtainable",70,227,0.22,27,"inf",true],
   ["Oppressor Rod","Underground Music Venue","Tormentor questline","Limited Venue Encore quest reward; no longer obtainable",300,310,0.1,35,"inf",true],
   ["Chasm-Stalker","Obsidian Trench","Vaelor questline, Trench Bestiary and 5,000,000 C$","Permanent quest and purchase reward",135,278,0.3,80,"inf",false],
-  ["Maelstrom","Fischmas 2025","Cryoshock Serpent quest during Fischmas 2025","Seasonal Fischmas 2025 rod; event ended and no longer obtainable",80,85,0.15,35,"inf",true]
+  ["Maelstrom","Fischmas 2025","Cryoshock Serpent quest during Fischmas 2025","Seasonal Fischmas 2025 rod; event ended and no longer obtainable",80,85,0.15,35,"inf",true],
+  ["Nates Blade","Nate’s Cave / Sunstone Island","Complete Nate’s questline","Permanent quest rod. Start with Miso in Nate’s Cave, collect the Crimson Centerpiece and Broken Blade, then finish the quest stages to fully unrestrict the blade.",119,244,0,44,"inf",false],
+  ["Splitbranch Twig","Everturn Forest","C$25,000; unlock after 5 Perfect Catches at night","Permanent rod. Complete five Perfect Catches at night, then purchase it under the tree near the Shipwright.",85,100,-0.1,45,"10,000",false]
  ];
  for(const [name,location,price,ability,lure,luck,control,resilience,maxkg,limited] of currentRods){
   if(rods.some(r=>r.name.toLowerCase()===name.toLowerCase()))continue;
@@ -1405,7 +1407,7 @@ async function fetchRodCatalog(){
  // Lista cruzada de varas indisponíveis/limitadas, conferida com o catálogo atualizado em 20/12/2026.
  // A disponibilidade da tabela de etapas nunca pode transformar uma recompensa expirada em permanente.
  const confirmedLimitedNames=[
-  "Cookie Caster","Snowman Rod","Krampus-Kutter","Northstar Line","Candy Cane-Clobber","Milk Rod","Santa's Wishkeeper","Nutcracker Caster","Gift Rod","Rose Rend","Scarlet Ravager","Frostbane Rod","Sanguine Spire","Original No-Life Rod","NilCaster","Pen Rod","Soulseamed Felina",
+  "Cookie Caster","Snowman Rod","Krampus-Kutter","Northstar Line","Candy Cane-Clobber","Milk Rod","Santa's Wishkeeper","Nutcracker Caster","Gift Rod","Rose Rend","Scarlet Ravager","NilCaster","Pen Rod","Soulseamed Felina",
   "Antler Rod","North-Star Rod","Candy Cane Rod","Krampus's Rod",
   "Christmas Tree Rod","Jinglestar Rod","Gingerbread Rod","Peppermint Rod","North Pole","Maelstrom","Santa's Miracle Rod",
   "Haunted Rod","Bat Whisperer Rod","Dusekkar Rod","Jack-o-Blazer","Necrotic Rod","Spooky Rod",
@@ -1434,6 +1436,20 @@ async function fetchRodCatalog(){
   const existing=rods.find(r=>normalizeRodName(r.name)===key);
   if(existing){existing.limited=true;continue;}
   rods.push({name,location:"Evento encerrado / recompensa exclusiva",image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(name.replace(/ /g,"_")),price:"Não disponível atualmente",requirements:"Evento, código, pacote ou recompensa exclusiva encerrada",lure:"",luck:"",control:"",resilience:"",maxkg:"",ability:"Vara classificada como limitada por não estar disponível atualmente.",limited:true});
+ }
+ // Correções permanentes confirmadas em 20/12/2026: Admin Event ainda disponível não significa item removido.
+ const permanentRodCorrections=[
+  {name:"Nates Blade",location:"Nate’s Cave / Sunstone Island",price:"Missão de Nate: completar a questline",requirements:"Comece falando com Miso em Nate’s Cave. Reúna Crimson Centerpiece e Broken Blade, forje a Restricted Nates Blade e conclua as etapas da missão para liberá-la completamente.",ability:"+50% Progress Speed, +100% peso dos peixes, barra de controle cresce durante a captura; chance de golpe e mutações Lumpy, Rockstar ou Bubblegum."},
+  {name:"Splitbranch Twig",location:"Everturn Forest",price:"C$25,000",requirements:"Faça 5 Perfect Catches durante a noite e compre a vara sob a árvore perto do Shipwright."},
+  {name:"Frostbane Rod",location:"Frigid Cavern / Snowstorm ou Icestorm Admin Event",price:"C$1,500,000",requirements:"Obtida durante os Admin Events Snowstorm ou Icestorm. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
+  {name:"Sanguine Spire",location:"Underground Music Venue / Corruption Admin Event",price:"C$10,000,000",requirements:"Obtida durante o Corruption Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."},
+  {name:"Original No-Life Rod",location:"Moosewood / Admin Event próprio",price:"C$1",requirements:"Obtida durante seu próprio Admin Event. Continua no jogo e, conforme o critério do catálogo, fica em Permanentes."}
+ ];
+ for(const fix of permanentRodCorrections){
+  let rod=rods.find(r=>normalizeRodName(r.name)===normalizeRodName(fix.name));
+  if(!rod){rod={name:fix.name,image:"",url:BESTIARY_WIKI+"/wiki/"+encodeURIComponent(fix.name.replace(/ /g,"_")),lure:"",luck:"",control:"",resilience:"",maxkg:"",ability:"",limited:false};rods.push(rod);}
+  rod.limited=false;rod.location=fix.location;rod.price=fix.price;rod.requirements=fix.requirements;
+  if(fix.ability)rod.ability=fix.ability;
  }
  // Correções individuais: Simon foi removido; Lullaby e Maelstrom não podem mais ser obtidas.
  for(const rod of rods){if(["lullaby","maelstrom","maelstrom rod","maelstorm","maelstorm rod"].includes(rod.name.toLowerCase()))rod.limited=true;}
