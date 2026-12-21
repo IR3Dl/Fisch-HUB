@@ -2790,56 +2790,33 @@ chooseGear("boats");
   {page:"Sovereign Relic",url:"Sovereign_Relic"}
  ];
   const aliases={
-  "Anomalous":["Anômalo","Anomala","Anomalo"],
-  "Herculean":["Hercúleo","Herculeo"],
-  "Immortal":["Imortal"],
-  "Mystical":["Místico","Mistico"],
-  "Sea Overlord":["Senhor dos Mares","Dominador dos Mares"],
-  "Quantum":["Quântico","Quantico"],
-  "Piercing":["Perfurante"],
-  "Steady":["Estável","Estavel"],
-  "Lucky":["Sortudo"],
-  "Divine":["Divino"],
-  "Resilient":["Resiliente"],
-  "Controlled":["Controlado"],
-  "Unbreakable":["Inquebrável","Inquebravel"],
-  "Sea King":["Rei do Mar"],
-  "Abyssal":["Abissal"],
-  "Quality":["Qualidade"],
-  "Hasty":["Apressado","Rápido","Rapido"],
-  "Swift":["Veloz"],
-  "Scrapper":["Sucateiro"],
-  "Mutated":["Mutado"],
-  "Wormhole":["Buraco de Minhoca"],
-  "Storming":["Tempestuoso"],
-  "Breezed":["Ventoso"],
-  "Blessed":["Abençoado","Abençoada"],
-  "Ghastly":["Fantasmagórico","Fantasmagorico"],
-  "Noir":["Sombrio"],
-  "Hexed":["Enfeitiçado","Enfeiticado"],
-  "Greedy":["Ganancioso"],
-  "Ferocious":["Feroz"],
-  "Scavenger":["Catador"],
-  "Blessed Song":["Canção Abençoada","Cancao Abençoada"],
-  "Sanctified":["Santificado"],
-  "Unshakeable":["Inabalável","Inabalavel"],
-  "Twisted":["Retorcido"],
-  "Steady Crown":["Coroa Estável","Coroa Estavel"],
-  "Glimmering Crown":["Coroa Cintilante"],
-  "Stonewake Crown":["Coroa Stonewake"],
-  "Immortal Might":["Poder Imortal"],
-  "Swift Might":["Poder Veloz"],
-  "Magnitude Might":["Poder Magnitude"],
-  "Menacing Spirit":["Espírito Ameaçador","Espirito Ameacador"],
+  "Swift":["Veloz","Rápido","Rapido"],"Hasty":["Apressado"],"Hunter":["Caçador","Cacador"],
+  "Lucky":["Sortudo","Sortuda"],"Divine":["Divino"],"Breezed":["Ventoso"],"Storming":["Tempestuoso"],
+  "Controlled":["Controlado"],"Resilient":["Resiliente"],"Quality":["Qualidade"],
+  "Unbreakable":["Inquebrável","Inquebravel"],"Long":["Distância","Distancia","Longo"],
+  "Sea King":["Rei do Mar"],"Steady":["Estável","Estavel"],"Blessed":["Abençoado","Abençoada"],
+  "Mutated":["Mutado"],"Ghastly":["Fantasmagórico","Fantasmagorico"],"Noir":["Sombrio"],
+  "Abyssal":["Abissal"],"Insight":["Intuição","Intuicao"],"Clever":["Inteligente"],
+  "Scrapper":["Sucateiro"],"Wormhole":["Buraco de Minhoca"],"Sacrificial":["Sacrificial"],
+  "Scavenger":["Catador"],"Chaotic":["Caótico","Caotico"],"Flashline":["Linha de Flash"],
+  "Blood Reckoning":["Acerto de Sangue"],"Chronos":["Cronos"],"Momentum":["Ímpeto","Impeto"],
+  "Immortal":["Imortal"],"Mystical":["Místico","Mistico"],"Ferocious":["Feroz"],
+  "Sea Overlord":["Senhor dos Mares","Senhor do Mar"],"Anomalous":["Anômalo","Anomalo"],
+  "Quantum":["Quântico","Quantico"],"Piercing":["Perfurante"],"Invincible":["Invencível","Invencivel"],
+  "Herculean":["Hercúleo","Herculeo"],"Overclocked":["Overclockado"],"Tenacity":["Tenacidade"],
+  "Tryhard":["Esforçado"],"Wise":["Sábio","Sabio"],"Cryogenic":["Criogênico","Criogenico"],
+  "Glittered":["Cintilante"],"Sea Prince":["Príncipe do Mar","Principe do Mar"],"Vicious":["Vicioso"],
+  "Blessed Song":["Canção Abençoada","Cancao Abençoada"],"Dune":["Duna"],"Restricted":["Restrito"],
+  "Tropical":["Tropical"],"Paradise":["Paraíso","Paraiso"],"Beached":["Praiano"],
+  "Valentine's":["Dia dos Namorados"],"Cupid":["Cupido"],"Santa":["Papai Noel"],
+  "Gingerbread":["Pão de Gengibre"],"Merry":["Alegre"],"Peppermint":["Hortelã","Hortela"],
+  "Frightful":["Assustador"],"Spooky":["Assombrado"],"Eerie":["Sinistro"],
+  "Steady Crown":["Coroa Estável","Coroa Estavel"],"Glimmering Crown":["Coroa Cintilante"],
+  "Stonewake Crown":["Coroa Stonewake"],"Immortal Might":["Poder Imortal"],"Swift Might":["Poder Veloz"],
+  "Magnitude Might":["Poder Magnitude"],"Menacing Spirit":["Espírito Ameaçador","Espirito Ameacador"],
   "Starforged Spirit":["Espírito Forjado nas Estrelas","Espirito Forjado nas Estrelas"],
-  "Propensity Spirit":["Espírito Propenso","Espirito Propenso"],
-  "Cupid":["Cupido"],
-  "Eerie":["Sinistro"],
-  "Festive":["Festivo"],
-  "Frightful":["Assustador"],
-  "Santa":["Papai Noel"],
-  "Spooky":["Arrepiante"],
-  "Valentine's":["Dia dos Namorados"]
+  "Propensity Spirit":["Espírito Propenso","Espirito Propenso"],"Sanctified":["Santificado"],
+  "Unshakeable":["Inabalável","Inabalavel"]
  };
  const normalize=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2852,18 +2829,21 @@ chooseGear("boats");
  }
  function getCategory(section,page){
   const h=section.toLowerCase();
+  if(page==="Cosmic Relic")return "cosmic";
   if(page==="Sovereign Relic"){
    if(/limited relic/.test(h))return "limited";
    if(/quest relic/.test(h))return "quest";
-   if(/pillar|sovereign/.test(h))return "sovereign";
+   if(/pillar|sovereign|crown|might|spirit/.test(h))return "sovereign";
   }
+  if(/twisted/.test(h))return "skip";
+  if(/sovereign|crown|might|spirit/.test(h))return "skip";
   if(/exalted/.test(h))return "exalted";
-  if(/cosmic/.test(h)||page==="Cosmic Relic")return "cosmic";
-  if(/sovereign|crown|might|spirit/.test(h))return "sovereign";
-  if(/song of the deep|invincible/.test(h)||page==="Song of the Deep"||page==="Invincible Relic")return "quest";
+  if(/cosmic/.test(h))return "cosmic";
+  if(/limited/.test(h))return "limited";
+  if(/quest|song of the deep|invincible|dune/.test(h))return "quest";
   return "permanent";
  }
- function recipeFor(category,section,relic){
+ function recipeFor(category,section,relic,page){
   const h=section.toLowerCase();
   if(category==="sovereign"){
    if(/3 pillars|three pillars|3 pillar/.test(h))return "3 pilares (Spirit): Enchant Relic + Exalted Relic + Cosmic Relic + Sovereign Relic.";
@@ -2871,7 +2851,7 @@ chooseGear("boats");
    if(/1 pillar|one pillar/.test(h))return "1 pilar (Crown): Enchant Relic + Sovereign Relic.";
    return "A combinação depende da quantidade de pilares ativados durante o Power Burst.";
   }
-  if(category==="limited"||category==="quest"){
+  if(page==="Sovereign Relic"&&(category==="limited"||category==="quest")){
    const required=(relic||"").trim();
    return "Efeito secundário: requer Keeper's Level 4 ou superior. Durante o Power Burst, coloque "+(required?required:"a relíquia indicada na ficha") +" em um pilar secundário e use uma Sovereign Relic. Pode ser combinado com o encantamento Sovereign principal.";
   }
@@ -2891,12 +2871,13 @@ chooseGear("boats");
    const relicIdx=headers.findIndex(x=>/relic needed|required relic|relic required|relic/.test(x));
    if(nameIdx<0||effectIdx<0)continue;
    const category=getCategory(section,page);
+   if(category==="skip")continue;
    for(const row of rows){if(row===headerRow)continue;
     const cells=[...row.querySelectorAll("th,td")].map(c=>c.innerText.trim());
     if(cells.length<=Math.max(nameIdx,effectIdx))continue;
     const name=cells[nameIdx],effect=cells[effectIdx],relic=relicIdx>=0?cells[relicIdx]:"";
     if(!name||!effect||/^(name|enchant|enchantment)$/i.test(name))continue;
-    out.push({name,effect,relic,section,category,page,recipe:recipeFor(category,section,relic)});
+    out.push({name,effect,relic,section,category,page,recipe:recipeFor(category,section,relic,page)});
    }
   }
   return out;
