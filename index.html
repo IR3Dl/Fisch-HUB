@@ -654,7 +654,7 @@ oceanAudioPlayer.addEventListener("playing",()=>{oceanAudioFailed=false;updateOc
 oceanAudioPlayer.addEventListener("pause",updateOceanAudio);
 oceanAudioPlayer.addEventListener("ended",updateOceanAudio);
 oceanAudioPlayer.addEventListener("error",()=>{oceanAudioFailed=true;updateOceanAudio();oceanAudioToggle.title="A faixa original não carregou; ao ativar, o site tentará tocar uma trilha ambiente alternativa.";});
-setBestiaryLocation("All");initRodCatalog();chooseGear("boats");sync();
+setBestiaryLocation("All");initRodCatalog();sync();
 </script>
 <script>
 
@@ -704,5 +704,6 @@ document.querySelectorAll(".gear-tab").forEach(b=>b.addEventListener("click",()=
 document.querySelectorAll(".gear-filter").forEach(b=>b.addEventListener("click",()=>{gearFilter=b.dataset.filter;document.querySelectorAll(".gear-filter").forEach(x=>x.classList.toggle("active",x===b));renderGear();}));
 $("gearSearch").addEventListener("input",renderGear);
 $("gearGrid").addEventListener("click",e=>{const c=e.target.closest("[data-gear-index]");if(c&&currentGearItems[Number(c.dataset.gearIndex)])showGear(currentGearItems[Number(c.dataset.gearIndex)]);});
+chooseGear("boats");
 
 </script></body></html>
