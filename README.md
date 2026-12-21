@@ -4,11 +4,12 @@ Portal independente em português para pesquisar e consultar informações sobre
 
 ## Versão 1
 - Página inicial responsiva com identidade visual do Fisch Hub.
-- Busca global nos catálogos do Fisch HUB, com pesquisa de continuação na Fischipedia.
+- Busca global em todos os catálogos e ferramentas do Fisch HUB, com opções selecionáveis para nomes ambíguos e variantes.
+- A busca prioriza os dados locais; quando não encontra uma correspondência, oferece a pesquisa correspondente na Fischipedia.
 - Catálogos e guias de peixes, varas, iscas, barcos, equipamentos, ilhas, mutações, eventos e outras mecânicas.
-- Assistente de pesquisa conectado à Edge Function `chat-completion` do Supabase, usando a Fischipedia como fonte principal e verificações externas na web, TikTok e YouTube.
+- Assistente de pesquisa conectado à Edge Function `chat-completion` do Supabase. A IA consulta primeiro os resultados locais do Fisch HUB e usa a Fischipedia como fallback quando o conteúdo não está no site.
 - Autenticação Supabase para liberar o assistente.
-- O assistente só apresenta informações como confirmadas quando há evidência coerente nas fontes exigidas; se faltar confirmação, informa a limitação.
+- O assistente recebe as correspondências locais e apresenta opções antes de navegar, evitando abrir automaticamente o primeiro resultado quando há nomes parecidos.
 - Histórico local das pesquisas recentes neste navegador.
 
 ## Integrações preservadas
