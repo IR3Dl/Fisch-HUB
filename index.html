@@ -2807,6 +2807,20 @@ chooseGear("boats");
   "Unbreakable":["Inquebrável","Inquebravel"],
   "Sea King":["Rei do Mar"],
   "Abyssal":["Abissal"],
+  "Quality":["Qualidade"],
+  "Hasty":["Apressado","Rapido"],
+  "Swift":["Veloz"],
+  "Scrapper":["Sucateiro"],
+  "Mutated":["Mutado"],
+  "Wormhole":["Buraco de Minhoca"],
+  "Storming":["Tempestuoso"],
+  "Breezed":["Ventoso"],
+  "Blessed":["Abençoado"],
+  "Ghastly":["Fantasmagorico"],
+  "Noir":["Sombrio"],
+  "Hexed":["Enfeiticado"],
+  "Greedy":["Ganancioso"],
+  "Ferocious":["Feroz"],
   "Scavenger":["Catador"],
   "Blessed Song":["Canção Abençoada","Cancao Abençoada"],
   "Sanctified":["Santificado"],
@@ -2831,7 +2845,7 @@ chooseGear("boats");
  };
  const normalize=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let catalog=[],filter="all",loaded=false;
+ let catalog=[],filter="all",loaded=false,loadedPages=[];
  function distance(a,b){
   if(Math.abs(a.length-b.length)>2)return 99;
   let prev=Array.from({length:b.length+1},(_,i)=>i);
@@ -2910,13 +2924,15 @@ chooseGear("boats");
   catalog=[];
   for(let i=0;i<results.length;i++){
    const result=results[i];if(result.status!=="fulfilled")continue;
+   loadedPages.push(result.value.source.page);
    catalog.push(...parsePage(result.value.data.html,result.value.source.page));
   }
   const seen=new Set();
-  catalog=catalog.filter(x=>{const key=normalize(x.name)+"|"+normalize(x.effect)+"|"+x.category+"|"+normalize(x.relic);if(seen.has(key))return false;seen.add(key);return true;});
+  catalog=catalog.filter(x=>{if(/twisted relic/i.test(x.relic))return false;const key=normalize(x.name)+"|"+normalize(x.effect)+"|"+x.category+"|"+normalize(x.relic);if(seen.has(key))return false;seen.add(key);return true;});
   loaded=true;
   $("enchantSources").innerHTML=sources.map(x=>'<a href="'+wiki+encodeURIComponent(x.url)+'" target="_blank" rel="noopener">'+esc(x.page)+' na Fischipedia ↗</a>').join("");
   render();
+  $("enchantResultsMeta").textContent=catalog.length+" encantamento(s) lidos de "+loadedPages.length+"/"+sources.length+" páginas da Fischipedia.";
  }
  $("enchantSearch").addEventListener("input",render);
  $("enchantFilters").addEventListener("click",e=>{
