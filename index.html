@@ -2240,7 +2240,7 @@ chooseGear("boats");
  const rodPassiveCache=new Map();
  let compareRenderVersion=0;
  async function translateRodPassive(text){
-  const chunks=String(text||"").match(/[\s\\S]{1,3800}/g)||[];
+  const chunks=String(text||"").match(/[\s\S]{1,3800}/g)||[];
   const translated=[];
   for(const chunk of chunks){
    const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt&dt=t&q="+encodeURIComponent(chunk);
