@@ -1694,7 +1694,7 @@ async function searchHubSite(query){
  await Promise.all(tasks);
  if(/worm|wormhole|encant|enchant/.test(n)){
   const localEnchants=options.some(x=>/enchant|encant/.test(hubSearchNormalize(x.category+" "+x.name)));
-  if(!localEnchants)add({type:"wiki",name:"Encantamentos na Fischipedia",category:"Fischipedia · Fonte externa",description:"Não há um catálogo próprio de encantamentos nesta versão do Fisch HUB. Abrir a página de referência.",url:"https://fischipedia.org/wiki/Enchantments"});
+  if(!localEnchants)add({type:"wiki",name:"Encantamentos na Fischipedia",category:"Fischipedia · Fonte externa",description:"Não há um catálogo próprio de encantamentos nesta versão do Fisch HUB. Abrir a página de referência.",aliases:["worm","wormhole","enchant","enchantment","encantamento","encantamentos"],url:"https://fischipedia.org/wiki/Enchantments"});
  }
  const dedup=new Map();
  for(const item of options){const id=[item.type,item.cat||"",hubSearchNormalize(item.name)].join("|");const previous=dedup.get(id);if(!previous||item.score>previous.score)dedup.set(id,item);}
@@ -1787,7 +1787,7 @@ $("askForm").addEventListener("submit",async e=>{
   const siteResults=siteOptions.filter(x=>x.type!=="wiki").slice(0,24).map(x=>({
    title:x.name,category:x.category||"",kind:x.type,
    description:String(x.description||"").slice(0,900),
-   url:x.url||("https://fischipedia.org/wiki/"+(x.type==="gear"?wikiByType.gear[x.cat]||"Fisch_Wiki":wikiByType[x.type]||"Fisch_Wiki"))
+   url:x.url||("https://ir3dl.github.io/Fisch-HUB/#"+(x.type==="fish"||x.type==="location"?"bestiario":x.type==="rod"?"varas":x.type==="gear"?"equipamentos":x.type==="mutation"?"mutacoes":x.type==="page"?x.id:"inicio"))
   }));
   const {data}=await db.auth.getSession();
   const r=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":SUPA_KEY},body:JSON.stringify({task:"research",messages:[...researchConversation,{role:"user",content:q}].slice(-8),siteResults})});
