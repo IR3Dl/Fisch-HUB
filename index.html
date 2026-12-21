@@ -1228,10 +1228,10 @@ async function fetchFullBestiary(){
    let headerRow=-1,headers=[];
    for(let ri=0;ri<Math.min(5,trs.length);ri++){
     const candidate=[...trs[ri].querySelectorAll("th,td")].map(x=>plainCell(x).toLowerCase().replace(/:$/,""));
-    if(candidate.some(x=>/^(name|fish name)$/.test(x))){headerRow=ri;headers=candidate;break;}
+    if(candidate.some(x=>/^(name|fish name|species|fish)$/.test(x))){headerRow=ri;headers=candidate;break;}
    }
    if(headerRow<0)continue;
-   const ni=headers.findIndex(x=>/^(name|fish name)$/.test(x));
+   const ni=headers.findIndex(x=>/^(name|fish name|species|fish)$/.test(x));
    const index=patterns=>headers.findIndex(x=>patterns.test(x));
    const li=index(/^locations?$/),bi=index(/^(bait|preferred bait)$/),pi=index(/preference|condition|weather|season|time/),wi=index(/weight|average kg|average weight|max kg/),di=index(/description/),ai=index(/appearance|image|picture/),ti=index(/catchable tools?|obtainable tools?|tools|method|catch method/),ri=index(/^rarity$/);
    for(const tr of trs.slice(headerRow+1)){
@@ -1337,10 +1337,10 @@ async function fetchLocationBestiary(location){
   let hr=-1,heads=[];
   for(let k=0;k<Math.min(5,trs.length);k++){
    const candidate=[...trs[k].querySelectorAll("th,td")].map(c=>plainCell(c).toLowerCase().replace(/:$/,""));
-   if(candidate.some(x=>/^(fish name|name)$/.test(x))){hr=k;heads=candidate;break;}
+   if(candidate.some(x=>/^(fish name|name|species|fish)$/.test(x))){hr=k;heads=candidate;break;}
   }
   if(hr<0)continue;
-  const ni=heads.findIndex(x=>/^(fish name|name)$/.test(x)),ri=heads.findIndex(x=>/^rarity$/.test(x)),bi=heads.findIndex(x=>/^(bait|preferred bait)$/.test(x)),ai=heads.findIndex(x=>/appearance|image|picture/.test(x)),li=heads.findIndex(x=>/^locations?$/.test(x));
+  const ni=heads.findIndex(x=>/^(fish name|name|species|fish)$/.test(x)),ri=heads.findIndex(x=>/^rarity$/.test(x)),bi=heads.findIndex(x=>/^(bait|preferred bait)$/.test(x)),ai=heads.findIndex(x=>/appearance|image|picture/.test(x)),li=heads.findIndex(x=>/^locations?$/.test(x));
   // Ignore ordinary location tables. Accept tables explicitly inside Bestiary,
   // or unmistakable fish tables carrying a Rarity column.
   if(!insideBestiary&&!(ri>=0&&(bi>=0||/fish name/i.test(heads.join(" ")))) )continue;
