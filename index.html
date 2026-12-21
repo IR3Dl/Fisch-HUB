@@ -1781,8 +1781,9 @@ $("askForm").addEventListener("submit",async e=>{
  if(!currentUser){$("authStatus").textContent="Entre na sua conta para pesquisar.";return}
  const b=$("askButton"),a=$("answer");b.disabled=true;b.textContent="Pesquisando...";
  a.className="answer show";a.textContent="Procurando primeiro em todos os catálogos e ferramentas do Fisch HUB...";
+ let siteOptions=[];
  try{
-  const siteOptions=await searchHubSite(rawQuestion);
+  siteOptions=await searchHubSite(rawQuestion);
   a.replaceChildren();
   if(siteOptions.length)renderHubSearchOptions(a,siteOptions,"Opções encontradas nos catálogos e ferramentas do Fisch HUB");
   const siteResults=siteOptions.filter(x=>x.type!=="wiki").slice(0,24).map(x=>({
@@ -1813,8 +1814,13 @@ $("askForm").addEventListener("submit",async e=>{
    a.appendChild(links);
   }
  }catch(err){
-  if(!a.querySelector(".hub-search-options"))a.textContent=err.message||"Falha na pesquisa.";
-  else{const warning=document.createElement("p");warning.textContent="A busca local encontrou estas opções, mas a resposta detalhada da IA não ficou disponível: "+(err.message||"falha na pesquisa.");a.appendChild(warning);}
+  if(!a.querySelector(".hub-search-options")){
+   a.textContent=err.message||"Falha na pesquisa.";
+   const note=document.createElement("p");note.textContent="Não encontrei uma correspondência local confirmada. Você pode continuar pela fonte de referência:";a.appendChild(note);
+   const link=document.createElement("a");link.href="https://fischipedia.org/wiki/Special:Search?search="+encodeURIComponent(rawQuestion);link.target="_blank";link.rel="noopener noreferrer";link.textContent="Pesquisar na Fischipedia ↗";a.appendChild(link);
+  }else{
+   const warning=document.createElement("p");warning.textContent="A busca local encontrou estas opções, mas a resposta detalhada da IA não ficou disponível: "+(err.message||"falha na pesquisa.");a.appendChild(warning);
+  }
  }finally{b.disabled=false;b.textContent="Pesquisar"}
 });
 db.auth.onAuthStateChange((_e,s)=>{currentUser=s?.user||null;authUI()});
