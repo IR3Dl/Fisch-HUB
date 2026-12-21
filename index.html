@@ -2412,7 +2412,7 @@ async function loadGear(cat){
   if(/^H[234]$/.test(node.tagName)){heading=gearText(node);continue;}
   const rows=[...node.querySelectorAll("tr")];if(rows.length<2)continue;
   let headerRow=-1,heads=[];
-  const isItemHeader=h=>/^(name|item name|bait name|bait type|bait|bobber name|bobber|title name|title|harpoon gun|harpoon|spear name|spear|item)$/i.test(String(h||"").replace(/\s+/g," ").trim());
+  const isItemHeader=h=>/^(name|item name|bait name|bait type|bait|bobber name|bobber|title name|title|boat name|boat|ship name|ship|harpoon gun name|harpoon gun|harpoon|spear name|spear|crab cage name|crab cage|lantern name|lantern|tool name|tool|glider name|glider|boot name|boot|clothing name|clothing|gauntlet name|gauntlet|accessory name|accessory|item)$/i.test(String(h||"").replace(/\s+/g," ").trim());
   for(let ri=0;ri<Math.min(8,rows.length);ri++){const candidate=[...rows[ri].querySelectorAll("th,td")].map(gearText);if(candidate.some(isItemHeader)){headerRow=ri;heads=candidate;break;}}
   if(headerRow<0)continue;const nameCol=heads.findIndex(isItemHeader);
   for(const tr of rows.slice(headerRow+1)){const cells=[...tr.querySelectorAll("th,td")];if(cells.length<=nameCol)continue;const vals=heads.map((_,i)=>gearText(cells[i]));const name=vals[nameCol];if(!name)continue;const key=normalizeSearchText(name);if(!key)continue;
