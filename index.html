@@ -225,17 +225,28 @@ function visibleBestiaryFish(){
  const rank=x=>{const i=RARITY_ORDER.indexOf(x.rarity);return i<0?999:i;};
  return lastFishResults.filter(x=>(x.name+" "+x.location+" "+x.rarity).toLowerCase().includes(filter)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
 }
+function normalizeAdminEventName(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
 async function loadAdminEvents(){
  if(adminEventCache)return adminEventCache;
  $("adminEventList").innerHTML='<div class="admin-event-hint">Consultando todos os Admin Events…</div>';
- const data=await fetchWikiPage("Admin events");
+ const [data,allFish]=await Promise.all([fetchWikiPage("Admin events"),fetchFullBestiary()]);
  const doc=new DOMParser().parseFromString(data.html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
- const nodes=[...root.querySelectorAll("h2,h3,h4,table")].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+ const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
+ const listTable=nodes.find(node=>node.tagName==="TABLE"&&[...node.querySelectorAll("tr")].some(tr=>{const cells=[...tr.querySelectorAll("th,td")].map(plainCell);return cells.some(x=>/^name$/i.test(x))&&cells.some(x=>/^duration$/i.test(x));}));
+ const listedNames=[];
+ if(listTable){
+  const rows=[...listTable.querySelectorAll("tr")];
+  const headerIndex=rows.findIndex(tr=>[...tr.querySelectorAll("th,td")].some(c=>/^name$/i.test(plainCell(c))));
+  const headers=[...rows[headerIndex].querySelectorAll("th,td")].map(plainCell),nameIndex=headers.findIndex(x=>/^name$/i.test(x));
+  for(const tr of rows.slice(headerIndex+1)){const cell=[...tr.querySelectorAll("th,td")][nameIndex];if(cell){const name=plainCell(cell);if(name)listedNames.push(name);}}
+ }
+ const validNames=new Set(listedNames.map(normalizeAdminEventName));
+ const limitedNames=new Set(allFish.filter(f=>f.isLimited||f.rarity==="Limited").map(f=>normalizeAdminEventName(f.name)));
  const events=[];
  for(let i=0;i<nodes.length;i++){
   const h=nodes[i];if(!/^H[234]$/.test(h.tagName))continue;
-  const name=plainCell(h).replace(/\s*\[edit\].*$/i,"").trim();
-  if(!name||/^(overview|admin event list|admin event info|contents|references|notes)$/i.test(name))continue;
+  const name=plainCell(h).replace(/\s*\[edit\].*$/i,"").trim(),key=normalizeAdminEventName(name);
+  if(!name||!validNames.has(key))continue;
   let fish=[],hasFishTable=false;
   for(let j=i+1;j<nodes.length&&!/^H[234]$/.test(nodes[j].tagName);j++){
    const table=nodes[j];if(table.tagName!=="TABLE")continue;
@@ -246,33 +257,42 @@ async function loadAdminEvents(){
     hasFishTable=true;
     const content=trs[k+1]?.querySelectorAll("th,td")[idx];if(!content)continue;
     fish=[...content.querySelectorAll("li")].map(plainCell).filter(Boolean);
-    if(!fish.length)fish=plainCell(content).split(/[,;\n]/).map(x=>x.trim()).filter(x=>x&&!/^(none|fish)$/i.test(x));
+    if(!fish.length)fish=plainCell(content).split(/[,;\n]/).map(x=>x.trim()).filter(x=>x&&!/^(none|fish|n\/a)$/i.test(x));
     break;
    }
    if(hasFishTable)break;
   }
-  fish=[...new Set(fish)].filter(x=>!/^(none|n\/a|unknown)$/i.test(x));
-  if(hasFishTable)events.push({name,fish});
+  if(!hasFishTable)continue;
+  fish=fish.filter(x=>!/^(none|n\/a|unknown)$/i.test(x));
+  const limited=fish.filter(x=>limitedNames.has(normalizeAdminEventName(x)));
+  const permanent=fish.filter(x=>!limitedNames.has(normalizeAdminEventName(x)));
+  events.push({name,fish,limited,permanent});
  }
- adminEventCache=events;
- $("adminEventList").innerHTML=events.length?events.map((e,i)=>'<button class="book-tab admin-event-tab" data-admin-event="'+i+'">'+escapeBookText(e.name)+' <small>'+e.fish.length+'</small></button>').join(""):'<div class="admin-event-hint">Não encontrei a lista de peixes na página de eventos.</div>';
- return events;
+ for(const name of listedNames){if(!events.some(e=>normalizeAdminEventName(e.name)===normalizeAdminEventName(name)))events.push({name,fish:[],limited:[],permanent:[]});}
+ adminEventCache=events;renderAdminEventMenu();return events;
+}
+function renderAdminEventMenu(){
+ const events=adminEventCache||[],limitedMode=fishMode==="limited";
+ const visible=events.filter(e=>limitedMode?e.limited.length>0:(e.permanent.length>0||!e.fish.length));
+ $("adminEventList").innerHTML=visible.length?visible.map(e=>{const i=events.indexOf(e),count=limitedMode?e.limited.length:e.permanent.length;return '<button class="book-tab admin-event-tab" data-admin-event="'+i+'">'+escapeBookText(e.name)+' <small>'+count+'</small></button>';}).join(""):'<div class="admin-event-hint">'+(limitedMode?'Nenhum peixe limitado de Admin Abuse foi encontrado.':'Nenhum Admin Event encontrado.')+'</div>';
 }
 function showAdminEvent(event){
- selectedAdminEvent=event.name;adminEventFish=event.fish.map(name=>({name,location:"Admin Events",rarity:"Admin Event",bait:"Ver ficha individual",conditions:"Disponível durante "+event.name,weight:"Consultar ficha individual",description:"Peixe listado no evento "+event.name+".",catchTools:""}));
+ selectedAdminEvent=event.name;
+ const names=fishMode==="limited"?event.limited:event.permanent;
+ adminEventFish=names.map(name=>({name,location:"Admin Events",rarity:fishMode==="limited"?"Limited":"Admin Event",bait:"Ver ficha individual",conditions:"Disponível durante "+event.name,weight:"Consultar ficha individual",description:"Peixe listado no evento "+event.name+".",catchTools:""}));
  $("bookTitle").textContent="Admin Abuse · "+event.name;
- $("bookSubtitle").textContent="Peixes que podem aparecer neste evento. Um mesmo peixe pode aparecer em vários Admin Events.";
- $("bookCount").textContent=adminEventFish.length+" entradas neste evento";
- $("bookCompletion").textContent="Lista por evento";
- $("fishGrid").innerHTML=adminEventFish.map((f,i)=>'<button class="fish-card admin-fish-card" data-admin-fish-index="'+i+'"><span class="fish-unknown">⚡</span><strong>'+escapeBookText(f.name)+'</strong><small class="rarity">Admin Event</small></button>').join("");
+ $("bookSubtitle").textContent=fishMode==="limited"?"Peixes limitados deste Admin Event.":"Peixes não limitados que podem aparecer neste evento.";
+ $("bookCount").textContent=adminEventFish.length+" entradas nesta categoria";
+ $("bookCompletion").textContent=fishMode==="limited"?"Admin Abuse · Limitados":"Admin Abuse";
+ $("fishGrid").innerHTML=adminEventFish.length?adminEventFish.map((f,i)=>'<button class="fish-card admin-fish-card" data-admin-fish-index="'+i+'"><span class="fish-unknown">⚡</span><strong>'+escapeBookText(f.name)+'</strong><small class="rarity">'+escapeBookText(f.rarity)+'</small></button>').join(""):'<div class="book-loading">Nenhum peixe desta categoria neste evento.</div>';
  $("fishDetail").hidden=true;
 }
 async function openAdminAbuse(){
  $("bookTitle").textContent="Admin Abuse";
- $("bookSubtitle").textContent="Escolha um evento para ver os peixes disponíveis nele.";
- $("fishGrid").innerHTML='<div class="book-loading">Carregando a lista completa de Admin Events…</div>';
+ $("bookSubtitle").textContent=fishMode==="limited"?"Eventos com peixes limitados.":"Todos os Admin Events, exceto os peixes limitados.";
+ $("fishGrid").innerHTML='<div class="book-loading">Carregando a lista oficial de Admin Events…</div>';
  document.querySelectorAll(".book-tab[data-location]").forEach(b=>b.classList.remove("active"));
- try{const events=await loadAdminEvents();$("fishGrid").innerHTML=events.length?'<div class="book-loading">Escolha um evento na lista Admin Abuse à esquerda.</div>':'<div class="book-loading">Nenhum evento foi encontrado.</div>';$("bookCount").textContent=events.length+" eventos";$("bookCompletion").textContent="Admin Abuse";}
+ try{const events=await loadAdminEvents();renderAdminEventMenu();$("fishGrid").innerHTML='<div class="book-loading">Escolha um evento na lista Admin Abuse à esquerda.</div>';$("bookCount").textContent=events.length+" eventos na lista oficial";$("bookCompletion").textContent=fishMode==="limited"?"Admin Abuse · Limitados":"Admin Abuse";}
  catch(e){$("fishGrid").innerHTML='<div class="book-loading">'+escapeBookText(e.message)+'</div>';}
  $("fishDetail").hidden=true;
 }
@@ -456,7 +476,7 @@ $("bookSide").addEventListener("click",e=>{
  const toggle=e.target.closest("[data-toggle]");if(toggle){const g=$(toggle.dataset.toggle);g.classList.toggle("open");const ch=toggle.querySelector(".chev");if(ch)ch.textContent=g.classList.contains("open")?"−":"＋";}
 });
 $("recentIslands").addEventListener("click",e=>{const b=e.target.closest("[data-location]");if(b)setBestiaryLocation(b.dataset.location)});
-document.querySelectorAll(".fish-mode").forEach(b=>b.addEventListener("click",()=>{fishMode=b.dataset.mode;document.querySelectorAll(".fish-mode").forEach(x=>x.classList.toggle("active",x===b));setBestiaryLocation(selectedBestiary)}));
+document.querySelectorAll(".fish-mode").forEach(b=>b.addEventListener("click",()=>{fishMode=b.dataset.mode;document.querySelectorAll(".fish-mode").forEach(x=>x.classList.toggle("active",x===b));if(selectedAdminEvent&&adminEventCache){renderAdminEventMenu();const ev=adminEventCache.find(x=>x.name===selectedAdminEvent);if(ev)showAdminEvent(ev);else openAdminAbuse();}else if(document.querySelector("[data-admin-root].active"))openAdminAbuse();else setBestiaryLocation(selectedBestiary)}));
 $("fishFilter").addEventListener("input",renderBestiaryFish);
 $("fishGrid").addEventListener("click",e=>{
  const adminCard=e.target.closest("[data-admin-fish-index]");if(adminCard){const f=adminEventFish[Number(adminCard.dataset.adminFishIndex)];if(f)showAdminFishDetail(f,adminCard);return;}
