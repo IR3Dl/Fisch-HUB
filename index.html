@@ -236,22 +236,23 @@ async function loadAdminEvents(){
   const h=nodes[i];if(!/^H[234]$/.test(h.tagName))continue;
   const name=plainCell(h).replace(/\s*\[edit\].*$/i,"").trim();
   if(!name||/^(overview|admin event list|admin event info|contents|references|notes)$/i.test(name))continue;
-  let fish=[];
+  let fish=[],hasFishTable=false;
   for(let j=i+1;j<nodes.length&&!/^H[234]$/.test(nodes[j].tagName);j++){
    const table=nodes[j];if(table.tagName!=="TABLE")continue;
    const trs=[...table.querySelectorAll("tr")];
    for(let k=0;k<trs.length;k++){
     const cells=[...trs[k].querySelectorAll("th,td")],idx=cells.findIndex(c=>/^fish$/i.test(plainCell(c)));
     if(idx<0)continue;
+    hasFishTable=true;
     const content=trs[k+1]?.querySelectorAll("th,td")[idx];if(!content)continue;
     fish=[...content.querySelectorAll("li")].map(plainCell).filter(Boolean);
     if(!fish.length)fish=plainCell(content).split(/[,;\n]/).map(x=>x.trim()).filter(x=>x&&!/^(none|fish)$/i.test(x));
     break;
    }
-   if(fish.length)break;
+   if(hasFishTable)break;
   }
   fish=[...new Set(fish)].filter(x=>!/^(none|n\/a|unknown)$/i.test(x));
-  if(fish.length)events.push({name,fish});
+  if(hasFishTable)events.push({name,fish});
  }
  adminEventCache=events;
  $("adminEventList").innerHTML=events.length?events.map((e,i)=>'<button class="book-tab admin-event-tab" data-admin-event="'+i+'">'+escapeBookText(e.name)+' <small>'+e.fish.length+'</small></button>').join(""):'<div class="admin-event-hint">Não encontrei a lista de peixes na página de eventos.</div>';
