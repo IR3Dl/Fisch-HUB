@@ -510,7 +510,7 @@ async function resolveCatchTools(f){
    }
    if(method)break;
   }
-  const txt=(doc.body?.textContent||"").replace(/\\s+/g," ");
+  const txt=(doc.body?.textContent||"").replace(/\s+/g," ");
   const crabOnly=/only (?:be )?caught with crab cages|only obtainable (?:with|from) crab cages|crab cage exclusive/i.test(txt);
   const rodOnly=/only (?:be )?caught with fishing rods|only obtainable (?:with|from) fishing rods/i.test(txt);
   const cageMention=/crab cage/i.test(method),rodMention=/fishing rods?/i.test(method);
@@ -577,11 +577,11 @@ db.auth.onAuthStateChange((_e,s)=>{currentUser=s?.user||null;authUI()});
 let rodCache=null,rodMode="permanent",selectedRod=null;
 const ROD_WIKI=BESTIARY_WIKI+"/wiki/fishing-rods/";
 const rodEsc=escapeBookText;
-function normRod(s){return String(s||"").replace(/\\s+/g," ").trim();}
-function rodCellText(el){return normRod(el?.textContent||"").replace(/\\[edit\\]/gi,"");}
+function normRod(s){return String(s||"").replace(/\s+/g," ").trim();}
+function rodCellText(el){return normRod(el?.textContent||"").replace(/\[edit\]/gi,"");}
 async function fetchRodCatalog(){
  if(rodCache)return rodCache;
- const data=await fetchWikiPage("Fishing rods"),html=typeof data?.parse?.text==="string"?data.parse.text:data?.parse?.text?.["*"];if(!html)throw Error(data?.error?.info||"A Wiki não entregou a lista de varas.");
+ const data=await fetchWikiPage("Fishing rods"),html=data.html||(typeof data?.parse?.text==="string"?data.parse.text:data?.parse?.text?.["*"]);if(!html)throw Error(data?.error?.info||"A Wiki não entregou a lista de varas.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
  let eventMode=false,heading="Catálogo geral";const rods=[],seen=new Set();
  const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
@@ -590,7 +590,7 @@ async function fetchRodCatalog(){
    const h=rodCellText(node).toLowerCase();
    if(h.includes("list of event rods"))eventMode=true;
    if(h.includes("list of fishing rods"))eventMode=false;
-   heading=rodCellText(node).replace(/\\[edit\\]/gi,"")||heading;
+   heading=rodCellText(node).replace(/\[edit\]/gi,"")||heading;
    continue;
   }
   const trs=[...node.querySelectorAll("tr")];if(trs.length<2)continue;
@@ -599,7 +599,7 @@ async function fetchRodCatalog(){
   const rowMap={};
   for(const tr of trs.slice(1)){
    const cells=[...tr.querySelectorAll("th,td")];if(cells.length<2)continue;
-   const label=rodCellText(cells[0]).toLowerCase().replace(/\\s+/g," ");
+   const label=rodCellText(cells[0]).toLowerCase().replace(/\s+/g," ");
    if(label)rowMap[label]=cells;
   }
   for(let col=1;col<header.length;col++){
@@ -710,7 +710,7 @@ setBestiaryLocation("All");initRodCatalog();sync();
 const GEAR_PAGES={boats:"Boats",baits:"Baits",bobbers:"Bobbers",titles:"Titles",harpoons:"Harpoon guns",crabcages:"Tools"};
 const GEAR_META={boats:["Barcos","🚤"],baits:["Iscas","🪱"],bobbers:["Boias / Bobbers","🟠"],titles:["Títulos","🏷️"],harpoons:["Arpões","🔱"],crabcages:["Caixas de caranguejo","🦀"]};
 let gearCache={},gearCategory="boats",gearFilter="all",selectedGear=null,currentGearItems=[];
-const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.textContent||"").replace(/\\s+/g," ").replace(/\\[edit\\]/gi,"").trim();
+const gearSafe=v=>escapeBookText(String(v??"")),gearText=e=>String(e?.textContent||"").replace(/\s+/g," ").replace(/\[edit\]/gi,"").trim();
 const gearUrl=p=>BESTIARY_WIKI+"/wiki/"+p.toLowerCase().replace(/ /g,"-")+"/";
 function isLimited(t){return /limited|event|seasonal|exclusive|code|fischmas|halloween|valentine|unavailable|past event/i.test(t);}
 function imgFrom(c){const i=c?.querySelector("img");let u=i?.getAttribute("data-src")||i?.getAttribute("src")||"";if(u.startsWith("//"))u="https:"+u;else if(u.startsWith("/"))u=BESTIARY_WIKI+u;return u;}
