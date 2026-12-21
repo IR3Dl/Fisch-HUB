@@ -1529,7 +1529,7 @@ async function fetchFishEntryByTitle(query){
   const cells=[...row.querySelectorAll("th,td")];
   if(cells.length<2)continue;
   const key=plainCell(cells[0]).toLowerCase().replace(/:$/,"").trim();
-  const value=plainCell(cells.slice(1).map(plainCell).join(" · "));
+  const value=cells.slice(1).map(plainCell).join(" · ");
   if(!key||!value)continue;
   if(/rarity/.test(key))fields.rarity=value;
   else if(/^(location|locations|area|areas)$/.test(key))fields.location=value;
@@ -1677,7 +1677,9 @@ async function executeBestiarySearch(query){
   try{
    const wikiFish=await fetchFishEntryByTitle(q);
    if(wikiFish){
-    if(!bestiaryCache)bestiaryCache=[];
+    if(!bestiaryCache){
+     try{bestiaryCache=await fetchFullBestiary();}catch{bestiaryCache=[];}
+    }
     const key=normalizeSearchText(wikiFish.name);
     if(!bestiaryCache.some(x=>normalizeSearchText(x.name)===key))bestiaryCache.push(wikiFish);
     await openBestiarySearchResult(wikiFish.name);
