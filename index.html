@@ -1551,20 +1551,90 @@ async function openBestiarySearchResult(query){
 async function executeBestiarySearch(query){
  const q=String(query||"").trim();if(!q)return;
  $("searchSuggestion").hidden=true;
- $("fishFilter").value="";
+ $("globalSearch").value=q;
+ const normalized=normalizeSearchText(q);
+ const openView=id=>document.querySelector('[data-hub-view="'+id+'"]')?.click();
+ const exact=(items)=>items.find(x=>normalizeSearchText(x.name)===normalized);
+ const fuzzy=(items)=>bestSearchMatch(q,items.map(x=>x.name));
+ const routeRod=async rod=>{
+  openView("varas");
+  rodMode=rod.levelInfo?"level":rod.limited?"limited":"permanent";
+  document.querySelectorAll(".rod-tab").forEach(b=>b.classList.toggle("active",b.dataset.rodTab===rodMode));
+  $("rodSearch").value=rod.name;renderRodCatalog();
+  const index=(window.currentRodItems||[]).findIndex(x=>x.name===rod.name);
+  const card=$("rodGrid").querySelector('[data-rod-index="'+index+'"]');
+  if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}
+ };
+ const routeGear=async(cat,item)=>{
+  openView("equipamentos");
+  await chooseGear(cat);
+  gearFilter="all";document.querySelectorAll(".gear-filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));
+  $("gearSearch").value=item.name;renderGear();
+  const index=currentGearItems.findIndex(x=>x.name===item.name);
+  const card=$("gearGrid").querySelector('[data-gear-index="'+index+'"]');
+  if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.click();}
+ };
  try{
+  // Pesquisa primeiro nos catálogos que já existem no Fisch HUB, não apenas no Bestiário.
+  const rods=await fetchRodCatalog();
+  const rod=exact(rods);
+  if(rod){await routeRod(rod);return;}
+  const gearTabs=[...document.querySelectorAll(".gear-tab[data-gear]")];
+  const gearCatalogs=[];
+  for(const tab of gearTabs){
+   const cat=tab.dataset.gear;
+   try{
+    const items=await loadGear(cat);
+    gearCatalogs.push({cat,items});
+   }catch(error){console.warn("Busca global: categoria não carregada",cat,error);}
+  }
+  for(const catalog of gearCatalogs){
+   const item=exact(catalog.items);
+   if(item){await routeGear(catalog.cat,item);return;}
+  }
+  const mutationCards=[...document.querySelectorAll("#extraMutationList .mutation-entry")];
+  const mutations=mutationCards.map(card=>({name:card.querySelector("h4")?.textContent?.trim()||"",card})).filter(x=>x.name);
+  const mutation=exact(mutations);
+  if(mutation){
+   openView("mutacoes");
+   $("extraMutationSearch").value=mutation.name;
+   $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
+   $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
+   return;
+  }
   const all=await fetchFullBestiary();
   const locations=[...document.querySelectorAll("#bookSide [data-location]")].map(b=>b.dataset.location).filter(x=>x!=="All"&&x!=="Regionless"&&x!=="Limited");
-  const exactLocation=locations.find(x=>normalizeSearchText(x)===normalizeSearchText(q));
-  const exactFish=all.find(f=>normalizeSearchText(f.name)===normalizeSearchText(q));
-  if(exactLocation||exactFish){await openBestiarySearchResult(q);return;}
-  const loc=bestSearchMatch(q,locations),fish=bestSearchMatch(q,all.map(f=>f.name));
-  const suggestion=loc&&fish?(editDistance(normalizeSearchText(q),normalizeSearchText(loc.value))<=editDistance(normalizeSearchText(q),normalizeSearchText(fish.value))?loc:fish):(loc||fish);
-  if(suggestion){showSearchSuggestion(suggestion.value,suggestion.value);return;}
-  $("bestiaryBook").hidden=false;$("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
-  showWikiSearchFallback(q,"Não encontrei “"+q+"” nos dados locais do Fisch HUB. Você pode continuar a pesquisa diretamente na Fisch Wiki.");
+  const exactLocation=locations.find(x=>normalizeSearchText(x)===normalized);
+  const fish=exact(all);
+  if(exactLocation||fish){await openBestiarySearchResult(q);return;}
+  // Se não houver correspondência exata, comparar nomes de todas as categorias.
+  const candidates=[
+   ...rods.map(x=>({name:x.name,type:"rod",item:x})),
+   ...gearCatalogs.flatMap(c=>c.items.map(x=>({name:x.name,type:"gear",item:x,cat:c.cat}))),
+   ...mutations.map(x=>({name:x.name,type:"mutation",item:x})),
+   ...all.map(x=>({name:x.name,type:"fish",item:x})),
+   ...locations.map(x=>({name:x,type:"location",item:x}))
+  ];
+  const match=bestSearchMatch(q,candidates.map(x=>x.name));
+  if(match){
+   const candidate=candidates.find(x=>x.name===match.value);
+   if(candidate.type==="rod"){await routeRod(candidate.item);return;}
+   if(candidate.type==="gear"){await routeGear(candidate.cat,candidate.item);return;}
+   if(candidate.type==="mutation"){
+    openView("mutacoes");
+    $("extraMutationSearch").value=candidate.name;
+    $("extraMutationSearch").dispatchEvent(new Event("input",{bubbles:true}));
+    $("extraMutationList").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+   }
+   if(candidate.type==="fish"||candidate.type==="location"){await openBestiarySearchResult(candidate.name);return;}
+  }
+  $("bestiaryBook").hidden=false;
+  $("bestiaryBook").scrollIntoView({behavior:"smooth",block:"start"});
+  showWikiSearchFallback(q,"Não encontrei “"+q+"” nos catálogos locais do Fisch HUB. Você pode continuar a pesquisa pelo mesmo nome na Fisch Wiki.");
  }catch(error){
-  showWikiSearchFallback(q,"Não consegui consultar os dados locais do Fisch HUB agora. Você ainda pode pesquisar esse nome diretamente na Fisch Wiki.");
+  console.error("Falha na busca global do Fisch HUB",error);
+  showWikiSearchFallback(q,"Não consegui consultar todos os catálogos locais agora. Sua pesquisa original foi preservada para continuar na Fisch Wiki.");
  }
 }
 $("wikiSearch").addEventListener("submit",e=>{e.preventDefault();executeBestiarySearch($("globalSearch").value);});
