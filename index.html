@@ -144,6 +144,50 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 .seabed-stone:nth-of-type(6){left:34%;width:22px}.seabed-stone:nth-of-type(7){left:52%;width:38px}.seabed-stone:nth-of-type(8){left:67%;width:18px}
 @media(max-width:720px){.ocean-life{inset:110px 0 0;opacity:.38}.seabed{height:92px}.seaweed{transform:scale(.72);bottom:27px}}
 @media(prefers-reduced-motion:reduce){.ocean-fish,.seaweed{animation:none}.ocean-fish{display:none}}
+
+/* Aquário vivo do Fisch Hub */
+.ocean-life{position:fixed;inset:64px 0 0;z-index:0;pointer-events:none;overflow:hidden;opacity:.72}
+.sea-creature{position:absolute;display:block;will-change:transform;filter:drop-shadow(0 5px 8px #001a1740)}
+.sea-creature svg{display:block;width:100%;height:auto;overflow:visible}
+.school{position:absolute;left:-32vw;display:flex;align-items:center;gap:clamp(5px,1vw,14px);animation:school-cross var(--speed,38s) linear infinite;animation-delay:var(--delay,0s)}
+.school svg{width:clamp(16px,2.3vw,30px);fill:#79c9b4;opacity:.4;animation:fish-bob 2.8s ease-in-out infinite alternate}
+.school svg:nth-child(2n){width:clamp(12px,1.7vw,23px);opacity:.32;animation-delay:-1s}
+.school svg:nth-child(3n){animation-delay:-2s}
+@keyframes school-cross{from{transform:translateX(0)}to{transform:translateX(145vw)}}
+@keyframes fish-bob{from{translate:0 -4px}to{translate:0 5px}}
+.jelly{width:clamp(28px,4vw,55px);animation:jelly-drift var(--speed,24s) ease-in-out infinite;animation-delay:var(--delay,0s);opacity:.52}
+.jelly svg{overflow:visible}
+@keyframes jelly-drift{0%{transform:translate(0,110vh)}45%{transform:translate(8vw,35vh)}100%{transform:translate(-5vw,-30vh)}}
+.whale{width:clamp(130px,22vw,290px);top:20%;left:-35vw;opacity:.23;animation:whale-cruise 62s linear infinite;animation-delay:-19s}
+@keyframes whale-cruise{0%{transform:translateX(0) scaleX(1)}47%{transform:translateX(105vw) scaleX(1)}50%{transform:translateX(105vw) scaleX(-1)}100%{transform:translateX(220vw) scaleX(-1)}}
+.shark{width:clamp(75px,11vw,145px);top:56%;left:-22vw;opacity:.36;animation:shark-cruise 34s linear infinite;animation-delay:-11s}
+@keyframes shark-cruise{0%{transform:translateX(0) scaleX(1)}48%{transform:translateX(110vw) scaleX(1)}50%{transform:translateX(110vw) scaleX(-1)}100%{transform:translateX(220vw) scaleX(-1)}}
+.prey{width:clamp(19px,2.5vw,34px);top:59%;left:-25vw;opacity:.48;animation:prey-run 34s linear infinite;animation-delay:-11.4s}
+@keyframes prey-run{0%{transform:translateX(0)}48%{transform:translateX(108vw)}100%{transform:translateX(218vw)}}
+.big-fish{width:clamp(58px,8vw,105px);top:34%;left:-15vw;opacity:.32;animation:big-fish-run 47s linear infinite;animation-delay:-28s}
+@keyframes big-fish-run{0%{transform:translateX(0) scaleX(1)}49%{transform:translateX(115vw) scaleX(1)}51%{transform:translateX(115vw) scaleX(-1)}100%{transform:translateX(230vw) scaleX(-1)}}
+.deep-jelly{width:clamp(25px,3vw,44px);left:78%;animation-delay:-13s;animation-duration:29s}
+.seabed{position:relative;width:100vw;height:145px;margin:4px 0 0;margin-left:calc((100% - 100vw)/2);overflow:hidden;isolation:isolate;background:linear-gradient(180deg,transparent 0%,#163a32 22%,#8a7047 24%,#c5a66b 48%,#80633f 100%);border-top:1px solid #5d9982}
+.seabed:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 12% 65%,#e4cc8b88 0 2px,transparent 3px),radial-gradient(ellipse at 28% 78%,#f2d99b99 0 3px,transparent 4px),radial-gradient(ellipse at 62% 60%,#e8ce8b88 0 2px,transparent 3px),radial-gradient(ellipse at 86% 80%,#f2d99b88 0 3px,transparent 4px);background-size:95px 55px,130px 60px,115px 48px,150px 70px;opacity:.8}
+.seaweed{position:absolute;bottom:37px;width:42px;height:88px;transform-origin:bottom center;animation:weed-sway 4.5s ease-in-out infinite alternate}
+.seaweed:before,.seaweed:after{content:"";position:absolute;bottom:0;width:11px;height:80px;border-radius:100% 0 100% 0;background:linear-gradient(90deg,#285f43,#5d9b5b);transform:rotate(-19deg)}
+.seaweed:after{left:16px;height:66px;transform:rotate(20deg);background:linear-gradient(90deg,#39774a,#83a95b)}
+.seaweed:nth-child(1){left:5%;animation-delay:-1s}.seaweed:nth-child(2){left:18%;transform:scale(.7);animation-delay:-2s}.seaweed:nth-child(3){left:76%;transform:scale(1.1);animation-delay:-.5s}.seaweed:nth-child(4){left:91%;transform:scale(.8);animation-delay:-3s}
+@keyframes weed-sway{from{rotate:-5deg}to{rotate:7deg}}
+.coral{position:absolute;bottom:27px;width:64px;height:82px;fill:#d77c68;filter:drop-shadow(0 3px 2px #513a2c55)}
+.coral.coral-two{left:43%;width:48px;height:64px;fill:#d7a05d}
+.coral.coral-one{left:11%}.coral.coral-three{left:83%;width:72px;fill:#bb7182}
+.seabed-stone{position:absolute;bottom:13px;width:30px;height:13px;border-radius:50%;background:linear-gradient(#a7a18a,#5e6755);box-shadow:inset 0 3px 4px #ffffff33}
+.seabed-stone:nth-of-type(6){left:34%;width:22px}.seabed-stone:nth-of-type(7){left:52%;width:38px}.seabed-stone:nth-of-type(8){left:67%;width:18px}
+.bottom-critter{position:absolute;bottom:10px;width:39px;height:30px;animation:crab-walk 19s linear infinite}
+.bottom-critter svg{width:100%;height:100%;overflow:visible}
+.bottom-critter.crab-a{left:-55px;animation-delay:-4s}.bottom-critter.crab-b{left:-55px;bottom:17px;transform:scale(.75);animation-delay:-13s}
+@keyframes crab-walk{0%{translate:0 0}48%{translate:55vw -3px}50%{translate:55vw -3px;scale:-1 1}100%{translate:112vw 0;scale:-1 1}}
+.hermit{position:absolute;bottom:9px;left:30%;width:36px;height:26px;animation:hermit-walk 27s linear infinite;animation-delay:-9s}
+.hermit svg{width:100%;height:100%}
+@keyframes hermit-walk{from{translate:-50vw 0}to{translate:120vw 0}}
+@media(max-width:720px){.ocean-life{inset:110px 0 0;opacity:.48}.seabed{height:112px}.seaweed{transform:scale(.72);bottom:27px}.coral{transform:scale(.72);transform-origin:bottom}.school{gap:4px}}
+@media(prefers-reduced-motion:reduce){.ocean-life *,.seabed *{animation:none!important}.ocean-life{opacity:.12}.school,.jelly,.whale,.shark,.prey,.big-fish,.deep-jelly{display:none}}
 </style>
 </head>
 <body><div class="ocean-life" aria-hidden="true">
@@ -214,7 +258,12 @@ header .audio-control:hover,header .audio-control.is-playing{background:#2a5146;
 <div class="paper ask"><h3>Pergunte sobre Fisch</h3><p>A IA consulta a Fisch Wiki antes de responder. Se não encontrar um dado, vai avisar em vez de inventar.</p><form id="askForm"><textarea id="question" maxlength="3000" placeholder="Ex.: Qual é a melhor vara disponível no nível 30?"></textarea><div class="askrow"><span class="small">Fonte permitida: fisch.wiki</span><button class="btn" id="askButton">Pesquisar</button></div></form><div class="answer" id="answer" aria-live="polite"></div></div>
 <aside class="paper auth"><h3>Sua conta</h3><p>Entre para usar a pesquisa com IA.</p><input id="email" type="email" placeholder="E-mail"><input id="password" type="password" placeholder="Senha"><button class="btn" id="loginBtn">Entrar</button><button class="btn" id="signupBtn" style="background:#e9f5f2;color:#176e68">Criar conta</button><button class="btn" id="logoutBtn" hidden>Sair</button><div class="status" id="authStatus">A Wiki pode ser consultada sem login.</div></aside>
 </div></section>
-</main><div class="seabed" aria-hidden="true"><span class="seaweed"></span><span class="seaweed"></span><span class="seaweed"></span><span class="seaweed"></span><i class="seabed-stone"></i><i class="seabed-stone"></i><i class="seabed-stone"></i></div><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fisch.wiki/" target="_blank" rel="noopener">Fisch Wiki ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
+</main><div class="seabed" aria-hidden="true">
+<span class="seaweed"></span><span class="seaweed"></span><span class="seaweed"></span><span class="seaweed"></span>
+<span class="coral coral-one"><svg viewBox="0 0 90 100" aria-hidden="true"><path d="M43 100V55L20 28M43 68 61 37M20 28 12 9M20 28 4 25M61 37 73 15M61 37 84 35M43 55 37 19" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg></span><span class="coral coral-two"><svg viewBox="0 0 90 100" aria-hidden="true"><path d="M43 100V55L20 28M43 68 61 37M20 28 12 9M20 28 4 25M61 37 73 15M61 37 84 35M43 55 37 19" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg></span><span class="coral coral-three"><svg viewBox="0 0 90 100" aria-hidden="true"><path d="M43 100V55L20 28M43 68 61 37M20 28 12 9M20 28 4 25M61 37 73 15M61 37 84 35M43 55 37 19" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg></span>
+<i class="seabed-stone"></i><i class="seabed-stone"></i><i class="seabed-stone"></i>
+<div class="bottom-critter crab-a"><svg viewBox="0 0 90 60" aria-hidden="true"><g fill="none" stroke="#d87550" stroke-width="5" stroke-linecap="round"><path d="M27 35 12 49M38 39 31 55M52 39 60 55M63 34 79 48M23 28 8 18M67 28 82 17"/></g><ellipse cx="45" cy="34" rx="25" ry="17" fill="#d87550"/><path d="M29 20 23 8l10 5M61 20 67 8l-10 5" fill="none" stroke="#d87550" stroke-width="5"/><circle cx="34" cy="18" r="4" fill="#f8e8c7"/><circle cx="57" cy="18" r="4" fill="#f8e8c7"/></svg></div><div class="bottom-critter crab-b"><svg viewBox="0 0 90 60" aria-hidden="true"><g fill="none" stroke="#d87550" stroke-width="5" stroke-linecap="round"><path d="M27 35 12 49M38 39 31 55M52 39 60 55M63 34 79 48M23 28 8 18M67 28 82 17"/></g><ellipse cx="45" cy="34" rx="25" ry="17" fill="#d87550"/><path d="M29 20 23 8l10 5M61 20 67 8l-10 5" fill="none" stroke="#d87550" stroke-width="5"/><circle cx="34" cy="18" r="4" fill="#f8e8c7"/><circle cx="57" cy="18" r="4" fill="#f8e8c7"/></svg></div><div class="hermit"><svg viewBox="0 0 90 60" aria-hidden="true"><path d="M15 38q-5-22 18-27 30-6 33 18 1 17-21 19-21 2-30-10z" fill="#b97850" stroke="#f0c28a" stroke-width="3"/><path d="M44 42q12-19 31-8l7 12-21 6z" fill="#d6a36b"/><path d="M51 48 45 58M69 48l5 9M73 39l10-7M49 37l-9-7" stroke="#d6a36b" stroke-width="4" stroke-linecap="round"/><circle cx="69" cy="31" r="3" fill="#152c27"/></svg></div>
+</div><footer><span>Fisch Hub • Projeto independente de fãs</span><a href="https://fisch.wiki/" target="_blank" rel="noopener">Fisch Wiki ↗</a><small class="site-credit">Criado por <strong>ReD</strong></small></footer>
 </div>
 <script>
 
