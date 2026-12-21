@@ -726,7 +726,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="head"><h2>Arsenal de Varas</h2><p>Escolha seu equipamento e prepare a próxima pescaria.</p></div>
 <div class="rod-book paper">
  <div class="rod-intro"><div><span class="rod-kicker">⚓ GUIA DE EQUIPAMENTOS</span><h3>O cais das varas</h3><p>Um catálogo pesquisável com atributos, habilidades e instruções para desbloquear cada vara.</p></div><div class="rod-boat" aria-hidden="true">⛵</div></div>
- <div class="rod-toolbar"><div class="rod-tabs"><button class="rod-tab active" data-rod-tab="permanent">♾️ Permanentes</button><button class="rod-tab" data-rod-tab="limited">⏳ Limitadas / eventos</button></div><span class="rod-total" id="rodTotal">Preparando o catálogo…</span></div>
+ <div class="rod-toolbar"><div class="rod-tabs"><button class="rod-tab active" data-rod-tab="permanent">♾️ Permanentes</button><button class="rod-tab" data-rod-tab="limited">⏳ Limitadas / eventos</button><button class="rod-tab" data-rod-tab="level">🎚️ Por nível</button></div><span class="rod-total" id="rodTotal">Preparando o catálogo…</span></div>
  <input class="rod-search" id="rodSearch" type="search" placeholder="Pesquisar pelo nome da vara..." aria-label="Pesquisar vara">
  <div class="rod-layout"><div class="rod-grid" id="rodGrid"><div class="rod-loading">⚓ Carregando as varas da Fisch Wiki…</div></div><aside class="rod-detail" id="rodDetail"><div class="rod-detail-empty"><span>🎣</span><b>Escolha uma vara</b><small>Os atributos, a passiva e como obtê-la aparecerão aqui.</small></div></aside></div>
  <p class="rod-footnote">Dados consultados na página Fishing Rods da Fisch Wiki. A página aparece atualizada em 09/11/2026; varas lançadas depois dessa data podem ainda não constar. Novidades recentes ficam na seção Nova atualização. Dados ausentes serão marcados como não especificados.</p>
@@ -1492,22 +1492,26 @@ async function fetchRodCatalog(){
   rod.limited=false;rod.location=fix.location;rod.price=fix.price;rod.requirements=fix.requirements;
   if(fix.ability)rod.ability=fix.ability;
  }
- // Correções individuais: Simon foi removido; Lullaby e Maelstrom não podem mais ser obtidas.
- for(const rod of rods){if(["lullaby","maelstrom","maelstrom rod","maelstorm","maelstorm rod"].includes(rod.name.toLowerCase()))rod.limited=true;}
+ // Requisito de nível é uma classificação própria, separada de permanente/limitada.
+ for(const rod of rods){
+  if(["lullaby","maelstrom","maelstrom rod","maelstorm","maelstorm rod"].includes(rod.name.toLowerCase()))rod.limited=true;
+  const levelText=[rod.requirements,rod.price,rod.location].join(" ");
+  rod.levelInfo=(levelText.match(/(?:player\s*)?(?:level|lvl|nível|nivel)\s*(?:[:#-]\s*)?(\d{1,5})/i)||[])[1]||"";
+ }
  if(!rods.length)throw Error("Não consegui reconhecer as tabelas de varas. Consulte o catálogo oficial.");
  rodCache=rods.sort((a,b)=>a.name.localeCompare(b.name));return rodCache;
 }
 function renderRodCatalog(){
  const q=$("rodSearch").value.trim().toLowerCase();
- const items=(rodCache||[]).filter(r=>r.limited===(rodMode==="limited")&&(r.name+" "+r.location).toLowerCase().includes(q));
- $("rodTotal").textContent=items.length+" varas nesta categoria";
- $("rodGrid").innerHTML=items.length?items.map((r,i)=>'<button class="rod-card '+(selectedRod?.name===r.name?'active':'')+'" data-rod-index="'+i+'">'+(r.image?'<img loading="lazy" src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'" onerror="this.style.display=\'none\'">':'<span class="rod-icon">🎣</span>')+'<strong>'+rodEsc(r.name)+'</strong><small>'+rodEsc(r.location)+'</small></button>').join(""):'<div class="rod-empty">Nenhuma vara encontrada nesta categoria.</div>';
+ const items=(rodCache||[]).filter(r=>(rodMode==="level"?!!r.levelInfo:r.limited===(rodMode==="limited"))&&(r.name+" "+r.location+" "+r.requirements+" "+r.price).toLowerCase().includes(q));
+ $("rodTotal").textContent=items.length+(rodMode==="level"?" varas com requisito de nível":" varas nesta categoria");
+ $("rodGrid").innerHTML=items.length?items.map((r,i)=>'<button class="rod-card '+(selectedRod?.name===r.name?'active':'')+'" data-rod-index="'+i+'">'+(r.image?'<img loading="lazy" src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'" onerror="this.style.display=\'none\'">':'<span class="rod-icon">🎣</span>')+'<strong>'+rodEsc(r.name)+'</strong><small>'+(r.levelInfo?'Nível '+rodEsc(r.levelInfo):rodEsc(r.location))+'</small></button>').join(""):'<div class="rod-empty">Nenhuma vara encontrada nesta categoria.</div>';
  window.currentRodItems=items;
 }
 function showRodDetail(r){
  selectedRod=r;renderRodCatalog();
  const stat=(label,value)=>'<div class="rod-stat"><small>'+label+'</small><b>'+rodEsc(value||"Não informado")+'</b></div>';
- $("rodDetail").innerHTML='<div class="rod-detail-head">'+(r.image?'<img src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'">':'<span class="rod-icon">🎣</span>')+'<div><h4>'+rodEsc(r.name)+'</h4><div class="rod-location">📍 '+rodEsc(r.location)+'</div><span class="rod-badge '+(r.limited?'limited':'permanent')+'">'+(r.limited?'LIMITADA / EXCLUSIVA':'PERMANENTE')+'</span></div></div>'+
+ $("rodDetail").innerHTML='<div class="rod-detail-head">'+(r.image?'<img src="'+rodEsc(r.image)+'" alt="'+rodEsc(r.name)+'">':'<span class="rod-icon">🎣</span>')+'<div><h4>'+rodEsc(r.name)+'</h4><div class="rod-location">📍 '+rodEsc(r.location)+'</div><span class="rod-badge '+(r.limited?'limited':'permanent')+'">'+(r.limited?'LIMITADA / EXCLUSIVA':'PERMANENTE')+'</span>'+(r.levelInfo?'<span class="rod-badge">NÍVEL '+rodEsc(r.levelInfo)+'</span>':'')+'</div></div>'+
  '<div class="rod-stats">'+stat("Velocidade da isca",r.lure)+stat("Sorte",r.luck)+stat("Controle",r.control)+stat("Resiliência",r.resilience)+stat("Peso máximo",r.maxkg)+'</div>'+
  '<div class="rod-detail-section"><h5>⚡ Passiva / habilidade</h5><p>'+rodEsc(r.ability)+'</p></div>'+
  '<div class="rod-detail-section"><h5>🧭 Como conseguir</h5><p>'+rodEsc(r.price)+'. A localização ou requisito exibido é o indicado pela tabela da Wiki; abra a ficha para ver instruções adicionais, caso existam.</p></div>'+
