@@ -1566,7 +1566,9 @@ clothing:[
 ["Glimmerfin Suit Lv. 3","Quest","Proteção térmica combinada de Volcanic Vents e Challenger's Deep; exige Suit Lv.2, Abyssal Bearded Seadevil, Voidglow Ghostfish e Angler's Lantern.",false],
 ["Winter Cloak","Dinheiro (C$)","7.500 C$ · ajuda a manter a temperatura em regiões frias.",false],
 ["Scoria Armor","Dinheiro (C$)","75.000 C$ e 20% do bestiário de Scoria Reach; reduz acúmulo de calor em Scoria Volcano e também funciona em Volcanic Vents.",false],
-["Christmas Mittens","Limitadas","Acessório sazonal de Fischmas; efeito específico ainda precisa de validação.",true]
+["Christmas Mittens","Limitadas","Acessório sazonal de Fischmas; efeito específico ainda precisa de validação.",true],
+["Dune Wraps","Quest","Equipamento de Drylands ligado à linha de missões de Petri; parte do conjunto de exploração do deserto.",false],
+["Dune Goggles","Quest","Óculos de Drylands obtidos na linha de missões do Paleontologist Petri; equipamento de exploração do deserto.",false]
 ],
 gauntlets:[
 ["Angler's Glove","Quest / recompensa","Recompensa única das missões do Angler; multiplica stats de isca por 1,1× e tem 50% de chance de não consumir a isca.",false],
@@ -1579,14 +1581,19 @@ gauntlets:[
 ["Mariana's Gauntlets","Quest","Recompensa final de Vaelor após concluir as cinco missões; reúne versões reduzidas dos cinco efeitos.",false]
 ],
 accessories:[
-["Survey Device MK I","Quest","Equipamento de exploração associado à área que você indicou como Telipe. Ficha de efeito e localização exata ainda em validação.",false],
-["Survey Device MK II","Quest","Evolução do MK I; ficha de efeito e requisito de evolução ainda em validação.",false],
+["Deep Survey Device MK I","Quest","Primeira versão do dispositivo de exploração do Deep/Tidefall; equipamento para exploração subaquática.",false],
+["Deep Survey Device MK II","Quest","Versão avançada desbloqueada pela linha de pesquisa do Deep; concede oxigênio infinito e facilita a exploração subaquática.",false],
 ["Angler's Lantern","Quest","Componente de criação do Glimmerfin Suit Lv. 3; obtido ao alimentar um Orca ou The Kraken ao Angler.",false],
 ["Crest Amulet","Quest","Amuleto de Skycrest; bônus dependem do encanto equipado.",false],
 ["Swiftness Charm","Quest","Encanto de Skycrest ligado à progressão de Aero/Hayate Idol; necessário para Cloud Glider.",false],
 ["Leaf Cloak","Quest","Manto de folhas; efeito e obtenção ainda em validação.",false],
 ["Drylands Goggles","Quest","Óculos de Drylands; efeito e obtenção ainda em validação.",false],
-["Feather","Quest","Acessório; efeito e obtenção ainda em validação.",false]
+["Feather","Quest","Acessório; efeito e obtenção ainda em validação.",false],
+["Dune Wraps","Quest","Equipamento de Drylands; efeito e bônus numéricos ainda em validação.",false],
+["Dune Goggles","Quest","Óculos de Drylands; equipamento da linha de Petri.",false],
+["Basic Diving Gear","Dinheiro (C$)","3.000 C$; aumenta o tempo de permanência debaixo d’água antes de precisar subir para respirar.",false],
+["Advanced Diving Gear","Dinheiro (C$)","15.000 C$; aumenta bastante o tempo de mergulho em comparação ao equipamento básico.",false],
+["Water Bubble","Quest","Recompensa da Bubble Mermaid no Grand Reef; cria uma bolha que prolonga muito o tempo submerso.",false]
 ]};
 
 async function loadGear(cat){
@@ -1656,7 +1663,7 @@ async function loadGear(cat){
  if(!items.length)throw Error("Não consegui ler a tabela desta página da Wiki.");
  if(cat==="boats"){
  const price=x=>{const m=Object.values(x.fields).join(" ").match(/([\d,]+)\s*C\$/i);return m?Number(m[1].replace(/,/g,"")):Infinity;};
- const group=x=>{const t=(x.heading+" "+Object.values(x.fields).join(" ")).toLowerCase();if(/robux|gamepass/.test(t))return "Shop (Robux)";if(/rod mastery|mastery/.test(t))return "Mastery";if(x.limited||/limited-time|fischmas|halloween|fischfright|seasonal/.test(t))return "Limitadas";if(/crew|crew rating|faction rank|reputation/.test(t))return "Crew";if(/c\$/.test(t)&&/shipwright|cost|price/.test(t))return "Dinheiro (C$)";return "Quest";};
+ const group=x=>{const t=(x.heading+" "+Object.values(x.fields).join(" ")).toLowerCase();if(/mastery/.test(t)&&x.limited)return "Limitadas";if(/robux|gamepass/.test(t))return "Shop (Robux)";if(x.limited||/limited-time|fischmas|halloween|fischfright|seasonal/.test(t))return "Limitadas";if(/rod mastery|mastery/.test(t))return "Mastery";if(/crew|crew rating|faction rank|reputation/.test(t))return "Crew";if(/c\$/.test(t)&&/shipwright|cost|price/.test(t))return "Dinheiro (C$)";return "Quest";};
  const order={"Dinheiro (C$)":0,Crew:1,Quest:2,Mastery:3,Limitadas:4,"Shop (Robux)":5};
  items.forEach(x=>{x.boatCategory=group(x);if(x.boatCategory==="Limitadas")x.limited=true;});
  items.sort((a,b)=>order[a.boatCategory]-order[b.boatCategory]||(a.boatCategory==="Dinheiro (C$)"?price(a)-price(b):a.name.localeCompare(b.name,"en",{sensitivity:"base"})));
