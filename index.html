@@ -1184,8 +1184,22 @@ async function fetchRodCatalog(){
  if(rodCache)return rodCache;
  const data=await fetchWikiPage("Fishing rods"),html=data.html||(typeof data?.parse?.text==="string"?data.parse.text:data?.parse?.text?.["*"]);if(!html)throw Error(data?.error?.info||"A Wiki não entregou a lista de varas.");
  const doc=new DOMParser().parseFromString(html,"text/html"),root=doc.querySelector(".mw-parser-output")||doc.body;
- let eventMode=false,exclusiveMode=false,sectionLimited=false,heading="Catálogo geral";const rods=[],seen=new Set();
+ let eventMode=false,exclusiveMode=false,sectionLimited=false,heading="Catálogo geral";const rods=[],seen=new Set(),stageAvailability=new Map();
  const nodes=[...root.querySelectorAll("h2,h3,h4,table")];
+ // Primeiro, coleta a disponibilidade individual nas tabelas de estágios.
+ // Isso evita que a seção "Event Rods" classifique tudo como limitado por engano.
+ for(const table of root.querySelectorAll("table")){
+  const trs=[...table.querySelectorAll("tr")];if(trs.length<2)continue;
+  const header=[...trs[0].querySelectorAll("th,td")].map(rodCellText);
+  if(!header.length||!/^name$/i.test(header[0]))continue;
+  const availability=trs.slice(1).find(tr=>/^obtainable|obtainability$/i.test(rodCellText(tr.querySelector("th,td"))));
+  if(!availability)continue;
+  const cells=[...availability.querySelectorAll("th,td")];
+  for(let col=1;col<header.length;col++){
+   const name=header[col],status=rodCellText(cells[col]).toLowerCase();
+   if(name&&/^(yes|no|true|false|obtainable|unobtainable)/.test(status))stageAvailability.set(name.toLowerCase(),/^(yes|true|obtainable)/.test(status));
+  }
+ }
  for(const node of nodes){
   if(/^H[234]$/.test(node.tagName)){
    const h=rodCellText(node).toLowerCase();
@@ -1194,7 +1208,7 @@ async function fetchRodCatalog(){
    // para códigos, Robux, níveis ou outras listas.
    if(h.includes("list of event rods")){eventMode=true;exclusiveMode=false;sectionLimited=true;}
    else if(h.includes("list of other rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
-   else if(/^stage\\s*\\d+/.test(h)||h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
+   else if(/^stage\s*\d+/.test(h)||h.includes("list of rods stages")||h.includes("list of fishing rods")){eventMode=false;exclusiveMode=false;sectionLimited=false;}
    else if(/exclusive rods?|creator rods?/.test(h)){eventMode=false;exclusiveMode=true;sectionLimited=true;}
    else if(/^(second sea|admin event|code)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
    else if(/^(robux|black market)$/.test(h)){eventMode=false;exclusiveMode=false;sectionLimited=true;}
@@ -1240,8 +1254,9 @@ async function fetchRodCatalog(){
    // removidas ou marcadas como não obtíveis nunca podem cair em Permanentes.
    if(/no longer obtainable|unobtainable|removed|limited|event only|event rod|past event|exclusive|content creator|youtuber|developer|admin(?:istrator)?|moderator|tester/i.test(statusText))rod.limited=true;
    if(/^(no|false|unobtainable|removed|limited)$/.test(statusText.trim()))rod.limited=true;
-   // Lullaby depende da quest de Simon, removido do jogo em julho de 2026.
-   if(/^lullaby$/i.test(name))rod.limited=true;
+   // A disponibilidade individual da tabela de estágios é a fonte final:
+   // Yes = obtível; No = não obtível no momento.
+   if(stageAvailability.has(key))rod.limited=!stageAvailability.get(key);
    seen.add(key);rods.push(rod);
   }
  }
