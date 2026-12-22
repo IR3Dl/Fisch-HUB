@@ -912,7 +912,7 @@ main{display:block}
 <div class="fishing-status" id="fishingStatus">O pescador está procurando um bom lugar...</div>
 </svg>
 </div></div><div class="wrap">
-<header><button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span></span><span></span><span></span></button><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Playlist do Fisch HUB</strong><small id="oceanTrackName">Preparando músicas…</small></div><button type="button" class="ocean-audio-close" id="oceanAudioClose" aria-label="Fechar controles">×</button></div><audio id="oceanAudioPlayer" class="ocean-audio-frame" preload="none" aria-hidden="true"></audio><small id="oceanAudioStatus">Toque para iniciar a playlist.</small><div class="ocean-audio-controls"><button type="button" id="oceanPrev" aria-label="Música anterior">⏮</button><button type="button" id="oceanPlay">Tocar</button><button type="button" id="oceanNext" aria-label="Próxima música">⏭</button><button type="button" id="oceanMute">🔊</button></div></div></div></header>
+<header><button class="hub-menu-trigger" id="hubMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="hubDrawer"><span></span><span></span><span></span></button><a class="brand" href="#top"><svg class="fish" viewBox="0 0 100 70"><path fill="#167d77" d="M18 35 2 10q-3-5 4-4l29 18Q52 5 79 18q13 7 19 17-6 12-19 17Q52 65 35 41L6 64q-7 1-4-5z"/><circle cx="76" cy="29" r="4" fill="white"/></svg>FISCH <span>HUB</span><span class="hime-mark" aria-hidden="true" title="Um toque de Hime">✿</span></a><nav><a href="#varas">Varas</a><a href="#equipamentos">Equipamentos</a><a href="#novidades">Novidades</a><a href="#assistente">Pesquisa</a></nav><div class="audio-control-wrap"><button type="button" class="audio-control" id="oceanAudioToggle" aria-expanded="false" aria-label="Ativar música do oceano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span id="oceanAudioLabel">Ativar música</span></button><div class="ocean-audio-panel" id="oceanAudioPanel" hidden><div class="audio-panel-title"><span>♫</span><div><strong>Playlist do Fisch HUB</strong><small id="oceanTrackName">Preparando músicas…</small></div><button type="button" class="ocean-audio-close" id="oceanAudioClose" aria-label="Fechar controles">×</button></div><audio id="oceanAudioPlayer" class="ocean-audio-frame" preload="auto" aria-hidden="true"></audio><small id="oceanAudioStatus">Toque para iniciar a playlist.</small><div class="ocean-audio-controls"><button type="button" id="oceanPrev" aria-label="Música anterior">⏮</button><button type="button" id="oceanPlay">Tocar</button><button type="button" id="oceanNext" aria-label="Próxima música">⏭</button><button type="button" id="oceanMute">🔊</button></div></div></div></header>
 <main>
 <div class="hub-menu-backdrop" id="hubMenuBackdrop" hidden></div>
 <section class="hero"><h1><span>Seu guia de pesca,</span><br><strong>sem enrolação.</strong></h1><p>Encontre conteúdo em todos os catálogos e ferramentas do Fisch HUB. A busca mostra opções correspondentes antes de abrir uma página; se não houver resultado local, oferece a Fischipedia.</p><form class="search" id="wikiSearch"><input id="globalSearch" placeholder="Buscar em todo o Fisch HUB..." aria-label="Buscar em todo o Fisch HUB"><button class="btn">Buscar no Fisch HUB</button></form><div id="searchSuggestion" class="search-suggestion" role="status" hidden></div></section><div class="pda-layout">
@@ -2216,11 +2216,11 @@ document.querySelectorAll(".rod-tab").forEach(tab=>tab.addEventListener("click",
 $("rodSearch").addEventListener("input",renderRodCatalog);
 $("rodGrid").addEventListener("click",e=>{const card=e.target.closest("[data-rod-index]");if(!card)return;const r=window.currentRodItems?.[Number(card.dataset.rodIndex)];if(r)showRodDetail(r);});
  const oceanTracks=[
-  {name:"Nectar Den",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/NECTAR%20DEN%20OST%20-%20FISCH(MP3_160K).mp3"},
-  {name:"Living Garden",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/LIVING%20GARDEN%20OST%20-%20FISCH(MP3_160K).mp3"},
-  {name:"Mushgrove Swamp",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/Mushgrove%20Swamp%20New%20Theme%20Music%20ID%20(Fisch)(MP3_160K).mp3"},
-  {name:"Fisch Main Theme",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/Roblox%20Fisch%20ost%20_%20Main%20theme(MP3_160K).mp3"},
-  {name:"Moosewood",src:"https://raw.githubusercontent.com/IR3Dl/Fisch-HUB/main/%5BROBLOX%5D%20Fisch%20OST%20-%20Moosewood(MP3_160K).mp3"}
+  {name:"Nectar Den",src:"./NECTAR%20DEN%20OST%20-%20FISCH(MP3_160K).mp3"},
+  {name:"Living Garden",src:"./LIVING%20GARDEN%20OST%20-%20FISCH(MP3_160K).mp3"},
+  {name:"Mushgrove Swamp",src:"./Mushgrove%20Swamp%20New%20Theme%20Music%20ID%20(Fisch)(MP3_160K).mp3"},
+  {name:"Fisch Main Theme",src:"./Roblox%20Fisch%20ost%20_%20Main%20theme(MP3_160K).mp3"},
+  {name:"Moosewood",src:"./%5BROBLOX%5D%20Fisch%20OST%20-%20Moosewood(MP3_160K).mp3"}
  ];
  let oceanIndex=0,oceanStarted=false;
  const oceanPlayer=$("oceanAudioPlayer"),oceanPlay=$("oceanPlay"),oceanMute=$("oceanMute");
@@ -2229,10 +2229,13 @@ $("rodGrid").addEventListener("click",e=>{const card=e.target.closest("[data-rod
  function oceanPlayLabel(){oceanPlay.textContent=oceanPlayer.paused?"▶ Tocar":"Ⅱ Pausar";}
  function oceanPanelState(open){oceanAudioPanel.hidden=!open;oceanAudioToggle.setAttribute("aria-expanded",String(open));oceanAudioLabel.textContent=open?"Ocultar controles":"Ativar música";oceanAudioToggle.classList.toggle("is-playing",!oceanPlayer.paused);}
  function playOceanTrack(index){
-  oceanIndex=(index+oceanTracks.length)%oceanTracks.length;oceanTrackLabel();oceanAudioStatus.textContent="Carregando música…";
-  oceanPlayer.src=oceanTracks[oceanIndex].src;oceanPlayer.load();
-  oceanPlayer.play().then(()=>{oceanStarted=true;oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();oceanPanelState(!oceanAudioPanel.hidden);}).catch(()=>{oceanAudioStatus.textContent="Toque em Tocar para iniciar a música.";oceanPlayLabel();});
+  oceanIndex=(index+oceanTracks.length)%oceanTracks.length;oceanTrackLabel();oceanAudioStatus.textContent="Iniciando…";
+  const nextSrc=new URL(oceanTracks[oceanIndex].src,location.href).href;
+  if(oceanPlayer.src!==nextSrc){oceanPlayer.src=nextSrc;oceanPlayer.load();}
+  oceanPlayer.play().then(()=>{oceanStarted=true;oceanAudioStatus.textContent="Tocando agora";oceanPlayLabel();oceanPanelState(!oceanAudioPanel.hidden);}).catch(()=>{oceanAudioStatus.textContent="Não foi possível iniciar. Toque novamente.";oceanPlayLabel();});
  }
+ oceanPlayer.src=oceanTracks[0].src;
+ oceanPlayer.load();
  function openOceanPanel(){oceanPanelState(true);if(!oceanStarted||oceanPlayer.paused)playOceanTrack(oceanIndex);}
  oceanAudioToggle.addEventListener("click",()=>{if(oceanAudioPanel.hidden)openOceanPanel();else oceanPanelState(false);});
  $("oceanAudioClose").addEventListener("click",()=>oceanPanelState(false));
